@@ -1,6 +1,6 @@
 ---
 title: "CI/CD"
-description: "The GitHub Actions pipeline that builds and deploys the web app and builds the Android and desktop apps."
+description: "The GitHub Actions pipeline that builds and deploys the web app and builds the Android and desktop apps, and the Codemagic workflows that sign the mobile apps and upload them to the stores."
 mode: "wide"
 ---
 
@@ -44,19 +44,78 @@ with your host's own action — the build before it stays the same.
 
 ## Mobile and desktop builds
 
-- **Android** — the job produces a release APK. Add your signing configuration to
-    `android/app/build.gradle` (with the keystore as a secret) before you distribute it, and
-    switch to `bundleRelease` if you upload to Google Play.
+- **Android** — the job produces a release APK for testing. It is unsigned unless the signing
+    variables are set (see [Signing a build yourself](#signing-a-build-yourself)); store builds come
+    from Codemagic.
 - **Desktop** — the Tauri job builds on all three operating systems at once and keeps each
     platform's installers as an artifact.
-- **iOS** — archive and submit from Xcode (see [Deployment](/shipwide/deployment)); add a macOS
-    job with your signing certificates if you want it in CI.
-
-Store submission isn't part of the workflow — extend it with the uploader you use once your
-store accounts are set up.
+- **iOS** — built, signed and uploaded by Codemagic, or archived from Xcode by hand (see
+    [Deployment](/shipwide/deployment)).
 
 <Tip>
     The workflow builds without a lockfile: the repositories don't commit `package-lock.json`, so
     every run resolves dependencies fresh and applies each repo's `allowScripts` decisions. See
     [Install scripts](/shipwide/install-scripts).
 </Tip>
+
+## Store releases (Codemagic)
+
+`codemagic.yaml` in `shipwide_app` builds, signs and uploads the mobile apps on
+[Codemagic](https://codemagic.io), which has the macOS machines iOS needs. A version tag starts both
+workflows:
+
+```bash
+git tag v1.2.0 && git push --tags
+```
+
+| Workflow | Machine | Output | Goes to |
+|----------|---------|--------|---------|
+| `android-release` | Mac mini M2 | Signed App Bundle (`.aab`) | Google Play, internal testing track |
+| `ios-release` | Mac mini M2 | Signed `.ipa` | App Store Connect, TestFlight |
+
+Each run takes the version from the tag through `npm run bump` (version `1.2.0`, build number
+`10200` — major × 10000 + minor × 100 + patch, so every release needs a new version), runs the full
+`npm run build` with the production env (`npm run switch_to_prod`), then builds the native app.
+Promote a build to production in Play Console and App Store Connect.
+
+The file holds nothing app-specific: the Android application ID and the iOS bundle ID come from
+the native projects, everything else from Codemagic settings with fixed names. A fork keeps the file
+unchanged.
+
+### Codemagic settings
+
+Add the repository as an app in Codemagic, then:
+
+| Setting | Where | What |
+|---------|-------|------|
+| `codemagic` | Integrations → Developer Portal | An App Store Connect API key with the **App Manager** role. Codemagic uses it to create the signing certificate and profiles and to upload builds. |
+| `store_credentials` | Team variable group, shared by all your apps | `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` — the JSON key of a Google Cloud service account invited to Play Console with **Release apps to testing tracks**. `CERTIFICATE_PRIVATE_KEY` — an RSA private key in PEM: Codemagic creates your Apple Distribution certificate from it on the first iOS build and reuses it afterwards. |
+| `app_release` | App variable group | `ANDROID_KEYSTORE` — your upload keystore in base64; `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; `PLAY_DRAFT` — `true` until the app has a published release on Google Play (Play accepts only draft releases before that), then `false`. |
+
+Mark every variable **Secure**. Create the keys once and keep offline copies — a lost upload key
+means a reset request to Google:
+
+```bash
+keytool -genkeypair -keystore upload.p12 -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 -validity 10000
+base64 < upload.p12 | tr -d '\n'   # → ANDROID_KEYSTORE
+ssh-keygen -t rsa -b 2048 -m PEM -f cert_key -q -N ""   # cert_key → CERTIFICATE_PRIVATE_KEY
+```
+
+<Note>
+    Google Play accepts API uploads only for an app that already has a build. Upload the first
+    `.aab` by hand in Play Console (build it as below) — this also enrolls the app in Play App
+    Signing with your upload key. On the iOS side, create the app record in App Store Connect before
+    the first tag.
+</Note>
+
+### Signing a build yourself
+
+`android/app/build.gradle` signs release builds when these variables are set, and leaves them
+unsigned otherwise:
+
+```bash
+npm run switch_to_prod && npm run build
+cd android
+ANDROID_KEYSTORE_PATH="$PWD/../upload.p12" ANDROID_KEYSTORE_PASSWORD=… ANDROID_KEY_ALIAS=upload ANDROID_KEY_PASSWORD=… \
+    ./gradlew bundleRelease   # → app/build/outputs/bundle/release/app-release.aab
+```

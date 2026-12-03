@@ -55,8 +55,9 @@ needs a decision — see [Install scripts](/shipwide/install-scripts).
 - **iOS / Android**: the same `npm run build` (its `cap sync` step copies the bundle into the
     native projects; Android skips the `.gz`/`.br` copies at packaging) — run it after
     `npm run switch_to_prod` (production backend), then open the committed `ios/` /
-    `android/` projects in Xcode / Android Studio to archive and submit. Toolchain:
-    [App](/shipwide/app) → Native builds.
+    `android/` projects in Xcode / Android Studio to archive and submit — or push a version tag
+    and let Codemagic build, sign and upload both ([CI/CD](/shipwide/ci-cd) → Store releases).
+    Toolchain: [App](/shipwide/app) → Native builds.
 - **Desktop**: Tauri bundles from `src-tauri/` (Rust stable). Icons via `npx tauri icon`.
 
 ## Admin (`shipwide_admin`)
