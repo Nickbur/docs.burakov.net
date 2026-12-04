@@ -165,8 +165,8 @@ headers or environment variables:
 | Image | Tags | What it is |
 |---|---|---|
 | `registry.burakov.net/remigent-runner` | `1`, `1.2`, `1.2.3`, `latest` | the engine and the egress proxy |
-| `registry.burakov.net/remigent-sandbox` | `1`, `1.2.3` | the **standard** sandbox: JavaScript / TypeScript and Python toolchains, plus the verification tools |
-| `registry.burakov.net/remigent-sandbox` | `1-full`, `1.2.3-full` | the **full** sandbox: standard plus Go, Rust and load testing |
+| `registry.burakov.net/remigent-sandbox` | `1`, `1.2`, `1.2.3` | the **standard** sandbox: JavaScript / TypeScript and Python toolchains, plus the verification tools |
+| `registry.burakov.net/remigent-sandbox` | `1-full`, `1.2-full`, `1.2.3-full` | the **full** sandbox: standard plus Go, Rust and load testing |
 
 Every image is built for x86-64 and ARM64. The `1` tags follow the latest 1.x release; pin an exact version such as
 `1.2.3` if you prefer to update by hand. The runner pulls the sandbox images itself the first time it needs them.
