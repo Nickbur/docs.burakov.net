@@ -43,7 +43,8 @@ See [Self-hosted runner](/remigent/self-hosted-runner).
 
 ## No pull request appeared
 
-- **Git permissions.** On GitHub or GitLab, check the Remigent app is still installed on the repository. On other
+- **Git permissions.** On GitHub, check the Remigent app is still installed on the repository; on GitLab.com, that
+    Remigent is still authorized under **User settings → Applications**. On other
     hosts, check the service-account token can open pull requests — a deploy key alone can't.
 - **Branch protection** is respected, never bypassed — a batch merge waits if your rules require reviews.
 - **The judge didn't pass it.** When fixes run out, the item stops with a blocker report instead of a pull request.

@@ -617,7 +617,7 @@
                         "groups": [
                             {
                                 "group": "Setting up",
-                                "pages": ["remigent/setup", "remigent/projects-and-fleet", "remigent/recipe", "remigent/team-and-permissions"]
+                                "pages": ["remigent/setup", "remigent/projects-and-fleet", "remigent/recipe", "remigent/mcp-tools", "remigent/team-and-permissions"]
                             },
                             {
                                 "group": "Models & compute",

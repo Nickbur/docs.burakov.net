@@ -17,8 +17,11 @@ the budget wherever it does the most good, instead of treating each repository o
 
 Remigent works with repositories on **GitHub, GitLab, Gitea or any self-hosted git server**:
 
-- **GitHub and GitLab.com** connect through an app with narrow, revocable permissions — enough to push a
-  branch and open a pull request, nothing more.
+- **GitHub** connects through an app with narrow, revocable permissions — enough to push a branch and open a pull
+  request, nothing more.
+- **GitLab.com** connects when you sign in with GitLab. GitLab has no narrower permission that lets an app open merge
+  requests, so it asks for the `api` scope; you can revoke it at any time in GitLab under
+  **User settings → Applications**.
 - **Self-hosted and other hosts** connect through a service-account token and a deploy key.
 
 Remigent never asks for a broad personal access token.

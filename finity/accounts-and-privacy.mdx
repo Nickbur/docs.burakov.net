@@ -1,6 +1,6 @@
 ---
 title: "Accounts & privacy"
-description: "How you sign in to Finity, what stays on your device and what syncs, which services see what, locking the app, and how to export or delete your data."
+description: "How you sign in to Finity, what stays on your device and what syncs, which services see what, logging out, locking the app, and how to export or delete your data."
 mode: "wide"
 ---
 
@@ -11,23 +11,32 @@ signing in creates one. You can also use **Sign in with Google**, and on iPhone
 **Sign in with Apple**. You can ask for a new code after 90 seconds; after five wrong codes in a row, Finity makes you wait five minutes.
 
 It's one account across the apps at [burakov.net](https://burakov.net), and it carries your Finity
-data to every device you sign in on.
+data to every device you sign in on. **Account → Active sessions** lists the devices signed in to it,
+where you can sign any of them out.
 
 ## What works offline
 
 Finity keeps your data in a **local database on your device**, so you can browse and edit your
-countdowns, chapters, milestones and journal with **no connection**. When you're back online — or
-when you open the app — it syncs in the background. If the same thing was changed on two devices, the
-most recent change wins.
+countdowns, chapters, milestones and journal with **no connection** — a *No internet connection*
+banner tells you when you're offline. When you're back online, or when you open the app, it syncs in
+the background:
+
+- If the same thing was changed on two devices, the **most recent change wins**.
+- A **deletion is final** — something deleted on one device is deleted everywhere, even if another
+    device edited it meanwhile.
+- If the server refuses a change, Finity tells you — see
+    [A change couldn't be saved](/finity/troubleshooting#a-change-couldnt-be-saved).
 
 Some things need a connection: signing in, saving your Life answers, uploading photos, generating an
-AI summary yourself, character reads, opening your Character, and purchases. Automatic weekly
-summaries are written on our server and arrive with the next sync.
+AI summary yourself, the year in review, character reads, opening your Character, and purchases.
+Automatic weekly summaries (Pro) are written on our server and arrive with the next sync.
 
-## Signing out and switching accounts
+## Logging out and switching accounts
 
-**Log out** (in the menu) removes Finity's data from that device straight away, without asking —
-including changes that haven't synced yet. Go online and let Finity sync before you log out.
+**Log out** (in the menu) asks you to confirm. Finity then tries to save your latest changes to your
+account first. If some still can't be saved — for example because you're offline — it tells you how
+many would be lost, and you can stay or choose **Log out anyway**. Logging out removes Finity's data,
+cached photos and scheduled reminders from that device.
 
 If someone signs in with a different account on the same device, the previous account's data is
 removed from it first.
@@ -36,18 +45,21 @@ removed from it first.
 
 | Data | Goes to | When |
 | --- | --- | --- |
-| Countdowns, chapters, milestones, journal entries, your Life answers | Your Finity account on our server | When it syncs |
-| A smaller copy of each journal photo | Your Finity account on our server | When you add it — the original never leaves your device |
-| The text of a week you wrote in | An AI provider | When the week ends, or when you tap **Generate summary** |
-| The entries of a year | An AI provider | Only when you generate your year in review (Pro) |
-| Your character's numbers (never your journal text) | An AI provider | Only when you reveal your character read |
-| Your rough location | A location lookup service, to find your country | Only when you tap **Detect** |
-| Purchase details | The App Store, Google Play or the web payment provider | When you subscribe |
+| Countdowns, chapters, milestones, journal entries, your Life answers (gender, birth date or age, country) | Your Finity account on our server | When it syncs |
+| A smaller copy of each journal photo, and your profile picture if you add one | Your account on our server | When you add it — the original never leaves your device |
+| The text of a week you wrote in | An AI provider, through OpenRouter | Pro: when the week ends, when a finished week you edited goes quiet, or when you tap **Generate summary** |
+| The entries of a year | An AI provider, through OpenRouter | Only when you generate your year in review (Pro) |
+| Your character's numbers and achievements (never your journal text) | An AI provider, through OpenRouter | Only when you reveal your character read (Pro) |
+| Rough coordinates (rounded to about 11 km), with nothing about your account | BigDataCloud, a location lookup service, to find your country | Only when you tap **Detect** |
+| Your email address and the emails we send you | Our email provider | Sign-in codes; email reminders (Pro) |
+| Purchase details | The App Store, Google Play or the web payment provider, and RevenueCat, which keeps your plan in step across devices | When you subscribe |
 | Error details with an account identifier (not your name or email), your time zone, and occasionally a recording of the app screen with all text masked and images hidden | A crash-reporting service | Only if **Send crash reports** is on (it is by default) — turn it off in Settings |
 | An account identifier and this device's push address | A push notification service | After you sign in (iPhone, Android and the web) |
 | Your sign-in request | Google or Apple | Only if you choose **Sign in with Google** / **Sign in with Apple** |
 
-Email reminders (Pro) are sent from our server, only for the countdowns where you turned them on.
+Email reminders (Pro) are sent from our server, only for the countdowns where you turned them on —
+each email's **unsubscribe** link turns them off for that countdown. The full list of providers is in
+the [Privacy Policy](https://burakov.net/projects/finity/privacy).
 
 ## Lock the app
 
@@ -65,10 +77,10 @@ Both are in the app — **Account → Account settings** — and in your account
 - **Export my data** in the app gives you one file with your account and your Finity data. On
     burakov.net, **Export your data → Download my data** gives you one file with your data from every
     app.
-- **Delete account** (in the app) or **Delete my account** (on burakov.net) signs you out at once and
-    removes your data from **every** app on the
-    account. You can change your mind for **30 days**: sign in again and choose **Restore my
-    account**. After that, the data is erased for good.
+- **Delete account** (in the app) or **Delete my account** (on burakov.net) deletes your burakov
+    account — the one you use for every burakov app — with all of its data, and signs you out at once.
+    You can change your mind for **30 days**: sign in again and choose **Restore my account**. After
+    that, the data is erased for good.
 
 <Warning>
     Deleting your account doesn't cancel a subscription bought through the App Store or Google Play.
@@ -77,4 +89,5 @@ Both are in the app — **Account → Account settings** — and in your account
 
 ## Support
 
-Questions or problems? Open a request from your account on burakov.net — **Account → Support**.
+Questions or problems? Open **Support** in the menu and start a ticket — the reply arrives in the same
+thread. You can also write from your account on burakov.net — **Account → Support**.

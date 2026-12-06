@@ -1,0 +1,123 @@
+---
+title: "Tools from other services (MCP)"
+description: "Give Remigent's executor tools from services you use — Linear, Sentry, Notion and others — through their MCP servers, signed in with a token or with the vendor's own sign-in."
+mode: "wide"
+---
+
+Many services publish an **MCP server**: a set of tools an AI agent can use, such as "search issues" or "read a page".
+In **Connections → Tools (MCP)** an **Owner** or **Admin** decides which servers — and which of their tools — the
+executor may use, for one project or for the whole workspace.
+
+What Remigent does with them:
+
+- **Read-only by default.** A tool that changes something works only when your
+    [constitution](/remigent/how-it-works) declares that it writes to a reversible development resource, such as a test
+    database. Every such call is checked at the moment it is made and recorded in **Audit**.
+- **Results are data, not instructions.** Whatever a tool returns is treated as information to weigh, never as orders.
+- **Never a verdict.** The judge decides from checks it runs itself; tools only give the executor context.
+- **Only what the work needs.** A run gets the tools of the servers allowed for its project; the ones its plan names
+    come first.
+
+## Add a server
+
+<Steps>
+    <Step title="Name it and choose where it applies">
+        In **Connections → Tools (MCP)**, give the server a name and pick one project or the whole workspace.
+    </Step>
+    <Step title="Say where it runs">
+        - **Remote** — the vendor runs it; enter its address, for example `https://mcp.example.com/mcp`.
+        - **Local (stdio)** — a program that runs on your compute, in a sandbox of its own, separate from your code.
+            Give its container image, its command and the hosts it may reach.
+    </Step>
+    <Step title="List the tools it may use">
+        Name the allowed tools, and among them the ones that write. Then declare the write tools in the constitution, or
+        they stay unavailable.
+    </Step>
+    <Step title="Choose how Remigent signs in">
+        A remote server offers two ways — see below.
+    </Step>
+</Steps>
+
+## How Remigent signs in to a remote server
+
+| | Access token | Sign in with the vendor (OAuth) |
+| --- | --- | --- |
+| **What you do** | Create a token in the vendor's settings and paste it | Sign in on the vendor's own page and allow access |
+| **Renewal** | You replace the token when it expires | Remigent renews the sign-in on its own |
+| **Ending it** | Revoke the token at the vendor, then replace or remove it | **Disconnect** — Remigent revokes it at the vendor |
+| **Best for** | Services that hand out long-lived tokens | Services that offer "Sign in with …" for their MCP server |
+
+### Managed mode: sign in from the dashboard
+
+<Steps>
+    <Step title="Choose “Sign in with the vendor (OAuth)”">
+        Add the server as above and choose **Add and sign in**.
+    </Step>
+    <Step title="Allow access at the vendor">
+        You are taken to the vendor's sign-in page. Sign in and allow access; the vendor sends you back to Remigent,
+        which finishes the sign-in and shows the server as **Signed in**.
+    </Step>
+</Steps>
+
+The sign-in is kept encrypted in Remigent's vault, under your workspace's own key, and renewed before it expires.
+If the vendor ends it — you revoked it there, or it expired for good — the server shows **Needs signing in**, the
+Owner and Admins are told, and work that needs the server's tools waits with a question until someone chooses
+**Sign in again**.
+
+<Note>
+    Most servers let Remigent register itself. If a vendor asks you to create an app first, register one with the
+    redirect address shown under **Your own OAuth app**, then enter its client ID (and secret, if it has one) there —
+    either when you add the server or when **Sign in** asks for it.
+</Note>
+
+### Self-hosted runner: sign in on the runner
+
+With a [self-hosted runner](/remigent/self-hosted-runner) the sign-in never reaches Remigent: the runner signs in
+itself and keeps it on your machine, encrypted with a key derived from the runner's own secret, in its local database.
+
+<Steps>
+    <Step title="Add the server">
+        Add it in **Connections → Tools (MCP)** with **Sign in with the vendor (OAuth)**. The dashboard shows the
+        command for this server.
+    </Step>
+    <Step title="Run the command on the runner's machine">
+        In the runner's directory:
+
+        ```bash
+        docker compose run --rm runner node dist/mcp-login.js https://mcp.example.com/mcp
+        ```
+
+        It prints a link. Open it in any browser, sign in and allow access.
+    </Step>
+    <Step title="Come back to the terminal">
+        The vendor sends your browser to `http://127.0.0.1:8976/callback`. When the browser runs on the runner's
+        machine itself, the command picks the answer up on its own. Otherwise — a server without a desktop, or the
+        runner in a container — the page will not load: copy its whole address from the browser's address bar and paste
+        it into the terminal. The command confirms the sign-in.
+    </Step>
+</Steps>
+
+The runner renews the sign-in on its own. Other commands, run the same way:
+
+| Command | What it does |
+| --- | --- |
+| `node dist/mcp-login.js --list` | the servers this runner is signed in to, and which need signing in again |
+| `node dist/mcp-login.js --logout <server-address>` | revokes the sign-in at the vendor and forgets it |
+| `node dist/mcp-login.js <server-address> --client-id <id>` | signs in with an app you registered with the vendor; the command asks for its secret (or reads `MCP_CLIENT_SECRET`) |
+| `node dist/mcp-login.js <server-address> --scope "<scopes>"` | asks for particular permissions instead of what the server suggests |
+| `node dist/mcp-login.js <server-address> --port <port>` | another local port for the return address, if 8976 is taken |
+
+If a runner's sign-in ends, work that needs the server stops with a question that shows the command to run again.
+Re-enrolling the runner (a new runner secret) also means signing in again.
+
+## When a server cannot be used
+
+| What you see | What to do |
+| --- | --- |
+| **Needs signing in** on a server | Choose **Sign in again** (managed), or run the runner command again (self-hosted) |
+| "This server does not say how to sign in to it" | Check the address; the server may only accept an access token |
+| "This vendor does not register Remigent on its own" | Register an app with the vendor and enter its client ID |
+| A question saying a piece of work needs an MCP server signed in again | Sign in again; then answer the question to let the work continue |
+
+See [Security & privacy](/remigent/security-and-privacy#tools-from-other-services) for how tools fit the security
+model.

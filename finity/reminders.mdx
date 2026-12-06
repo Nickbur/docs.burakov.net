@@ -1,6 +1,6 @@
 ---
 title: "Get reminded"
-description: "Set up push and email reminders for a Finity countdown — at the event time or ahead of it — and the limits of reminders on each platform."
+description: "Set up push and email reminders for a Finity countdown — at the event time or ahead of it — allow notifications, test them, and the limits of reminders on each platform."
 mode: "wide"
 ---
 
@@ -25,27 +25,44 @@ minutes and hours are exact.
 ## What a reminder looks like
 
 A push reminder shows the countdown's title and its description (or just *Reminder*). An early one
-reads *Coming up: …*. Tapping it opens the countdown. On Android, reminders use their own
-**Reminders** notification channel, which you can fine-tune in your phone's settings.
+reads *Coming up: …*. Tapping it opens the countdown. On a locked phone, its text shows only if you
+let notifications show their content on the lock screen. On Android, reminders use their own
+**Reminders** notification channel, which you can fine-tune in your phone's settings, and arrive on
+time even while the phone sleeps.
 
-Email reminders show the time in the countdown's time zone, in the language you use Finity in.
+Email reminders show the time in the countdown's time zone, in the language you use Finity in. Each
+one has an **unsubscribe** link that turns email off for that one countdown. A moment that is already
+in the past is never emailed.
 
 ## Allow notifications
 
-Finity asks for permission to send notifications after you first sign in — or, if it hasn't yet, the
-first time you save a countdown. If you decline, you'll see *Turn on notifications in system settings to get reminders.* — turn them on for
-Finity in your phone's or computer's settings.
+Finity asks for permission the first time you save a countdown with a push reminder — once. If you
+decline, it doesn't keep asking: you'll see *Turn on notifications in system settings to get
+reminders.*, and **Settings → Notifications** shows the state with **Allow** (where your device can
+still ask) or **Open settings**.
+
+## Notification settings
+
+In **Settings → Notifications**:
+
+- **Notifications on this device** — the switch for reminders on this device. Off, none are shown
+    here; your other devices keep theirs.
+- **Reminder notifications** — whether your device allows them: *Allowed*, or *Not allowed* with a
+    way to allow them.
+- **Send test notification** — a test reminder arrives on this device a few seconds later, so you can
+    check that reminders get through.
 
 ## Limits worth knowing
 
-- **Push reminders are scheduled on your device.** Finity keeps the next **6 occurrences** of each
-    countdown and up to **60 reminders in total** queued (the soonest ones win), and tops them up
-    every time you open the app. For a countdown that repeats very often, open Finity now and then so
-    the queue doesn't run dry.
-- **On the web and desktop**, push reminders only fire **while Finity is open**. Use the phone app,
-    or email reminders, for anything you can't miss.
+- **Push reminders are scheduled on your phone.** iPhone and Android keep a limited queue, so Finity
+    gives them the **60 soonest reminders** across all your countdowns. If more lie beyond, the last
+    one is *More reminders ahead — Open Finity to keep your reminders coming.* Each time you open
+    Finity, the queue is topped up.
+- **On the web and desktop**, reminders only fire **while Finity is open**. Use the phone app, or
+    email reminders, for anything you can't miss.
 - **Email reminders need an active Pro plan** when they're due. If Pro ends, email reminders stop;
     push reminders carry on.
+- Logging out clears this device's scheduled reminders.
 
 <Tip>
     For the one date you really can't miss, turn on both channels: a push reminder for the moment and

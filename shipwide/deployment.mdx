@@ -52,6 +52,13 @@ needs a decision — see [Install scripts](/shipwide/install-scripts).
 - **Web / PWA**: `npm run build` → static output (keeps pre-compressed `.gz`/`.br` assets, useful
     to an HTTP server). Serve from any static host / CDN. Its origin must be in the API's
     `CORS_ORIGINS`.
+- **Security headers**: the web build also writes `dist/_headers` — a Content-Security-Policy and
+    its companions (`Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Frame-Options`, HSTS)
+    made for that build: it opens only the API, Sentry, OneSignal, Google sign-in and RevenueCat Web
+    Billing hosts your `VITE_*` settings configure (`src/build/securityHeaders.ts`). Cloudflare Pages
+    and Netlify read the file as is; on another host send the same headers (e.g. nginx `add_header`).
+    A feature that loads a new third-party host adds it in `vite.config.ts` →
+    `securityHeaders({ csp: { … } })`; drop the self-hosted-instance entry there if you remove that mode.
 - **iOS / Android**: the same `npm run build` (its `cap sync` step copies the bundle into the
     native projects; Android skips the `.gz`/`.br` copies at packaging) — run it after
     `npm run switch_to_prod` (production backend), then open the committed `ios/` /
@@ -72,7 +79,11 @@ docker run -p 8080:80 shipwide-admin
 ```
 
 nginx serves the SPA (fallback to `index.html`, hashed assets cached forever / `index.html`
-never, `noindex` + `DENY`). Outside the image: (1) point `ADMIN_URL` in the API env at this
+never, `noindex` + `DENY`) with a Content-Security-Policy that admits only the bundle, its theme
+script (by hash) and the `VITE_API_URL` origin — the Dockerfile fills that in from the build arg.
+The image needs nginx 1.29.3+ (`add_header_inherit`; the Dockerfile pins `nginx:1.30-alpine`). On a
+static host, `public/_headers` sends the same headers with the production API origin written in
+(`src/headers.test.ts` keeps it in step). Outside the image: (1) point `ADMIN_URL` in the API env at this
 origin or CORS refuses it; (2) put a **network gate** in front (Cloudflare Access / IP allowlist)
 — it reads everyone's data and needs no public reachability.
 
@@ -80,6 +91,9 @@ origin or CORS refuses it; (2) put a **network gate** in front (Cloudflare Acces
 
 `npm run switch_to_prod` (set your domain first), then `npm run build`
 (`astro-i18next generate + astro check + astro build`) → static output; serve from any static
-host / CDN. `PUBLIC_*` are inlined at build. To make the support form post to your API, set
+host / CDN. `PUBLIC_*` are inlined at build. The build adds a Content-Security-Policy to the `/*`
+rule of `dist/_headers` (inline scripts by hash, the support endpoint and Sentry from `PUBLIC_*` —
+`src/lib/securityHeaders.ts`, the last integration in `astro.config.mjs`); on a host that does not
+read `_headers`, send its headers yourself. To make the support form post to your API, set
 `PUBLIC_SUPPORT_ENDPOINT=https://<your-api-host>/v1/support` and add the site origin to the
 API's `CORS_ORIGINS`.

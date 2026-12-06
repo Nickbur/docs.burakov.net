@@ -1,59 +1,104 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common Finity problems — missing reminders, sign-in messages, sync, the journal and calendar, AI features, and purchases."
+description: "Fixes for common Finity problems — missing reminders, sign-in messages, sync and changes that couldn't be saved, the journal and calendar, AI features, and purchases."
 mode: "wide"
 ---
 
 ## I'm not getting reminders
 
 - **Notifications are off for Finity.** If you saw *Turn on notifications in system settings to get
-    reminders.*, allow notifications for Finity in your phone's or computer's settings.
-- **You're on the web or desktop.** Push reminders there only fire while Finity is open.
-- **The countdown repeats very often.** Finity queues the next 6 occurrences of each countdown (and
-    60 reminders in total) and tops them up when you open the app — open it now and then.
+    reminders.*, open **Settings → Notifications** and tap **Allow** or **Open settings**.
+- **Notifications on this device is off.** Turn it on in **Settings → Notifications**.
+- **You're on the web or desktop.** Reminders there only fire while Finity is open.
+- **You haven't opened Finity in a while.** A phone keeps the **60 soonest reminders**; when more lie
+    beyond, the last one says *More reminders ahead* — open Finity and the queue is topped up.
 - **Email reminders** need an active Pro plan and the **Email** channel switched on for that
-    countdown. Check your spam folder too.
+    countdown. Check your spam folder too — and if you used an email's **unsubscribe** link, switch
+    email back on in that countdown.
 
+To check that reminders reach a device, use **Settings → Notifications → Send test notification**.
 See [Get reminded](/finity/reminders).
 
 ## Sign-in messages
 
 | Message | What to do |
 | --- | --- |
-| *Incorrect validation code…* | Check the latest code in your inbox, or ask for a new one (after 90 seconds). |
+| *Enter your email* | Type the email address you sign in with. |
+| *Invalid email format* | Check the address for typos. |
+| *Couldn't send the code. Please try again.* | Check your connection and tap **Send code** again. |
+| *Enter the 6-digit code from the email.* | Type all six digits of the latest code. |
+| *Incorrect validation code. Please try again.* | Check the latest code in your inbox, or ask for a new one (after 90 seconds). |
+| *That code isn't right. Check it and try again.* | Same — use the most recent code. |
+| *That code has expired. Request a new one.* | Tap **Resend code** and use the new one. |
+| *Too many wrong codes — that code no longer works. Request a new one.* | Tap **Resend code** and type the new code carefully. |
 | *Too many attempts. Please wait N min.* | Wait the time shown, then try again. |
-| *Unable to connect…* | Check your internet connection. |
+| *Too many requests. Please wait a moment and try again.* | Wait a moment, then try again. |
+| *We couldn't finish signing you in. Request a new code.* | Tap **Resend code** and sign in with the new one. |
 | *Google sign-in failed. Please try again.* | Try again, or sign in with your email and a code. |
 | *Apple sign-in failed. Please try again.* | Same — or use your email and a code. |
+| *An account with this email already exists. Sign in with the email code.* | Sign in with your email and a code instead. |
+| *This account was deleted. Signing in now restores it…* | Tap **Restore my account** to bring it and your data back, or leave it to be erased. |
+| *Left as it is. The account is still scheduled for deletion.* | Nothing to do. Sign in again within 30 days of the deletion if you change your mind. |
+| *The offer to restore the account has expired. Sign in again.* | Sign in again to get a fresh offer to restore. |
+| *This account no longer exists.* | The account was deleted. Signing in again offers to restore it within 30 days of the deletion; after that, a new, empty account is created. |
+| *You were signed out on another device. Sign in again to continue.* | This device was signed out from **Active sessions** on another one. Sign in again. |
+| *Your session has expired.* / *Your session has ended.* | Sign in again. |
+| *Unable to connect. Please try again later.* | Check your internet connection. |
+| *Internal server error. Please try again later.* | Our server had a problem — try again in a few minutes. |
+| *This app isn't allowed to sign in to this server.* | Update Finity to the latest version; if it persists, write to support. |
 
 ## A change doesn't show up on my other device
 
 - Both devices need to be **online** for a while — sync runs in the background when the app opens
     and when the connection comes back.
-- If the same thing was edited on two devices, the most recent edit wins.
+- If the same thing was edited on two devices, the most recent edit wins, and a deletion always wins.
+- If you're editing today's journal line when an update arrives, Finity asks — **Keep mine** or
+    **Load the update**.
 
-## My recent changes disappeared after logging out
+## A change couldn't be saved
 
-Logging out removes Finity's data from that device immediately, including anything that hadn't synced
-yet. Before logging out, open Finity online for a moment so it can sync.
+If the server refuses a change, it stays on that device only and a *1 change couldn't be saved*
+notice appears. Tap **Review** to see each change and why, then **Try again**, **Open** it to fix
+it, or **Discard my change** to go back to the saved version.
+
+| Reason shown | What to do |
+| --- | --- |
+| *The Free plan holds N …, so this one is saved only on this device.* | A free-plan limit was reached (often from another device). Delete something, or upgrade to Pro, then **Try again**. |
+| *You've reached the most items of this kind an account can hold…* | Delete some items of that kind to make room. |
+| *This date is before your date of birth…* / *…past the end of your life grid…* | Change the item's date, or check your birthday in **Life**. |
+| *This photo's upload wasn't found on the server…* | Discard it and add the photo again. |
+| *This countdown's time zone isn't recognised…* | Open the countdown and pick a time zone. |
+| *Something in this item isn't valid…* | Open it and check its details. |
+| *This session can't save Finity data…* | Log out and sign in to Finity again. |
+
+## Logging out says changes aren't saved yet
+
+Finity tries to save your latest changes before logging out. *Changes not saved yet* means some
+couldn't reach your account — usually because you're offline. Cancel, go online for a moment so
+Finity can sync, then log out. **Log out anyway** discards them.
 
 ## The journal says "Set up your Life first"
 
 The journal follows your life in weeks. Open **Life** and answer its three questions — see
 [Map your life in weeks](/finity/life-in-weeks).
 
-## The calendar doesn't show where a day sits in my life
+## My weeks say "approximate"
 
-The calendar's life context, and milestones and photos dated to a specific day, need your **date of
-birth**. If you only gave your age, open **Life** and edit your answers.
+You gave your age instead of your birthday, so Finity counts your weeks from an estimated birthday.
+Tap **Add your exact birthday** — your notes, photos and milestones move to the right weeks on their
+own.
 
 ## Life, photos and AI messages
 
 | Message | What to do |
 | --- | --- |
 | *Couldn't save — please try again.* (Life) | Saving your Life answers needs a connection — try again when you're online. |
+| *Some of your notes, photos or milestones are dated before this birthday…* | Move or delete those entries first, then change the birthday. |
+| *With this birthday, some of your entries would fall past the end of the life grid…* | Check the date and try again. |
 | *Couldn't detect your location — please pick your country.* | Choose your country from the list instead. |
 | *Couldn't add the photo…* | Check your connection and try again. |
+| *Weekly AI recaps come with Finity Pro…* | Weekly summaries are part of Pro — see [Pricing](/finity/pricing). |
+| *Today's AI limit is used up. Try again tomorrow.* | AI features have a daily limit — try again the next day. |
 | *AI summaries are unavailable right now* | The AI service is temporarily unavailable — try again later. |
 | *The character read is unavailable right now.* | Same — try again later. |
 | *Failed to load data. Check your connection…* (Character) | Your character is worked out on the server, so it needs a connection. |
@@ -63,6 +108,8 @@ birth**. If you only gave your age, open **Life** and edit your answers.
 | Message | What to do |
 | --- | --- |
 | *No plans are available right now.* | Try again later, or check that you're signed in to the App Store / Google Play. |
+| *No previous purchases found.* | Make sure you're signed in to the same store account you bought with. |
+| *Payment problem* | Your last payment didn't go through — update your payment method in the store, or in your burakov.net account for a web purchase. |
 
 Bought Pro but it isn't showing? Tap **Restore purchases** on the subscription screen, signed in to
 the same Finity account and store account you used to buy it.
@@ -74,4 +121,5 @@ reload the web app).
 
 ## Still stuck?
 
-Write to support from your account on burakov.net — **Account → Support**.
+Open **Support** in the menu and start a ticket, or write from your account on burakov.net —
+**Account → Support**.

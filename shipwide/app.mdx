@@ -46,9 +46,11 @@ src/
 The app shell is three coordinated pieces — **reskin** them, don't recreate them:
 
 - **Side menu** (`views/core/SideMenu.vue`) — the drawer: your nav items plus Settings and
-    **Log out** (`views/pages/_base/Logout.vue` ends the session on the server first, then wipes the
-    device). Documentation, Privacy and Terms live on the About page. On desktop (≥1105px) it
-    docks permanently via `ion-split-pane`.
+    **Log out** (`composables/useLogout.ts`: a confirmation, then pending offline changes are pushed
+    and any that are still unsynced are named in a second warning; then `views/pages/_base/Logout.vue`
+    runs the logout hooks, ends the session on the server and wipes the device). Use `useLogout()` for
+    any other Log out button you add. Documentation, Privacy and Terms live on the About page. On
+    desktop (≥1105px) it docks permanently via `ion-split-pane`.
 - **Bottom tab bar** (`views/core/BottomTabBar.vue`) — a **per-page `<ion-footer>`**: add
     `<BottomTabBar />` inside each main/section page. It is intentionally NOT a global fixed
     element — placing it per page lets Ionic manage safe-area, keyboard and the drawer backdrop
@@ -115,7 +117,13 @@ out, and neither does asking for a code. A mistyped code keeps the code step (th
 the same emailed code can still be entered); an expired or burned code goes back to the email step
 for a new one. A failed sign-in names the server's code when there is a
 message for it (`login.error.<code>`), else says "too many requests", "server error" or "no
-connection" by what happened. Under the form, a line says that continuing accepts the Terms of
+connection" by what happened — "no connection" only for a real network failure: a refused request
+for a code without its own message says "Couldn't send the code" (`send_code_failed`), and a code the
+server accepted but couldn't finish signing in with (`user_creation_failed`, `session_creation_failed`,
+`already_exists`) goes back to the email step with "We couldn't finish signing you in. Request a new
+code." (`sign_in_unfinished`), the attempt not counted. When a session ended on its own, `/login`
+says why (`helpers/security/signOutNotice.ts`): signed out on another device (`session_revoked`), the
+account no longer exists (`account_gone`), the session expired, or a generic "session ended". Under the form, a line says that continuing accepts the Terms of
 Service and the Privacy Policy, each a link to `VITE_LEGAL_TERMS_URL` / `VITE_LEGAL_PRIVACY_URL`.
 
 Errors arrive as `{ code, message }` — switch on the code with `extractApiErrorCode()`, never show
@@ -164,7 +172,7 @@ language: one `PATCH /v1/account/me` with only what changed, a no-op when both m
 after sign-in, on every start / resume (a trip may have moved the device) and after a language
 change; a failure just retries on the next one. Every date the app renders uses that zone, and
 anything you build server-side (scheduled emails, reminders) can read both from the account. The
-API accepts IANA names (plus the fixed `UTC ±HH:MM` offset older builds sent).
+API accepts IANA names only (`Europe/Berlin`); a bare offset is refused.
 
 ## Session storage — encrypted, non-exportable key
 
@@ -278,6 +286,18 @@ Two small helpers keep every screen asking and failing the same way:
     closed. ESLint holds the line: a silent `.catch(() => …)` in `src/` (tests aside) fails `build`;
     a deliberate one carries `// eslint-disable-next-line no-restricted-syntax -- <why>`.
 
+More shared helpers for screens you add:
+
+- `composables/useUnsavedChangesGuard.ts` — `useUnsavedChangesGuard({ dirty, save, discard })`: leaving a page
+    over unsaved edits asks Save / Discard / Keep editing (texts in `app.unsaved.*`).
+- `helpers/ui/localeFormat.ts` — dates, ranges, numbers, file sizes, byte rates and durations in the
+    **app's** language, not the device's (`formatDateIntl`, `formatDateRangeIntl`, `formatNumber`,
+    `formatFileSize`, `formatByteRate`, `formatDuration`, `dateFnsLocale`).
+- Plurals — `|`-separated forms in every locale; the i18n setup carries the Russian rule (one / few /
+    many), and a four-form message puts "exactly one" first — a phrase without the number ("Every day")
+    — then one / few / many.
+- `helpers/haptics.ts` — `hapticsImpactLight()` / `hapticsImpactMedium()` for a tap's feedback (no-op on web).
+
 A failed API request is logged once, by `logError()` in
 `services/networkRequests/api/core/errorHandler.ts`, as an `Error` named `APIError:<type>` with the
 status and endpoint in its message, so production failures show up in Sentry (a cancelled request
@@ -330,8 +350,10 @@ config is in place: `NSFaceIDUsageDescription` in `Info.plist` (reword it for yo
 Push is wired end-to-end: on sign-in the app logs the device into OneSignal under the account's
 id (`user.id`, the OneSignal **External ID**) and out again on sign-out — all from
 `views/core/OneSignalInitializer.vue` — and the server targets that alias, so a push reaches every
-device the user is signed in on. The OS permission prompt is asked once per install (the persisted
-`onesignalPermissionRequested`), never again on later launches. See [Push & VoIP](/shipwide/push).
+device the user is signed in on. The app asks for the OS permission once per sign-in (the persisted
+`onesignalPermissionRequested`, reset on sign-out and account deletion), not on every launch; once
+the user answered "Don't allow", the OS itself doesn't show its prompt again. See
+[Push & VoIP](/shipwide/push).
 
 Settings → **Notifications** controls this device:
 
@@ -352,6 +374,13 @@ the switch.
 - **Offline-first data** — `services/offline/` keeps a local SQLite database as the UI's source of
     truth and syncs it with the API in the background. The **Notes** tab is the worked example.
     See [Offline-first data](/shipwide/offline-sync).
+- **Logout hooks** — `registerLogoutHook(key, ({ wipesLocalData }) => …)` (`helpers/security/logoutHooks.ts`)
+    plugs a feature's own clean-up into every way a session ends: cancel scheduled notifications, stop
+    background work, reset an in-memory store. Hooks run side by side, at most 5 s each (on Log out
+    before the server sign-out), and a failing hook never holds the sign-out up; `wipesLocalData` is `true` for a Log out, account deletion or a backend switch and `false`
+    when the server ended the session (the cache is kept for the same account). Data kept outside SQLite
+    that belongs to the account goes with `registerTeardown()` instead (see
+    [Offline-first data](/shipwide/offline-sync)).
 - **Self-hosted instance mode** — a user can point the app at another deployment of your backend
     at runtime, with a URL + access token (sign-in screen → **Connect an instance**, or
     Settings). See [Self-hosted instances](/shipwide/self-host).
@@ -362,7 +391,7 @@ the switch.
 npm install
 npm run serve          # Ionic dev server (web, port 8100)
 npm run serve:desktop  # Tauri desktop dev (auto-matches Vite's HTTP/HTTPS scheme)
-npm run build          # Prettier check + ESLint + vue-tsc + tests with a coverage gate (TZ=UTC, pinned in vitest.config.ts) + vite build + cap sync (iOS / Android)
+npm run build          # Prettier check + ESLint + vue-tsc + the build-config type-check (vite.config.ts, src/build/) + tests with a coverage gate (TZ=UTC, pinned in vitest.config.ts) + vite build + cap sync (iOS / Android)
 ```
 
 `npm run switch_to_dev` copies `env/env.dev` → `.env`, which points `VITE_BACKEND_URL` at the local
@@ -390,6 +419,8 @@ error, it just reads `undefined`.
 | `VITE_CLIENT_ID` | Which app this is, sent on every sign-in. Must match an entry in the API's `CLIENT_IDS`, or sign-in fails with `unknown_client`. The kit's templates set both to `shipwide` — rename them together. (Left empty, the app sends `app`.) |
 | `VITE_ENABLE_ONBOARDING` | `'true'` routes a fresh sign-in through onboarding. |
 | `VITE_GOOGLE_CLIENT_ID` | Google sign-in. Optional. |
+| `VITE_GOOGLE_IOS_CLIENT_ID` | Google sign-in on iOS (the iOS OAuth client). Optional — the iOS build offers Google only when it is set; also put its reversed id into the URL types of `ios/App/App/Info.plist` (placeholder `com.googleusercontent.apps.REPLACE-ME`). |
+| `VITE_WEB_APP_URL` | The web app's public origin (`https://app.example.com`). Used at build time for the `og:image` link preview (`%VITE_WEB_APP_URL%/og.png` in `index.html`). |
 | `VITE_SENTRY_DSN` | Error tracking. Optional — empty disables Sentry. Users can switch reports off (see **Privacy & security** above). |
 | `VITE_ONESIGNAL_APP_ID` | Push. Optional — empty disables OneSignal. (The REST **key** is a server secret — never a `VITE_*`.) |
 | `VITE_LEGAL_PRIVACY_URL` · `VITE_LEGAL_TERMS_URL` | Privacy / Terms links. Optional — placeholders if unset. |
@@ -426,6 +457,22 @@ at packaging (`ignoreAssetsPattern` in `android/app/build.gradle`; AGP would oth
 The `ios/` and `android/` native projects are **committed** (regenerate with
 `npx cap add <platform>` only for a clean slate); the desktop app lives in `src-tauri/`.
 
+**Store-ready native config** (adjust it to what your app does):
+
+- **Android** — `allowBackup="false"` + `fullBackupContent="false"` + `res/xml/data_extraction_rules.xml`: the
+    account's session and local database never go into Google's cloud backup or a device-to-device transfer.
+- **iOS** — `App.entitlements` with `aps-environment` (push) and Sign in with Apple; `Info.plist` with
+    `ITSAppUsesNonExemptEncryption = false` (set it to `true` if you add your own encryption beyond HTTPS / the OS),
+    `CFBundleLocalizations` (en, ru), the remote-notification background mode and the camera usage string;
+    per-language permission texts in `en.lproj` / `ru.lproj` `InfoPlist.strings`; and the privacy manifest
+    `PrivacyInfo.xcprivacy` (the data the kit collects and the required-reason APIs). Keep the manifest and your
+    App Store privacy labels in step with what your app adds.
+- **Desktop CSP** — the Tauri webview's `csp` / `devCsp` in `tauri.conf.json` are generated from the same policy
+    as the web deploy's headers (`src/build/securityHeaders.ts` → `desktopPolicy()`); your own third-party hosts go
+    into `src/build/appSecurity.ts`, and a test fails the build when `tauri.conf.json` drifts from it — paste the
+    regenerated policy after changing either file or the env's API origin.
+- **Unknown routes** land on `views/pages/_base/NotFound.vue` (a catch-all route) with a way back home.
+
 `isTauri` in `helpers/platform.ts` tells the desktop shell apart (Capacitor reports it as `web`).
 External links go through `openExternalUrl()` (`helpers/appLinks.ts`), which opens them in the
 system browser everywhere — on desktop through `tauri-plugin-opener` (registered in
@@ -433,8 +480,8 @@ system browser everywhere — on desktop through `tauri-plugin-opener` (register
 would swallow `window.open`.
 
 **Scripts:** `serve` (dev server on :8100) · `serve:desktop` (Tauri dev) · `fix` (auto-fix by hand:
-Prettier + `eslint --fix`) · `build` (the full gate: Prettier + ESLint + vue-tsc + tests + web
-build + cap sync) · `license-check` (production-dependency licences) · `bump` (version, across
+Prettier + `eslint --fix`) · `build` (the full gate: Prettier + ESLint + vue-tsc + the build-config type-check (`tsc -p
+tsconfig.node.json`) + tests + web build + cap sync) · `license-check` (production-dependency licences) · `bump` (version, across
 `package.json` and every native project) — plus `switch_to_dev` / `switch_to_prod`, `setup-https`
 ([HTTPS in dev](/shipwide/https-dev)) and `re-install-deps` (clean reinstall).
 
