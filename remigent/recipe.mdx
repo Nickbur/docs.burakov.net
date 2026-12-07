@@ -85,7 +85,8 @@ third-party API, a private registry — must be listed in `egress`, and you conf
 Some tests need a credential — a sandbox payment key, a test account's password. Store it in the dashboard and
 **attach it to the recipe**; it's then available to that repository's sandboxes as an environment variable. Test
 secrets never appear in `recipe.yaml`, and they're the only secrets that knowingly enter a sandbox — model keys and git
-credentials never do.
+credentials never do. With a [self-hosted runner](/remigent/self-hosted-runner#git-and-tool-credentials), test secrets
+stay on your machine instead: list them in the runner's configuration, and the recipe names the ones a repository may use.
 
 <Tip>
     Keep `serve` and `health` accurate: the web and API checks need the app running to test it.

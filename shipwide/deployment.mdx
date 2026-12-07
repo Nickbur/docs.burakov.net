@@ -57,8 +57,9 @@ needs a decision — see [Install scripts](/shipwide/install-scripts).
     made for that build: it opens only the API, Sentry, OneSignal, Google sign-in and RevenueCat Web
     Billing hosts your `VITE_*` settings configure (`src/build/securityHeaders.ts`). Cloudflare Pages
     and Netlify read the file as is; on another host send the same headers (e.g. nginx `add_header`).
-    A feature that loads a new third-party host adds it in `vite.config.ts` →
-    `securityHeaders({ csp: { … } })`; drop the self-hosted-instance entry there if you remove that mode.
+    A feature that loads a new third-party host adds it in `src/build/appSecurity.ts` — the app's own
+    sources, read by the web headers and the desktop policy alike; drop the self-hosted-instance entry
+    there if you remove that mode.
 - **iOS / Android**: the same `npm run build` (its `cap sync` step copies the bundle into the
     native projects; Android skips the `.gz`/`.br` copies at packaging) — run it after
     `npm run switch_to_prod` (production backend), then open the committed `ios/` /
@@ -82,8 +83,9 @@ nginx serves the SPA (fallback to `index.html`, hashed assets cached forever / `
 never, `noindex` + `DENY`) with a Content-Security-Policy that admits only the bundle, its theme
 script (by hash) and the `VITE_API_URL` origin — the Dockerfile fills that in from the build arg.
 The image needs nginx 1.29.3+ (`add_header_inherit`; the Dockerfile pins `nginx:1.30-alpine`). On a
-static host, `public/_headers` sends the same headers with the production API origin written in
-(`src/headers.test.ts` keeps it in step). Outside the image: (1) point `ADMIN_URL` in the API env at this
+static host, `public/_headers` sends the same headers: the build writes the `VITE_API_URL` origin into
+`dist/_headers` (`src/build/pagesHeaders.ts`), and `src/headers.test.ts` keeps `public/_headers` in step
+with `nginx.conf`. Outside the image: (1) point `ADMIN_URL` in the API env at this
 origin or CORS refuses it; (2) put a **network gate** in front (Cloudflare Access / IP allowlist)
 — it reads everyone's data and needs no public reachability.
 
@@ -94,6 +96,9 @@ origin or CORS refuses it; (2) put a **network gate** in front (Cloudflare Acces
 host / CDN. `PUBLIC_*` are inlined at build. The build adds a Content-Security-Policy to the `/*`
 rule of `dist/_headers` (inline scripts by hash, the support endpoint and Sentry from `PUBLIC_*` —
 `src/lib/securityHeaders.ts`, the last integration in `astro.config.mjs`); on a host that does not
-read `_headers`, send its headers yourself. To make the support form post to your API, set
+read `_headers`, send its headers yourself. A third-party host you add — an embed, an analytics
+script — goes into the `mergeSources(...)` call in `astro.config.mjs`, and into the hosts
+`smoke/securityHeaders.test.ts` expects the policy to open: the build's smoke test fails on anything a
+page loads that the policy blocks, and on any host the policy opens that it doesn't expect. To make the support form post to your API, set
 `PUBLIC_SUPPORT_ENDPOINT=https://<your-api-host>/v1/support` and add the site origin to the
 API's `CORS_ORIGINS`.

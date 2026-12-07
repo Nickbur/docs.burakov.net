@@ -124,7 +124,10 @@ On the client (paths under `shipwide_app/src/`):
     (`helpers/revenuecat/billingTerms.ts`): one-time or renewing, the renewal period and any free trial,
     followed by the store's own auto-renewal and trial disclosure (App Store, Google Play or web;
     `subscription.json`) — what App Store guideline 3.1.2 and Google Play's subscription policy require
-    next to the buy button. Reword the disclosures for your business, keep their substance.
+    next to the buy button. Reword the disclosures for your business, keep their substance. A free
+    trial shows only when this account can still take it: on iOS the app asks StoreKit
+    (`composables/useRevenueCat.ts`), and an unknown answer hides the trial; Google Play and Web Billing
+    list only the offers the account may take.
 
 **Pro gate:** `useProGate()` (`composables/useProGate.ts`) gates any action in the UI. It offers
 two checks: `ensurePro()` for a Pro-only action and `ensureUnderLimit(count, limit)` for a

@@ -28,9 +28,10 @@ With Docker, `docker compose up --build -d` is all it takes (see the
 the database migrations, and serves on `http://localhost:8080`. The firing engine runs inside the
 server every `SWEEP_INTERVAL_SECONDS` (60 by default), so no external scheduler is needed.
 
-The server has no TLS of its own. Serve it to the internet through a reverse proxy with HTTPS — the
-app refuses plain-HTTP instances outside your local network. The server trusts the proxy's
-forwarded headers.
+The server has no TLS of its own. Serve it through a reverse proxy with HTTPS — the app connects to
+instances over HTTPS. The server trusts the proxy's forwarded headers. Its pages send their own
+security headers, including a Content-Security-Policy with a fresh nonce for every response, so let
+the proxy pass them through rather than add a policy of its own.
 
 <Note>
     Under Docker Compose the server always uses the bundled database and listens on port 8080
@@ -108,6 +109,8 @@ token — they are protected by their unguessable link instead.
 - Email is also the channel that carries your recipients' release links, so **configure SMTP
     before you rely on the instance** — in console mode a fired switch reaches the log, not your
     recipients.
+- **Logs never show a release link** — request and error logs redact them. The one exception is
+    console mode, which prints the emails themselves, links included: treat that log as secret.
 - **Push and SMS are console-only.** The core ships no push or SMS provider, so those warning
     steps are written to the log, where you can wire up a provider of your own. In the Quietletter
     app, check-in reminders still fire on your device.

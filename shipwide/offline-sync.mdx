@@ -98,7 +98,9 @@ Two bookkeeping columns on every table drive this:
     pending, the push moves on and the pull runs as usual. The user sees one non-blocking toast
     ("N changes couldn't be saved" · **Review**); the review sheet lists each change with the
     reason and **Open**, **Try again** and **Discard my change**. The rejection is also reported once
-    as an `Error` (console in development, Sentry in production).
+    as an `Error` (console in development, Sentry in production). When the session ends — any way out —
+    the engine forgets its refusals, the server's copies it kept for them and any run it had scheduled;
+    the next session finds and reports its own.
 - **Then pull** the full list with `GET /v1/<resource>`. If the pull fails, nothing is applied,
     so a network error can never empty the cache.
 - **Merge — the server decides what is latest.** The client never compares clocks itself: a row
@@ -230,7 +232,8 @@ Copy `features/notes/` and rename it:
     </Step>
     <Step title="Backend">
         A `/v1/<name>` module in `shipwide_api` that meets the contract below. Until it exists,
-        the feature works locally and its changes stay pending.
+        the feature works on the device, but every push is refused (`404`): its changes stay pending,
+        are listed as not saved (the toast and review sheet), and Log out warns that they will be lost.
     </Step>
 </Steps>
 
@@ -276,8 +279,9 @@ migrations create.
 | `DELETE /v1/notes/:id?deletedAt=` | Final delete → `204`. |
 
 All routes require sign-in. Only the owning account can read or write a note, and notes are
-deleted with their account. Against a backend without this module, pushes fail and the notes stay
-pending, but the tab keeps working locally.
+deleted with their account. Against a backend without this module, every push is refused (`404`):
+the notes stay pending on the device, are listed as not saved (the toast and review sheet), and
+Log out warns that they will be lost — the tab itself keeps working locally.
 
 ## Remove the Notes example
 
