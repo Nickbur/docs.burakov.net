@@ -13,8 +13,7 @@ service, so what you set up doesn't depend on any one company staying alive.
 - **Docker** with Docker Compose — or Node.js 24.16+ and your own PostgreSQL database (see
     [Without Docker](/quietletter/running-your-instance#without-docker)).
 - **A domain with HTTPS.** The core serves plain HTTP; put it behind a reverse proxy that provides
-    TLS (Caddy, nginx, Traefik…). The app only connects over **HTTPS**, except to addresses on your
-    local network (`localhost`, `127.0.0.1`, `192.168.x.x`, `10.x.x.x`, `*.local`).
+    TLS (Caddy, nginx, Traefik…). The app connects to your instance over **HTTPS**.
 - **An SMTP account** for outgoing email — it carries your warnings and your recipients' release
     links.
 
@@ -58,7 +57,7 @@ To go back, choose **Use the hosted service** in the same place and sign in agai
 
 <Note>
     The web app at quietletter.burakov.net runs over HTTPS, so it can't reach an instance served over
-    plain HTTP, even on your local network. Use HTTPS, or the iPhone / Android app.
+    plain HTTP, even on your local network. Serve your instance over HTTPS.
 </Note>
 
 ## How your instance differs from the hosted service

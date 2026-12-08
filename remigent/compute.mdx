@@ -1,6 +1,6 @@
 ---
 title: "Compute & sandboxes"
-description: "Where Remigent runs your code — your own managed sandbox account or a self-hosted runner — and how sandboxes are isolated and metered."
+description: "Where Remigent runs your code — your own managed sandbox account or a self-hosted runner — and how sandboxes are isolated."
 mode: "wide"
 ---
 
@@ -15,7 +15,7 @@ sandbox per run. The **Owner** chooses one of two modes in **Settings → Where 
 | **Code executes** | In sandboxes in your provider account | In gVisor sandboxes on your machine |
 | **Your code, index and exams are stored** | In Remigent storage, encrypted with a key unique to your workspace | Only on your machine |
 | **Model keys and git credentials** | In Remigent's encrypted vault, decrypted only in memory per job | Only in the runner's configuration |
-| **Compute is billed** | By your provider, to you | Not metered — it's your machine |
+| **Compute is billed** | By your provider, to you | Nothing to bill — it's your machine |
 | **Models on your own network** (`localhost`) | No — endpoints must be reachable from the internet | Yes |
 | **iOS builds** | No | Yes, on a Mac |
 
@@ -34,15 +34,17 @@ sandbox account is the quickest start. See [Self-hosted runner](/remigent/self-h
     </Step>
 </Steps>
 
-Sandboxes are **paused while they sit idle** — when the provider supports pausing — so you don't pay for idle CPU. When the provider reports usage, Remigent tracks compute spend next to model spend, includes it in forecasts,
-and lets you set a separate compute cap in **Budget**.
+Sandboxes are **paused while they sit idle** — when the provider supports pausing — so you don't pay for idle CPU.
+Compute is billed by your provider directly; your [monthly cap](/remigent/budget) covers model spend, so use the
+provider's own spending limits to cap compute.
 
 ## How every sandbox is isolated
 
 - **One fresh sandbox per run**, destroyed afterwards.
 - **No model keys or git credentials inside.** The engine pushes branches and opens pull requests from outside.
 - **Network denied by default** — only package registries, your git host and the hosts in your
-    [recipe](/remigent/recipe#network-access).
+    [recipe](/remigent/recipe#network-access). Registries also accept uploads — see
+    [the edge that remains](/remigent/security-and-privacy#the-edge-that-remains).
 - **The judge gets its own sandbox** on the exact commit under review.
 - **Local MCP servers** run in a separate sandbox from your code.
 

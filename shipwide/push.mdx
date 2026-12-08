@@ -24,6 +24,14 @@ build through web push, and the macOS, Windows and Linux desktop builds as nativ
 notifications — all targeted through the same External ID, so `sendPushToUser` needs no
 per-platform code.
 
+**Web push worker:** OneSignal's service worker lives in its own scope,
+`public/push/onesignal/OneSignalSDKWorker.js` (scope `/push/onesignal/`,
+`helpers/onesignal/onesignal-config.ts`), apart from the PWA's own worker at `/` — registered at `/` it
+would replace the PWA's worker and the installed app would stop starting offline. In the OneSignal
+dashboard (web configuration → custom code / advanced) set the service-worker path to
+`push/onesignal/OneSignalSDKWorker.js` and the scope to `/push/onesignal/`. If your web server sets
+cache headers, serve that file with `Cache-Control: no-cache`, like the PWA's `sw.js`.
+
 <Note>
     Everything is a no-op that returns `false` when `ONESIGNAL_APP_ID` / `ONESIGNAL_API_KEY` are
     unset — the kit ships push **off** by default.
@@ -121,7 +129,7 @@ What's left is native and platform-specific — the exact shape of a working imp
 ### Web
 
 No true VoIP: browsers can't do data-only pushes or CallKit. A "call" on web is a high-priority
-notification shown by the OneSignal service worker (`shipwide_app/public/OneSignalSDKWorker.js`)
+notification shown by the OneSignal service worker (`shipwide_app/public/push/onesignal/OneSignalSDKWorker.js`)
 and handled in `shipwide_app/src/helpers/onesignal/notificationHandlers.ts` — register a handler
 for your call type there with `registerNotificationHandler()` (keyed by the push's
 `data.notificationType`).

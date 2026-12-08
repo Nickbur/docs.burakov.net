@@ -42,18 +42,19 @@ token** field, a **Connect** button and, while connected, a **Use the hosted ser
         200 passes; anything else shows "Couldn't reach that instance".
     </Step>
     <Step title="Save and restart">
-        Store the origin and token in `systemStore.backendIp` and `systemStore.selfHostToken`,
+        First end the current session as a Log out does: running syncs stop, every logout hook runs
+        (`wipesLocalData: true`) and the account's data on the device is wiped (`clearAllLocalData()`).
+        Then store the origin and token in `systemStore.backendIp` and `systemStore.selfHostToken`,
         persisted in the app's encrypted storage. Clear the cached API origin, the account
         session and the subscription state; theme and language are kept. Hand the offline
-        database to the instance (`claimLocalData()`): data a hosted account left on the device
-        is wiped first, so it never syncs into the instance. Then restart the app at `/`. It
-        opens straight into the app, with no sign-in.
+        database to the instance (`claimLocalData()`), so nothing a hosted account left ever syncs
+        into it. Then restart the app at `/`. It opens straight into the app, with no sign-in.
     </Step>
 </Steps>
 
-**Use the hosted service** clears the origin and token the same way. The app restarts on
-`VITE_BACKEND_URL`, signed out. The instance still owns the offline database until the next
-sign-in, which wipes it before anything syncs, so instance data never reaches a hosted account.
+**Use the hosted service** ends the instance's session the same way (logout hooks, wipe of its local
+data) and clears the origin and token. The app restarts on `VITE_BACKEND_URL`, signed out; the next
+hosted sign-in claims the device, so instance data never reaches a hosted account.
 **Log out** also disconnects: it clears the stored system state,
 including the instance, and returns to the hosted sign-in.
 

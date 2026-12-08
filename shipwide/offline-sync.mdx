@@ -6,8 +6,9 @@ mode: "wide"
 
 The app ships a generic **offline-first data layer**. Local **SQLite** is the UI's source of
 truth, so reads and writes never wait on the network. A background sync engine reconciles it with
-your API: **push, then pull, PUT-upsert by a client-minted id, last-write-wins**. A new synced
-entity is a small descriptor plus three REST endpoints, not another hand-written repository.
+your API: **push, then pull, PUT-upsert by a client-minted id carrying the device's edit clock —
+the latest edit wins, and a delete is final**. A new synced entity is a small descriptor plus three
+REST endpoints, not another hand-written repository.
 
 The **Notes** tab is the worked example, wired end to end (app + API). Keep it as a template or
 [remove it](#remove-the-notes-example).
@@ -36,17 +37,25 @@ All paths are under `shipwide_app/src/`.
 |------|------|
 | `services/offline/types.ts` | `BaseEntity`, `OfflineEntitySpec`, `OfflineApiClient`, `PendingChange`, `NewEntity` / `EntityPatch`. |
 | `services/offline/sqlite.ts` | Opens the one database on first use and migrates it. `getDb()`, `persist()`. |
-| `services/offline/migrations.ts` | Runs each registered migration step once, in ascending order, tracked by `PRAGMA user_version`. |
-| `services/offline/registry.ts` | `registerOfflineEntity(spec, clearAll)` collects each entity's migrations and its sign-out teardown. `registerTeardown(clearAll)` adds a wipe for account data kept outside SQLite (for example an encrypted key-value cache), so it goes with the account too. `main.ts` hands it a loader for `register.ts` (`provideEntityLoader`), which runs before the database opens and before a wipe. |
-| `services/offline/createOfflineRepo.ts` | `createOfflineRepo(spec)`: CRUD, sync primitives, the last-write-wins merge, `clearAll()`. |
-| `services/offline/createListSync.ts` | `createListSync(repo, api)`: `sync()` · `scheduleSync()` · `initOnlineResync()`. |
-| `services/offline/teardown.ts` | `clearAllLocalData()` wipes every registered table. Called on Log out, and when a different account signs in. |
-| `services/offline/owner.ts` | `claimLocalData(userId)` tags the database with the account that owns it and wipes it first if another account does. `localDataBelongsTo(userId)` gates sync. |
-| `services/offline/register.ts` | **Yours to edit.** Imports each entity module so it registers before the database opens. One line per entity. |
+| `services/offline/migrations.ts` | Runs each registered migration step once, in ascending order, tracked by `PRAGMA user_version`. A step and its version bump commit as one transaction. |
+| `services/offline/registry.ts` | `registerOfflineEntity(spec, clearAll)` collects each entity's migrations and its sign-out teardown. `registerTeardown(clearAll)` adds a wipe for account data kept outside SQLite (for example an encrypted key-value cache), so it goes with the account too. `main.ts` hands it a loader for `register.ts` (`provideEntityLoader`), which runs before the database opens, before a wipe and before pending changes are counted. |
+| `services/offline/createOfflineRepo.ts` | `createOfflineRepo(spec)`: CRUD, `countPending()`, the sync primitives (`markSynced`, `hardDelete`, `applyServerSnapshot`, `commitSync`, `discardChange`), `clearAll()`. |
+| `services/offline/createSyncApiClient.ts` | `createSyncApiClient({ path, toBody, fromServer? })`: the whole API client of one resource — session, clocks, `?deletedAt=`, cancellation. |
+| `services/offline/createListSync.ts` | `createListSync(repo, api)`: `sync()` · `scheduleSync()` · `initOnlineResync()` · `onMerged(listener)` · `pushPending()`. Registers itself with `syncAll()`. |
+| `services/offline/syncSession.ts` | Which sync runs may still send and write: `endSyncSession()` (Log out), `interruptSyncs()` (a wipe, a session the server ended), `beginSyncSession()` (sign-in). |
+| `services/offline/rejectedChanges.ts` | The changes the server refused, across entities, with each one's "try again" and "discard". |
+| `services/offline/pendingChanges.ts` | `countPendingChanges()`: unsynced rows across every registered entity. |
+| `services/offline/teardown.ts` | `clearAllLocalData()` stops running syncs and wipes every registered table and teardown. Called on Log out, and when a different account signs in. |
+| `services/offline/owner.ts` | `claimLocalData(userId)` tags the database with the account that owns it, wipes it first if another account does, and opens the sync session. `localDataBelongsTo(userId)` gates sync. |
+| `services/offline/register.ts` | **Yours to edit.** Imports each entity's sync module (which imports the entity), so schema, teardown and sync engine register before the database opens. One line per entity. |
 | `services/offline/writeQueue.ts` | `serializeWrite(op)`: the one queue every write goes through, so two writes never overlap on the shared connection. |
 | `services/offline/syncErrors.ts` | `isPermanentRejection(err)`, `isAlreadyGone(err)`, `httpStatus(err)`: tell a change the server rejected apart from a failure worth retrying. |
-| `services/offline/syncTargets.ts` | `registerSyncTarget(key, run)` and `syncAll()`: each store registers its sync-and-refresh function, and the app runs them all when it returns to the foreground and right after sign-in. |
+| `services/offline/syncTargets.ts` | `registerSyncTarget(key, run)` (a store's sync-and-refresh), `registerEntitySync()` (done by `createListSync`) and `syncAll()`: the open stores, then every entity's pending changes — on return to the foreground, right after sign-in and before Log out. |
 | `services/offline/index.ts` | Public surface. Import from here. |
+| `helpers/security/logoutHooks.ts` | `registerLogoutHook(key, hook)`: a feature's own work when a session ends. |
+| `composables/useLogout.ts` | The user's Log out: confirm, push what it can, warn about unsynced changes, then `/out`. |
+| `views/core/SyncRejections.vue` | The toast and review sheet for refused changes (mounted once in `App.vue`). |
+| `composables/useSyncedForm.ts` | A form over one synced record that a background pull may change while it is open. |
 | `features/notes/` | The worked example: entity, API client, sync, store, page. |
 
 ## How data moves
@@ -55,16 +64,16 @@ All paths are under `shipwide_app/src/`.
 page ─► store.load() ─► repo.list() ─► SQLite (instant) ─► render
                     └─► sync in the background (never blocks the UI)
 store.add / update / remove ─► repo write (row → sync_state='pending') ─► scheduleSync() (debounced)
-sync(): push pending (PUT upsert · DELETE tombstone) ─► pull the list (GET) ─► merge (last-write-wins)
-app resume · sign-in ─► syncAll() ─► every registered store syncs and refreshes its list
+sync(): push pending (PUT + clocks · DELETE + deletedAt) ─► pull the list (GET)
+        ─► commitSync (accepted pushes + merge, one transaction) ─► onMerged listeners refresh the store
+app resume · sign-in · Log out ─► syncAll() ─► open stores sync and refresh, then every entity pushes its pending changes
 ```
 
 Two bookkeeping columns on every table drive this:
 
-- `sync_state` is `'pending'` for a local change not yet pushed and `'synced'` once it matches the
-    server.
-- `deleted_at` is a tombstone. The UI hides the row, and the row stays until the server confirms
-    the DELETE. Then it is removed.
+- `sync_state` is `'pending'` for a local change not yet on the server and `'synced'` once it is.
+- `deleted_at` is a tombstone holding the local delete time (sent as `?deletedAt=`). The UI hides the
+    row, and the row stays until the server confirms the DELETE. Then it is removed.
 
 ## Sync rules
 
@@ -74,36 +83,69 @@ Two bookkeeping columns on every table drive this:
 - **When it doesn't:** while signed out, while offline (`navigator.onLine === false`), or when
     the signed-in account doesn't own the database. The cache is left alone.
 - **One run at a time:** a sync requested during a run is folded into a single follow-up run.
-- **Push first**, oldest change first. A live row goes out as `PUT /v1/<resource>/:id` and is then
-    marked synced. A tombstone goes out as `DELETE /v1/<resource>/:id` and is then removed
-    locally; a DELETE answered 404 or 410 counts as done. The first transient failure (network
-    error, timeout, 5xx, 429) ends the run: the remaining changes stay pending, nothing is
+- **A run belongs to its session.** Before every request and inside its final write, a run checks
+    that the same account is still signed in and nothing interrupted it. A Log out or another
+    account's sign-in mid-run ends it there: no further request, no write into the wiped database,
+    in-flight requests aborted.
+- **Push first**, oldest change first. A live row goes out as `PUT /v1/<resource>/:id` with its
+    `createdAt` / `updatedAt`; a tombstone as `DELETE /v1/<resource>/:id?deletedAt=…` (404 or 410 counts
+    as done). A push is recorded only for the row **as it was sent**: an edit, delete or re-create made
+    while the request was in flight stays pending and goes up next run. The first transient failure
+    (network error, timeout, 5xx, 429) ends the run: the remaining changes stay pending, nothing is
     pulled, and the next trigger retries.
-- **A rejected change doesn't block the rest.** If the server refuses a change outright (a 4xx
-    other than 401, 408, 426 and 429, such as a validation error or a conflict), the change stays
-    pending and the push moves on to the next one, then pulls as usual. The rejection is reported
-    once per change and session as an `Error`: console in development, Sentry in production.
-    The change goes out again on later syncs, so an edit or a server fix can still push it.
+- **A refused change doesn't block the rest.** If the server refuses a change outright (a 4xx
+    other than 401, 408, 426 and 429, such as a validation error or a quota), the change stays
+    pending, the push moves on and the pull runs as usual. The user sees one non-blocking toast
+    ("N changes couldn't be saved" · **Review**); the review sheet lists each change with the
+    reason and **Open**, **Try again** and **Discard my change**. The rejection is also reported once
+    as an `Error` (console in development, Sentry in production). When the session ends — any way out —
+    the engine forgets its refusals, the server's copies it kept for them and any run it had scheduled;
+    the next session finds and reports its own.
 - **Then pull** the full list with `GET /v1/<resource>`. If the pull fails, nothing is applied,
     so a network error can never empty the cache.
-- **Merge, last-write-wins by `updatedAt`:** a server row overwrites the local row, unless the
-    local row is still pending and at least as new. A tie keeps the local edit. A synced local
-    row that is missing from the server's list was deleted on another device, so it is removed.
+- **Merge — the server decides what is latest.** The client never compares clocks itself: a row
+    still pending keeps its local change (it goes up next run and the server settles it); a synced row
+    takes the server's copy whenever any column differs (the server may change fields it owns without
+    moving the edit clock); a synced row missing from the server's list was deleted on another device
+    and is removed. The accepted pushes and the merge commit as one transaction, then every
+    `onMerged` listener refreshes its store.
+
+## Sync protocol
+
+What the client sends and expects (`createSyncApiClient` does all of it):
+
+| Call | Sends | Answers |
+|------|-------|---------|
+| `GET /v1/<name>` | — | The account's full list. `updatedAt` = the client's edit time, `createdAt` = the client's creation time. |
+| `PUT /v1/<name>/:id` | The entity's fields **+ `createdAt` + `updatedAt`** (both required, ISO-8601) | `201` created · `200` written · `200` stale (the stored, newer record; nothing written) · `200 { "deleted": true }` (an edit of a record deleted elsewhere; nothing written) · `409 id_taken` (the id belongs to another account) · any other 4xx = refused. |
+| `DELETE /v1/<name>/:id?deletedAt=<ISO>` | The local delete time (optional) | Always `204`. |
+
+- **The latest edit wins**, by the device's `updatedAt`. The server clamps client times to its own
+    clock + 5 minutes, so a device whose clock runs ahead can't make its edits unbeatable.
+- **A delete is final.** The server keeps a tombstone: a later PUT of an edit made before the delete
+    is answered `{ "deleted": true }` and never resurrects the record. A record *created* after the
+    delete under the same id (a deterministic id, say one per day) is new and kept.
+- Any `2xx` settles a push; the same run's pull brings the server's copy.
 
 ## Sign-out and session expiry
 
 The database holds one account's data at a time. It is tagged with the account that owns it
-(`systemStore.localDataOwnerId`), and only **Log out** wipes it on the spot.
+(`systemStore.localDataOwnerId`).
 
 | Event | Tokens | Local database |
 |-------|--------|----------------|
-| **Log out** (side menu → `/out`) | Cleared | Wiped by `clearAllLocalData()`, **including changes not yet synced**. |
+| **Log out** (side menu → `useLogout().logOut()`) | Cleared | First a confirmation, then every entity's pending changes are pushed (up to 10 s, with a "Saving your changes…" overlay when it takes a moment). If changes are still unsynced, a second warning names how many will be lost. Then `/out`: running syncs stop, the logout hooks run, the session is ended on the server, and the database is wiped by `clearAllLocalData()`. |
 | **Refresh can't reach the API** (offline, timeout, 5xx, 429) | Kept | Kept. The user stays in the app on local data. |
-| **Session rejected**: no refresh token, or the API refuses it (400/401/403) | Cleared; the app goes to `/login` | Kept, still tagged with its owner. |
+| **Session rejected**: no refresh token, or the API refuses it (400/401/403) | Cleared; the app goes to `/login`, which says why | Kept, still tagged with its owner. Running syncs stop; the logout hooks run without a wipe. |
+| **Account gone** (the API answers `account_gone`) | Cleared | Wiped through `/out` like a Log out — its data can never sync again. `/login` says the account no longer exists. |
 | **Sign-in, same account** | New | Kept. Its pending changes sync right away. |
 | **Sign-in, different account** | New | Wiped by `claimLocalData()` before any page reads or syncs it. The previous account's unsynced changes are lost. |
 | **Sign-in, untagged database** (first sign-in, or after Log out) | New | Adopted by that account. |
-| **Connect to a self-hosted instance** ([Self-hosting](/shipwide/self-host)) | Replaced by the instance token | Owned by the instance from now on. A hosted account's data is wiped first; the next hosted sign-in wipes the instance's data the same way. |
+| **Connect to / disconnect from a self-hosted instance** ([Self-hosting](/shipwide/self-host)) | Replaced | Ends the session like a Log out: syncs stop, logout hooks run, the account's data is wiped; on connect the instance then owns the database. |
+
+On `/login` the reason is shown (`helpers/security/signOutNotice.ts`): signed out on another device
+(`session_revoked`), the account no longer exists (`account_gone`), the session expired, or a generic
+"session ended".
 
 A session is rejected when it was revoked (for example, by "sign out other devices"), when its
 account was deleted, or when its refresh token expired. Its pending changes can't be pushed:
@@ -138,43 +180,60 @@ Copy `features/notes/` and rename it:
         `table`, `columns`, `migrations`, `rowToEntity`, `entityToValues` and an optional
         `orderBy` (defaults to `updated_at`). `columns` must include `id`, `created_at` and
         `updated_at`, and must leave out the two bookkeeping columns. Keep its order fixed;
-        `entityToValues` returns values in the same order. Then add
+        `entityToValues` returns values in the same order, and `rowToEntity` maps `updated_at`
+        verbatim. For the review sheet of refused changes, add `describe` (the item's label) and
+        optionally `routeTo` and `rejectionMessage(code)`. Then add
         `export const xRepo = createOfflineRepo(spec)` and
         `registerOfflineEntity(spec, xRepo.clearAll)`.
 
         The `CREATE TABLE` step **must** declare
         `sync_state TEXT NOT NULL DEFAULT 'pending', deleted_at TEXT`. Index `sync_state` too.
         Ids default to a random UUID. For a deterministic key, such as one row per day or week,
-        set `newId` so the upsert converges across devices. Build that key from the signed-in
-        user's id plus the date or week. Ids are primary keys shared by every account on the
-        server, so without the user id two accounts' rows for the same day get the same id.
-        The second account's upsert then fails, and its sync stalls on that row.
+        set `newId` so the upsert converges across devices, and build it with
+        `userScopedUuid(userId, '<name>:day:<date>')` from `helpers/deterministicId.ts`. Ids are
+        primary keys shared by every account on the server, so without the user id two accounts'
+        rows for the same day get the same id, the second account's upsert is refused, and its row
+        never syncs.
     </Step>
     <Step title="API client">
-        In `<name>.api.ts`, implement an `OfflineApiClient<X>` on `authenticatedAPI`, with
-        `list()` (GET), `put(entity)` (PUT `:id`) and `remove(id)` (DELETE `:id`). `list()`
-        **must throw** when there is no session. It must never return `[]`.
+        In `<name>.api.ts`:
+        `export const xApi = createSyncApiClient<X>({ path: '/<name>', toBody: (x) => ({ …its fields… }) })`.
+        Add `fromServer` when the server's record shape differs from the entity. A hand-written
+        `OfflineApiClient` must send the clocks on every PUT and `deletedAt` on every DELETE, pass the
+        `AbortSignal` on, and make `list()` **throw** when there is no session or the call was
+        cancelled — never return `[]`.
     </Step>
     <Step title="Sync engine">
-        In `<name>.sync.ts`:
-        `export const xSync = createListSync(xRepo, xApi, { label: 'xSync' })`.
+        In `<name>.sync.ts`: `export const xSync = createListSync(xRepo, xApi)`. The engine
+        registers itself with `syncAll()`, so the entity's pending changes are pushed on resume,
+        after sign-in and before Log out even when its screen was never opened.
     </Step>
     <Step title="Store">
         In `<name>Store.ts`, write a Pinia store over the repo and the sync engine. Copy
-        `notesStore.ts`, including its `registerSyncTarget('<name>', syncAndReload)` line: that
-        is what syncs the entity and refreshes its list when the app resumes and after sign-in.
+        `notesStore.ts`: `onScopeDispose(xSync.onMerged(reloadLocal))` refreshes the list after every
+        merge, `registerSyncTarget('<name>', syncAndReload)` syncs and refreshes it on resume, sign-in
+        and Log out, and `registerLogoutHook('<name>', …)` resets its in-memory state when a session
+        ends.
     </Step>
     <Step title="Register">
-        Add `import '@/features/<name>/<name>.entity';` to `services/offline/register.ts`.
+        Add `import '@/features/<name>/<name>.sync';` to `services/offline/register.ts` (it imports
+        the entity module too; a local-only entity without a sync engine imports `<name>.entity`).
     </Step>
     <Step title="UI">
         A page, a route with `meta: { requiresAuth: true }`, optionally a tab-bar or side-menu
         entry, and i18n. Call `store.load()` from `onIonViewWillEnter`, not `onMounted`: Ionic
         keeps visited pages alive, so `onMounted` runs only on the first visit.
+
+        An editor over one record fills its form with `useSyncedForm(() => key, () => record)`: a
+        background pull then updates an untouched form silently, while an edited one keeps the user's
+        text and offers the newer value (`incoming` → `keepMine()` / `loadTheirs()`). Pair it with
+        `useUnsavedChangesGuard({ dirty, save, discard })` so leaving over unsaved edits asks
+        Save / Discard / Keep editing.
     </Step>
     <Step title="Backend">
         A `/v1/<name>` module in `shipwide_api` that meets the contract below. Until it exists,
-        the feature works locally and its changes stay pending.
+        the feature works on the device, but every push is refused (`404`): its changes stay pending,
+        are listed as not saved (the toast and review sheet), and Log out warns that they will be lost.
     </Step>
 </Steps>
 
@@ -182,15 +241,19 @@ Copy `features/notes/` and rename it:
 
 | Endpoint | Must |
 |----------|------|
-| `GET /v1/<name>` | Return the account's full list as a JSON array of entities (camelCase, ISO-8601 timestamps). |
-| `PUT /v1/<name>/:id` | Upsert by the **client-supplied** id, scoped to the account. Store values **verbatim**. |
-| `DELETE /v1/<name>/:id` | Be idempotent: succeed with `204` even if the row is already gone. |
+| `GET /v1/<name>` | Return the account's full list as a JSON array of entities (camelCase, ISO-8601 timestamps), `updatedAt` = the client's edit clock. |
+| `PUT /v1/<name>/:id` | Upsert by the **client-supplied** id, scoped to the account, under [the protocol above](#sync-protocol): require `createdAt` + `updatedAt`, keep the newer edit, refuse an edit of a deleted record. Store values **verbatim**. |
+| `DELETE /v1/<name>/:id?deletedAt=` | Leave a tombstone and succeed with `204`, even if the row is already gone. |
 
-All three require a signed-in session. Model the table on `notes`:
+All three require a signed-in session. In `shipwide_api`, `src/shared/syncUpsert.ts`
+(`syncEntity`, `syncUpsert`, `syncDelete`) implements the protocol — call it the way
+`src/modules/notes/notes.service.ts` does, and spread `syncClockShape` (`shared/syncClock.ts`) into the
+PUT body schema. Model the table on `notes`:
 
 - The primary key is a **`text` column holding the client's id**, not a server-generated id, so a
     record keeps the same id on every device.
-- `user_id` is a foreign key with `ON DELETE CASCADE`.
+- `client_updated_at` holds the client's edit clock (served back as `updatedAt`); `user_id` is a
+    foreign key with `ON DELETE CASCADE`. Tombstones live in the shared `sync_tombstones` table.
 - Run `npm run db:generate` afterwards.
 
 <Note>
@@ -211,20 +274,21 @@ migrations create.
 
 | Route | Behaviour |
 |-------|-----------|
-| `GET /v1/notes` | The account's notes, most recently updated first: `[{ id, title, body, createdAt, updatedAt }]`. |
-| `PUT /v1/notes/:id` | Upserts by the client's UUID. Body `{ title?, body? }`; each defaults to `''`, is stored verbatim, and is capped at 10,000 / 500,000 characters. The server sets `updatedAt`. Returns the stored note. |
-| `DELETE /v1/notes/:id` | Idempotent delete → `204`. |
+| `GET /v1/notes` | The account's notes, most recently edited first: `[{ id, title, body, createdAt, updatedAt }]`. |
+| `PUT /v1/notes/:id` | Upserts by the client's UUID under the sync protocol. Body `{ title?, body?, createdAt, updatedAt }`; title / body default to `''`, are stored verbatim, and are capped at 10,000 / 500,000 characters. Returns the stored note (or `{ "deleted": true }`). |
+| `DELETE /v1/notes/:id?deletedAt=` | Final delete → `204`. |
 
 All routes require sign-in. Only the owning account can read or write a note, and notes are
-deleted with their account. Against a backend without this module, pushes fail and the notes stay
-pending, but the tab keeps working locally.
+deleted with their account. Against a backend without this module, every push is refused (`404`):
+the notes stay pending on the device, are listed as not saved (the toast and review sheet), and
+Log out warns that they will be lost — the tab itself keeps working locally.
 
 ## Remove the Notes example
 
 <Steps>
     <Step title="App — delete the feature">
         Delete `src/features/notes/`. In `src/services/offline/register.ts`, remove
-        `import '@/features/notes/notes.entity';`. In `src/router/routes.ts`, remove the `/notes`
+        `import '@/features/notes/notes.sync';`. In `src/router/routes.ts`, remove the `/notes`
         route.
     </Step>
     <Step title="App — navigation and i18n">
@@ -254,15 +318,18 @@ pending, but the tab keeps working locally.
 </Steps>
 
 <Tip>
-    You can keep the layer itself. With no entity registered, nothing opens the database, and the
-    `clearAllLocalData()` calls on Log out and sign-in do nothing. To remove the layer too, delete
-    `src/services/offline/` and `src/helpers/uuid.ts` (only the layer uses it). Also remove the
-    `clearAllLocalData` import and call in `src/views/pages/_base/Logout.vue`, the
-    `claimLocalData` import and call in `src/views/pages/_base/Login.vue`, `localDataOwnerId` in
+    You can keep the layer itself. With no entity registered, nothing opens the database, the
+    `clearAllLocalData()` calls on Log out and sign-in do nothing, and Log out finds no pending
+    changes. Removing the layer touches every place that imports `@/services/offline`:
+    `views/pages/_base/Logout.vue` (`endSyncSession`, `clearAllLocalData`), `Login.vue`
+    (`claimLocalData`, `syncAll`), `views/core/App.vue` (`syncAll` on resume, `<SyncRejections />`),
+    `views/core/SyncRejections.vue`, `composables/useLogout.ts` (`syncAll`, `countPendingChanges`),
+    `helpers/security/forceSignOut.ts` (`interruptSyncs`), `helpers/selfHost.ts` and `main.ts`
+    (`provideEntityLoader`). Then delete `src/services/offline/`, `localDataOwnerId` in
     `src/stores/core/systemStore.ts` (its ref, `$reset` line, return entry and persist path),
-    `public/assets/sql-wasm.wasm`, the `VITE_OFFLINE_DB_NAME` lines in `env/`, and the
-    `@capacitor-community/sqlite`, `jeep-sqlite` and `sql.js` dependencies. Then run
-    `npx cap sync`.
+    `public/assets/sql-wasm.wasm` (and `wasm` in the precache globs of `src/build/pwa.ts`), the
+    `VITE_OFFLINE_DB_NAME` lines in `env/`, and the `@capacitor-community/sqlite`, `jeep-sqlite` and
+    `sql.js` dependencies. Then run `npx cap sync`.
 </Tip>
 
 ## Gotchas
@@ -277,8 +344,10 @@ pending, but the tab keeps working locally.
     `LinkError`. Replace the wasm only when you upgrade `jeep-sqlite`, with the wasm of the sql.js
     version that release embeds (check the versions in `package.json` and `node_modules`). A
     mismatch breaks only web and desktop, so native testing won't catch it.
-3. **`persist()` after every write:** on web, a write stays in memory until it is saved to
-    IndexedDB. The repo factory does this for you; do the same in any raw SQL you add.
+3. **`persist()` once per write unit:** on web, a write stays in memory until it is saved to
+    IndexedDB, and each save exports the whole database. The repo factory persists once per UI write
+    and once per sync run (never per row), and not at all when nothing changed; do the same in any raw
+    SQL you add.
 4. **One write at a time:** every write shares one connection, and each `db.run()` opens its
     own transaction. Two writes that overlap fail on web and desktop ("cannot start a
     transaction within a transaction"), and the losing write is dropped. The repo factory runs
@@ -288,17 +357,19 @@ pending, but the tab keeps working locally.
     happens anyway, the queue reports any write that waited more than 10 seconds for its turn.
     The report is an `Error`, so you see it in the console in development and in Sentry in
     production, instead of a silent hang.
-5. **`list()` throws when signed out:** a sign-out that races a sync must not feed an empty list
-    into the merge and wipe the cache.
+5. **`list()` throws when signed out or cancelled:** a sign-out that races a sync must not feed an
+    empty list into the merge and wipe the cache.
 6. **Migrations only grow, and their numbers are global:** never edit a shipped step; add a new
     one with a higher version. Version numbers are unique across **all** entities, and a collision
     throws at startup — `services/offline/register.test.ts` imports `register.ts` the way the app
     boots, so `npm run build` catches a collision before it ships.
-7. **A tie keeps the local edit** (`>=` in the merge). This is intentional; don't tighten it to
-    `>`.
+7. **The server decides what is latest:** the client sends its clocks and takes the server's answer;
+    it never overwrites a pending row by comparing clocks itself. Don't add a client-side
+    last-write-wins comparison to the merge.
 8. **Unit tests:** `npm run build` runs the `*.test.ts` files next to the code (Vitest, `TZ=UTC` pinned in `vitest.config.ts`).
-    Every part of the offline layer is tested — registry, migration-version uniqueness, the repo and list-sync factories,
-    write queue, cache ownership, sync gate and teardown — and the repos run their real SQL on an in-memory SQLite
+    Every part of the offline layer is tested — registry, migration-version uniqueness, the repo, API-client and
+    list-sync factories, write queue, sync session, refused changes, cache ownership, sync gate and teardown — and the
+    repos run their real SQL on an in-memory SQLite
     (`src/test/services-sqlite.ts`, sql.js). Copy the Notes tests when you add an entity: they show the pattern, and
     `build`'s coverage gate (90% for `services` and the TypeScript in `src/features/`) expects the new entity to be tested
     too.

@@ -200,6 +200,12 @@ English-only: drop `'ru'` from `LOCALES` in `src/data/locales.ts` and delete `pu
     posting. No code change on launch day — set the variable and rebuild.
 - **Sentry** loads only when `PUBLIC_SENTRY_DSN` is set, cookies are accepted, and it's not
     `localhost`. Empty DSN = off.
+- **Content-Security-Policy:** the build writes it into the `/*` rule of `dist/_headers`
+    (`src/lib/securityHeaders.ts`) — the pages' inline scripts by hash, plus the support endpoint and
+    Sentry hosts from `PUBLIC_*`. Anything you load from another host (an embed, an analytics script,
+    a picture) needs its origin in the `mergeSources(...)` call in `astro.config.mjs` and in the hosts
+    `smoke/securityHeaders.test.ts` expects; `npm run serve` sends no policy, so the smoke test is what
+    catches a host you forgot. See [Deployment](/shipwide/deployment).
 
 ## Stack
 

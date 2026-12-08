@@ -6,8 +6,8 @@ mode: "wide"
 
 <AccordionGroup>
     <Accordion title="How do I start?">
-        Sign in at [app.remigent.com](https://app.remigent.com) — new workspaces get a 14-day Studio trial with no
-        card. See the [Quickstart](/remigent/quickstart).
+        Sign in at [app.remigent.com](https://app.remigent.com) and connect a git account — that starts a 14-day Studio
+        trial with no card, once per git account and per burakov account. See the [Quickstart](/remigent/quickstart).
     </Accordion>
     <Accordion title="Does Remigent merge or deploy on its own?">
         No. Every change stops at a pull request in your own git host, and merging is always your
@@ -33,12 +33,13 @@ mode: "wide"
     <Accordion title="What does it cost?">
         A flat monthly fee by the number of active projects — from Free to Agency — never per token or per
         pull request. Model and compute usage is billed to you by your own providers, and a hard monthly
-        cap keeps it in check. See [Pricing](/remigent/pricing).
+        cap keeps model spend in check. See [Pricing](/remigent/pricing).
     </Accordion>
     <Accordion title="Can my code stay on my own machine?">
-        Yes — run a [self-hosted runner](/remigent/self-hosted-runner). Your code, everything derived from it,
-        model keys and git credentials then never leave your machine; only job status and summaries reach
-        Remigent.
+        Yes — run a [self-hosted runner](/remigent/self-hosted-runner). Your source code, its index, the hidden checks,
+        traces that contain code, model keys and git credentials then never leave your machine. Remigent receives what
+        it needs to coordinate the work: job status, plans and summaries (which can name file paths), pull request
+        links, cost and usage, decisions and escalations.
     </Accordion>
     <Accordion title="Which languages and stacks are supported?">
         JavaScript/TypeScript (Node, Vue, React, Ionic, Astro), Python, Rust and Go get the full verification.

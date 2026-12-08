@@ -19,12 +19,14 @@ In **Connections → Repositories**:
 
 | Host | How it connects |
 | --- | --- |
-| **GitHub**, **GitLab.com** | Install the Remigent app on your account or organization and pick the repositories. It gets narrow, revocable permissions — enough to push branches and open pull requests. |
+| **GitHub** | Install the Remigent app on your account or organization and pick the repositories. It gets narrow, revocable permissions — enough to push branches and open pull requests. |
+| **GitLab.com** | Sign in with GitLab and pick the repositories. GitLab has no narrower permission that lets an app open merge requests, so it asks for the `api` scope (plus `read_user`, to know whose account it is). You can revoke it at any time in GitLab under **User settings → Applications**. |
 | **Self-hosted GitLab, Gitea, any other server** | A service-account token for pull requests, plus a deploy key for git over SSH. |
 
 Remigent never asks for a broad personal access token. With a [self-hosted runner](/remigent/self-hosted-runner), the
 token and deploy key for any host other than the GitHub app stay in the runner's own configuration instead. Your
-**14-day Studio trial** starts when you connect your first git account — see [Pricing](/remigent/pricing).
+**14-day Studio trial** starts when you connect your first git account — one trial per git account and per burakov
+account; see [Pricing](/remigent/pricing).
 
 ## 3. Choose where code runs
 
@@ -80,7 +82,6 @@ it.
 | Setting | Where | Default |
 | --- | --- | --- |
 | **Monthly spending cap** | **Budget** | — (required) |
-| **Compute cap** *(managed sandbox providers)* | **Budget** | off |
 | **Daily attention budget** | **Settings** | 30 min a day |
 | **Commit authorship** | **Settings** | `remigent[bot]` |
 | **Language of plans and pull requests** — for the constitution, pull requests and commits | **Settings** | English |

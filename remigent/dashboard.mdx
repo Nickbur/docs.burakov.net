@@ -42,11 +42,17 @@ What you can open depends on your [role](/remigent/team-and-permissions).
 The track record is computed from reality — your git history, your git host and the judge's results — never from
 opinion:
 
-| Measure | What it tells you |
+| Measure | How it is measured |
 | --- | --- |
-| **Merge rate** | How much of Remigent's work you merge without editing it |
-| **Survival** | How much merged work is still there after 30 and 90 days |
-| **Escape rate** | How many merged changes later turned out defective |
-| **Forecast calibration** | How often Remigent's probabilities came true |
-| **Cost per merged result** | Model and compute spend per merged pull request, as a trend |
-| **Attention cost** | Your minutes per merged pull request, and escalations per week |
+| **Merge rate** | Of Remigent's pull requests that were merged or closed, the share merged without anyone pushing code onto them |
+| **Survival** | Of the lines merged changes added, the share still in place 30 and 90 days after the merge, by git blame — weighted by lines, so a large change counts more than a one-liner |
+| **Escape rate** | The share of merged pull requests later found defective — a regression after the merge, or a revert |
+| **Forecast calibration** | For each probability range Remigent stated, how often the forecast came true, plus the Brier score over all of them (lower is better) |
+| **Cost per merged result** | Model spend for the whole task — planning, building, judging and fixes — per pull request it merged, overall and by task type |
+| **Attention cost** | Your review time on merged work plus the questions you answered (3 minutes each), per merged pull request; and questions per week over the last 8 weeks |
+| **Judge strength** | The mutation score: the share of small deliberate bugs, planted in the changed code, that the acceptance checks catch — plus the share of permanent checks that still caught their planted bug when last probed |
+| **Idle honesty** | The share of maintenance scans with nothing queued that stopped because no work was worth its cost, and the value of the work they did find |
+
+Rates cover the last 30 days. Until 20 merged pull requests are in, the page shows the sample — pull requests and days
+observed — instead of percentages, because a few results prove nothing. The public numbers on
+[remigent.com](https://remigent.com) use these same definitions, computed for the maker's own product fleet only.

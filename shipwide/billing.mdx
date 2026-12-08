@@ -109,12 +109,25 @@ On the client (paths under `shipwide_app/src/`):
     (`@revenuecat/purchases-capacitor`), web/Tauri (`@revenuecat/purchases-js`) and mock. The
     SDKs are dynamically imported, so an unconfigured build loads neither.
 - `useSubscriptionStore()` — `isPro`, `inBillingRetry` (premium, but a payment failed), `has(id)`.
-- `RevenueCatInitializer.vue` (mounted in `App.vue`) — configures on boot, mirrors auth
-    (`logIn`/`logOut`), seeds the store from the SDK, then reconciles with `GET /me`. The latest auth
-    change wins: a sign-out cancels the sign-in's sync still in flight, so a previous account's
-    entitlements never land after it.
+- `RevenueCatInitializer.vue` (mounted in `App.vue`) — loads the signed-in account's entitlements
+    from `GET /v1/subscriptions/me` on start, on every sign-in and whenever the app returns to the
+    foreground, **with or without a billing SDK**: a plan granted on the server or bought on another
+    platform reaches every device, and free-tier caps apply even in a build without RevenueCat keys.
+    The store's last known plan is persisted (encrypted, `services/localStorage/subscription.ts`), so
+    an offline start applies it too; sign-out forgets it. When billing is configured it also configures
+    the SDK and mirrors auth (`logIn`/`logOut` with the immutable `user.id`); the SDK only buys and
+    restores. The latest auth change wins: a sign-out cancels a load still in flight, so a previous
+    account's entitlements never land after it.
 - Reference UI — `views/pages/subscription/Subscription.vue` (paywall + manage in one, opened from
     Settings) and `PremiumExample.vue` at `/subscription/premium-example` (client + server gating).
+    Each plan on the paywall states its real terms, read from the store product
+    (`helpers/revenuecat/billingTerms.ts`): one-time or renewing, the renewal period and any free trial,
+    followed by the store's own auto-renewal and trial disclosure (App Store, Google Play or web;
+    `subscription.json`) — what App Store guideline 3.1.2 and Google Play's subscription policy require
+    next to the buy button. Reword the disclosures for your business, keep their substance. A free
+    trial shows only when this account can still take it: on iOS the app asks StoreKit
+    (`composables/useRevenueCat.ts`), and an unknown answer hides the trial; Google Play and Web Billing
+    list only the offers the account may take.
 
 **Pro gate:** `useProGate()` (`composables/useProGate.ts`) gates any action in the UI. It offers
 two checks: `ensurePro()` for a Pro-only action and `ensureUnderLimit(count, limit)` for a
@@ -129,10 +142,9 @@ what the client believes — a stale entitlement or a not-yet-loaded store never
 save into a silent no-op.
 
 <Note>
-    The gate **fails open**: until the subscription store has loaded, every user passes, so a
-    paying user is never blocked on a cold start. That includes the whole time billing is
-    unconfigured. It gates the UI only; enforce paid limits on the server with
-    `requireEntitlement`.
+    The gate **fails open** only until the store knows a plan: before the server's first answer, with
+    no last known plan kept on the device, every user passes, so a paying user is never blocked on a
+    cold start. It gates the UI only; enforce paid limits on the server with `requireEntitlement`.
 </Note>
 
 ## Granting a free period

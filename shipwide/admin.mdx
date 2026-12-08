@@ -173,6 +173,12 @@ docker run -p 8080:80 shipwide-admin
 ```
 
 nginx serves the SPA, falls through to `index.html`, caches hashed assets forever / `index.html`
-never, sends `noindex` + `DENY`. Outside the image: (1) point `ADMIN_URL` in the API env at this
-origin or CORS refuses it; (2) put a **network gate** in front — nothing here needs to be
+never, sends `noindex` + `DENY` and a Content-Security-Policy naming the `VITE_API_URL` origin (the
+Dockerfile fills it in; the theme script in `index.html` is allowed by its hash, which
+`src/securityHeaders.test.ts` recomputes — when you edit that script, update the hash in both
+`nginx.conf` and `public/_headers`). On a static host that reads `_headers` (Cloudflare Pages, Netlify)
+the same headers come from `public/_headers`: the build writes the `VITE_API_URL` origin into
+`dist/_headers` (`src/build/pagesHeaders.ts`), and `src/headers.test.ts` fails the build when
+`public/_headers` drifts from `nginx.conf`. Outside the image: (1) point `ADMIN_URL` in the API env at
+this origin or CORS refuses it; (2) put a **network gate** in front — nothing here needs to be
 publicly reachable.
