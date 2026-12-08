@@ -391,7 +391,7 @@ the switch.
 npm install
 npm run serve          # Ionic dev server (web, port 8100)
 npm run serve:desktop  # Tauri desktop dev (auto-matches Vite's HTTP/HTTPS scheme)
-npm run build          # Prettier check + ESLint + vue-tsc + the build-config type-check (vite.config.ts, src/build/) + tests with a coverage gate (TZ=UTC, pinned in vitest.config.ts) + vite build + cap sync (iOS / Android)
+npm run build          # Prettier check + ESLint + vue-tsc + the build-config type-check (vite.config.ts, src/build/) + tests with a coverage gate (TZ=UTC and a 15 s per-test timeout, pinned in vitest.config.ts) + vite build + cap sync (iOS / Android)
 ```
 
 `npm run switch_to_dev` copies `env/env.dev` → `.env`, which points `VITE_BACKEND_URL` at the local
