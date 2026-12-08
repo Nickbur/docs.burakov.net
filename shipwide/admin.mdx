@@ -179,6 +179,9 @@ Dockerfile fills it in; the theme script in `index.html` is allowed by its hash,
 `nginx.conf` and `public/_headers`). On a static host that reads `_headers` (Cloudflare Pages, Netlify)
 the same headers come from `public/_headers`: the build writes the `VITE_API_URL` origin into
 `dist/_headers` (`src/build/pagesHeaders.ts`), and `src/headers.test.ts` fails the build when
-`public/_headers` drifts from `nginx.conf`. Outside the image: (1) point `ADMIN_URL` in the API env at
+`public/_headers` drifts from `nginx.conf` — hashed `/assets/*` files are cached for good there too, and the
+build writes `assets/404.html` so a missing one is a 404, not the panel's `index.html`. The build also fails
+when the minified CSS has lost a standard `backdrop-filter` (`src/build/cssOutput.ts`): write `backdrop-filter`
+alone — the minifier adds the prefix older Safari needs. Outside the image: (1) point `ADMIN_URL` in the API env at
 this origin or CORS refuses it; (2) put a **network gate** in front — nothing here needs to be
 publicly reachable.

@@ -60,6 +60,15 @@ needs a decision — see [Install scripts](/shipwide/install-scripts).
     A feature that loads a new third-party host adds it in `src/build/appSecurity.ts` — the app's own
     sources, read by the web headers and the desktop policy alike; drop the self-hosted-instance entry
     there if you remove that mode.
+- **Caching**: the build writes its content-hashed files to `immutable/`, and `_headers` caches them for a
+    year (`Cache-Control: public, max-age=31536000, immutable`); `index.html` and `public/` files —
+    `public/assets/sql-wasm.wasm` included — keep the host's default revalidation. The build also writes
+    `immutable/404.html`, so a file missing there gets a 404 instead of the app's `index.html` (which would then be
+    cached under that file's name). On another host, cache `/immutable/` the same way and answer a missing file
+    there with a 404.
+- **CSS check**: the build fails when the minified CSS has lost a standard `backdrop-filter`
+    (`src/build/cssOutput.ts`). Write `backdrop-filter` alone — the minifier adds the `-webkit-` copy older
+    Safari needs, and drops the standard one when you write that copy yourself.
 - **iOS / Android**: the same `npm run build` (its `cap sync` step copies the bundle into the
     native projects; Android skips the `.gz`/`.br` copies at packaging) — run it after
     `npm run switch_to_prod` (production backend), then open the committed `ios/` /
@@ -85,7 +94,8 @@ script (by hash) and the `VITE_API_URL` origin — the Dockerfile fills that in 
 The image needs nginx 1.29.3+ (`add_header_inherit`; the Dockerfile pins `nginx:1.30-alpine`). On a
 static host, `public/_headers` sends the same headers: the build writes the `VITE_API_URL` origin into
 `dist/_headers` (`src/build/pagesHeaders.ts`), and `src/headers.test.ts` keeps `public/_headers` in step
-with `nginx.conf`. Outside the image: (1) point `ADMIN_URL` in the API env at this
+with `nginx.conf` — hashed `/assets/*` cached for good on both, and the build writes `assets/404.html` so a
+missing file there is a 404 on a static host too, not the panel's `index.html`. Outside the image: (1) point `ADMIN_URL` in the API env at this
 origin or CORS refuses it; (2) put a **network gate** in front (Cloudflare Access / IP allowlist)
 — it reads everyone's data and needs no public reachability.
 
@@ -99,6 +109,8 @@ rule of `dist/_headers` (inline scripts by hash, the support endpoint and Sentry
 read `_headers`, send its headers yourself. A third-party host you add — an embed, an analytics
 script — goes into the `mergeSources(...)` call in `astro.config.mjs`, and into the hosts
 `smoke/securityHeaders.test.ts` expects the policy to open: the build's smoke test fails on anything a
-page loads that the policy blocks, and on any host the policy opens that it doesn't expect. To make the support form post to your API, set
+page loads that the policy blocks, and on any host the policy opens that it doesn't expect. Every page
+URL ends with `/`, the way a static host serves directory pages, and `public/_headers` caches the hashed
+`/_astro/*` files for good; `smoke/host.test.ts` fails the build on a link the host would redirect. To make the support form post to your API, set
 `PUBLIC_SUPPORT_ENDPOINT=https://<your-api-host>/v1/support` and add the site origin to the
 API's `CORS_ORIGINS`.
