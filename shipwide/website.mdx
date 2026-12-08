@@ -209,7 +209,9 @@ English-only: drop `'ru'` from `LOCALES` in `src/data/locales.ts` and delete `pu
 - **Built for the static host, checked by the build:** every component script and font ships as a file of
     its own, never inlined — the policy refuses inlined ones, and a page reached by an in-site navigation
     could lose its script. Every page URL ends with `/` (the host serves pages only there), so links go
-    straight to the page with no redirect. Write `backdrop-filter` alone — the minifier adds the prefix older
+    straight to the page with no redirect — an absolute link to your own domain in page content too: the
+    check reads that domain from `PUBLIC_SITE_URL` in `env/env.prod`, so a local build catches it. Write
+    `backdrop-filter` alone — the minifier adds the prefix older
     Safari needs, and drops the standard property if you add a `-webkit-` copy yourself. The hashed files in
     `/_astro/` are cached for good. `smoke/host.test.ts` checks the built site against all of this.
 
