@@ -34,6 +34,9 @@ Each row has a coloured dot, the name, the schedule ("Every hour", "Cron: 0 9 * 
 
 With no rules, the list says "No rules yet". With a search that matches nothing, it offers **Clear search**.
 
+After Cronch crashed, a "Cronch quit unexpectedly" notice above the list says when it stopped, until you press
+**Dismiss**. See [Notifications](/cronch/notifications#after-cronch-crashed).
+
 ### The inspector
 
 The header shows the rule's name, then its schedule and shell: "Windows PowerShell", "Git Bash", "Direct (no
@@ -62,6 +65,7 @@ If the rule's shell isn't installed on this computer, a warning box says "Shell 
 - Timeout: "No limit", "45 s", "5 min", "2 h" or "1 day"
 - Catch up: "On: a missed time is made up with one run" or "Off: missed times are skipped"
 - Overlap: Skip, Queue or Parallel, with a one-line hint
+- Notifications: On failure, Every run or Off, with a one-line hint
 - Environment: "None" or the `KEY=VALUE` list
 
 An **Edit rule** button sits under the rows.
@@ -78,7 +82,8 @@ The copy button takes both streams. See [History & logs](/cronch/history).
 The editor replaces the inspector. It's titled "New rule" or "Edit rule" and says "Changes apply when you save."
 **Cancel** discards the form, and **Create** (**Save** for an existing rule) stores it. The fields are **Name**,
 **Command**, **Enabled**, **Schedule**, **Shell** and an **Advanced** section. Every field, default and limit is
-in [Rule fields & file format](/cronch/rules).
+in [Rule fields & file format](/cronch/rules). Under **Command**, a **Recipes** link opens
+[ready commands](/cronch/recipes) for backups, cleanup and checks in your browser.
 
 If something is wrong, a "Can't save yet" box above the form gives the reason and keeps your input. While the
 editor is open, clicking another rule in the list does nothing, so save or cancel first.
@@ -93,14 +98,15 @@ With no runs yet, History says "No runs recorded" and "Runs appear here as soon 
 
 ## Settings
 
-Theme, launch at login, history retention, export and import, and an About block with the version, a **User
-guide** button, **Quit Cronch** and the data folder. See [Settings & tray](/cronch/settings).
+Theme, launch at login, notifications with a test button, history retention, export and import, and an About
+block with the version, a **User guide** button, **Quit Cronch** and the data folder. See
+[Settings & tray](/cronch/settings).
 
 ## The tray menu
 
 Cronch's icon sits in the system tray on Windows and the menu bar on macOS. Its menu has **Add rule...**,
 **Open Cronch**, **Pause all** (**Resume all** while paused) and **Quit**. A left click on the icon shows the
-window. Closing the window only hides it. [Settings & tray](/cronch/settings#the-tray-menu) describes each item.
+window. A red dot on the icon marks a failing rule. Closing the window only hides it. [Settings & tray](/cronch/settings#the-tray-menu) describes each item.
 
 ## Keyboard shortcuts
 

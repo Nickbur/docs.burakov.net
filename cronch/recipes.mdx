@@ -1,0 +1,164 @@
+---
+title: "Recipes"
+description: "Commands to start a rule from, for Windows and macOS: a folder backup, a database dump, deleting old files, checks that notify you when a site or a disk needs attention, and chores for developers."
+mode: "wide"
+---
+
+Each recipe is a command for a new rule, the shell to pick and a schedule that suits it. Replace the paths and
+names with yours, press **Run now** once and read the output in the Runs tab before you leave the rule to its
+schedule.
+
+A recipe reports a problem the way Cronch reads it: with an exit code other than 0. With the default notification
+setting you hear about it once when it breaks and once when it works again. See
+[Notifications](/cronch/notifications).
+
+## Copies and cleanup
+
+On macOS, Documents, Desktop and Downloads are protected folders. If a run there fails with "Operation not
+permitted", allow Cronch under System Settings > Privacy & Security > Files and Folders.
+
+### Back up a folder to another drive
+
+Mirrors a folder onto a backup drive. A file you deleted from the original is deleted from the copy too, so the
+copy matches the original as of the last run.
+
+<CodeGroup>
+```bat Windows: Command Prompt
+robocopy "C:\Users\olena\Documents" "D:\Backup\Documents" /MIR /R:2 /W:5 /NP /NFL /NDL /NJH /NJS & if errorlevel 8 (exit 1) else (exit 0)
+```
+
+```bash macOS: zsh
+rsync -a --delete ~/Documents/ /Volumes/Backup/Documents/
+```
+</CodeGroup>
+
+- Schedule: cron `0 2 * * *`, every night at 02:00.
+- Timeout: the first copy can take longer than the default 5 minutes. Set it to a few hours, or `0` for no limit.
+- robocopy exits with 0 to 7 when it worked, for example 1 when it copied files and 3 when it also deleted some
+  from the copy, and with 8 or more on an error. The tail of the Windows command turns 0 to 7 into exit code 0, so
+  a normal night doesn't count as Failed.
+- If the drive isn't connected, the run fails and you get a notification.
+- On macOS, the slash after `~/Documents/` copies the folder's contents rather than the folder itself.
+
+### Dump a database with the date in the file name
+
+PostgreSQL's `pg_dump` writes one file per run, named by the date.
+
+<CodeGroup>
+```powershell Windows: PowerShell
+pg_dump -h localhost -U postgres -d shop -F c -f "D:\Backup\shop-$(Get-Date -Format yyyy-MM-dd).dump"
+```
+
+```bash macOS: zsh
+pg_dump -h localhost -U postgres -d shop -F c -f ~/Backups/shop-$(date +%F).dump
+```
+</CodeGroup>
+
+- Shell: Windows PowerShell or PowerShell 7+ on Windows, zsh on macOS.
+- Schedule: cron `30 1 * * *`, every night at 01:30.
+- A job has no keyboard, so `pg_dump` can't ask for a password. Put it in a password file, one line per server
+  in the form `localhost:5432:shop:postgres:your-password`: `%APPDATA%\postgresql\pgpass.conf` on Windows, or
+  `~/.pgpass` on macOS, readable only by you (`chmod 600 ~/.pgpass`). A `PGPASSWORD` variable in the rule's
+  Environment works too, but Cronch stores it in plain text, see [Data & privacy](/cronch/privacy).
+- If `pg_dump` isn't on your PATH, give its full path. In PowerShell a quoted path needs `&` in front:
+  `& "C:\Program Files\PostgreSQL\17\bin\pg_dump.exe" -h localhost ...`
+- The backup folder must exist. Old dumps pile up, and the next recipe removes them.
+
+### Delete files older than 30 days
+
+<CodeGroup>
+```powershell Windows: PowerShell
+Get-ChildItem "$env:USERPROFILE\Downloads" -File -Recurse | Where-Object LastWriteTime -lt (Get-Date).AddDays(-30) | Remove-Item -WhatIf
+```
+
+```bash macOS: zsh
+find ~/Downloads -type f -mtime +30 -print
+```
+</CodeGroup>
+
+As written, both commands only list what they would delete. Press **Run now** and read the list in the Runs tab.
+When it's right, remove `-WhatIf` on Windows, or replace `-print` with `-delete` on macOS.
+
+- Schedule: interval, every 1 day.
+- Deleted files don't go to the Recycle Bin or the Trash.
+
+## Checks that notify you
+
+These commands fail on purpose when something needs attention. Keep the rule's notifications on **On failure**:
+you get one notification when the check starts failing and one when it passes again, however many times it runs
+in between.
+
+### Alert when a website stops answering
+
+<CodeGroup>
+```bat Windows: Command Prompt
+curl -fsS -o NUL -m 20 https://example.com
+```
+
+```bash macOS: zsh
+curl -fsS -o /dev/null -m 20 https://example.com
+```
+</CodeGroup>
+
+- Schedule: interval, every 5 minutes.
+- `-f` fails on an HTTP error such as 404 or 503, `-m 20` gives up after 20 seconds, and `-sS` prints nothing but
+  errors. The notification quotes curl's own message, such as "curl: (7) Failed to connect to example.com port
+  443".
+- Windows 10 version 1803 and later include `curl`.
+
+### Warn when the disk is almost full
+
+<CodeGroup>
+```powershell Windows: PowerShell
+$free = [int]((Get-PSDrive C).Free / 1GB); if ($free -lt 20) { "Only $free GB free on C:"; exit 1 }; "$free GB free on C:"
+```
+
+```bash macOS: zsh
+free=$(df -g / | awk 'NR==2 {print $4}'); [ "$free" -ge 20 ] || { echo "Only $free GB free on the startup disk"; exit 1; }; echo "$free GB free"
+```
+</CodeGroup>
+
+- Schedule: interval, every 6 hours.
+- Change `20` to the number of gigabytes that should stay free. The notification reads "Exit code 1: Only 12 GB
+  free on C:".
+
+## For developers
+
+### Pull every Git repository in a folder
+
+The same command works in Git Bash on Windows and in zsh on macOS:
+
+```bash
+rc=0; for d in ~/code/*/.git; do repo=${d%/.git}; git -C "$repo" pull --ff-only -q || { echo "pull failed in $repo" >&2; rc=1; }; done; exit $rc
+```
+
+- Schedule: cron `0 8 * * 1-5`, weekdays at 08:00.
+- `--ff-only` never creates a merge. A repository whose branch has diverged is reported and left as it is, and the
+  others are still pulled.
+- A job can't type a password. Use SSH keys or a credential helper, and add `GIT_TERMINAL_PROMPT=0` to the rule's
+  Environment, so git fails at once instead of waiting for the timeout.
+
+### Run a Python script from its virtual environment
+
+Point the rule at the environment's own Python, and there's nothing to activate.
+
+| Field | Windows | macOS |
+| --- | --- | --- |
+| Shell | Direct (no shell) | Direct (no shell) |
+| Command | `C:\Users\olena\projects\report\.venv\Scripts\python.exe main.py` | `/Users/olena/projects/report/.venv/bin/python main.py` |
+| Working directory | `C:\Users\olena\projects\report` | `/Users/olena/projects/report` |
+
+The script's exit code sets the run's status: `sys.exit(1)` marks it Failed and sends a notification.
+
+### Clean up Docker
+
+Any shell, on both systems:
+
+```bash
+docker system prune -f --filter "until=168h"
+```
+
+- Schedule: cron `0 3 * * 0`, Sundays at 03:00.
+- Removes stopped containers, unused networks, dangling images and unused build cache. The filter keeps what was
+  created in the last week (168 hours). Volumes stay.
+- Docker Desktop must be running. If it isn't, the run fails and you get a notification.

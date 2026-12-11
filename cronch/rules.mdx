@@ -23,6 +23,7 @@ mode: "wide"
 | Environment | `env` | none | One `KEY=VALUE` per line. Lines without a valid `KEY=VALUE` are ignored. |
 | Catch up missed runs | `catch_up` | On | See [Missed runs](/cronch/catch-up). |
 | When a run is still going | `overlap` | Skip | Skip, Queue or Parallel, see [Commands & shells](/cronch/commands-and-shells#overlapping-runs). |
+| Notifications | `notify` | On failure | On failure (`OnFailure`), Every run (`EveryRun`) or Off (`Off`), see [Notifications](/cronch/notifications). |
 
 ## Validation messages
 
@@ -66,6 +67,7 @@ If a field is invalid, a "Can't save yet" box shows the reason and the editor ke
     "env": [{ "key": "BACKUP_TARGET", "value": "/Volumes/Backup" }],
     "created_at": "2026-10-01T09:00:00Z",
     "timeout_secs": 3600,
+    "notify": "OnFailure",
     "last_run": null,
     "next_run": null,
     "last_exit_code": null,
@@ -93,11 +95,11 @@ If a field is invalid, a "Can't save yet" box shows the reason and the editor ke
 ### Required and optional keys on import
 
 - Required: `id`, `name`, `enabled`, `command`, `shell`, `schedule`, `catch_up`, `overlap`, `env` and `created_at`.
-- Optional: `working_dir` (default: your home folder) and `timeout_secs`. A rule without `timeout_secs` has no
-  timeout.
+- Optional: `working_dir` (default: your home folder), `timeout_secs` and `notify`. A rule without
+  `timeout_secs` has no timeout, and one without `notify` notifies on failure.
 - `last_run`, `next_run`, `last_exit_code` and `last_status` are ignored on import. Imported rules start fresh.
 - Unknown keys are ignored.
 
-A structural problem rejects the whole file: invalid JSON, a missing required key, or an `overlap` other than
-`Skip`, `Queue` or `Parallel`. A rule that is well-formed but invalid, such as one with an empty command or a
+A structural problem rejects the whole file: invalid JSON, a missing required key, an `overlap` other than
+`Skip`, `Queue` or `Parallel`, or a `notify` other than `OnFailure`, `EveryRun` or `Off`. A rule that is well-formed but invalid, such as one with an empty command or a
 broken cron expression, is skipped on its own. See [Import, export & moving machines](/cronch/import-export).

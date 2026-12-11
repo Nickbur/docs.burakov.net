@@ -345,11 +345,11 @@
                             },
                             {
                                 "group": "Running commands",
-                                "pages": ["cronch/commands-and-shells", "cronch/environment"]
+                                "pages": ["cronch/commands-and-shells", "cronch/environment", "cronch/recipes"]
                             },
                             {
                                 "group": "Managing rules",
-                                "pages": ["cronch/history", "cronch/import-export"]
+                                "pages": ["cronch/history", "cronch/notifications", "cronch/import-export"]
                             },
                             {
                                 "group": "Help",

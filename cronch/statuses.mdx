@@ -88,7 +88,7 @@ A notice replaces the rule count for four seconds.
 | Schedules paused, Schedules resumed | You pressed **Pause** or **Resume** in the rail. |
 | Command copied, Output copied, Data folder copied | You used a copy button. |
 | History retention saved | You pressed **Apply** under Keep run history. |
-| Any result line of Settings, such as "Exported 3 rules." | You used Export, Import or the Launch at login switch. See the next section. |
+| Any result line of Settings, such as "Exported 3 rules." | You used Export, Import, the Launch at login switch or the Show notifications switch. See the next section. |
 
 While everything is paused, the right side of the status bar also reads "Schedules paused".
 
@@ -100,6 +100,9 @@ Settings shows the result of its last action in a box under the title. A failure
 | --- | --- |
 | Launch at login is on. / Launch at login is off. | The login item was added or removed. |
 | Couldn't turn on launch at login: ... / Couldn't turn off launch at login: ... | The operating system refused the change. The reason follows. |
+| Notifications are on. / Notifications are off for every rule. | The Show notifications switch was saved. |
+| Couldn't save the setting: ... | Cronch couldn't write the switch to its database. The reason follows. |
+| Test notification sent. If it didn't appear, check the notification settings of your system. | You pressed **Send a test notification**. |
 | Keeping 30 days. | The retention was saved and nothing was old enough to delete. |
 | Keeping 30 days. Removed 12 older runs. | The retention was saved and old runs were deleted. |
 | Keeping all run history. | The retention is `0`. |

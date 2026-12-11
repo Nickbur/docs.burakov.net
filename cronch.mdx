@@ -6,9 +6,9 @@ mode: "wide"
 
 Cronch runs commands and scripts on a schedule from the system tray on Windows and the menu bar on macOS. A rule
 is a command, a shell and a schedule: every N seconds, minutes, hours or days, a cron expression, or once at a
-set time. Cronch starts each run on time, records its exit code and output, and keeps that history on your
-computer. There's no account and no cloud. A nightly backup, a sync script or a weekly cleanup is the kind of
-job it's for.
+set time. Cronch starts each run on time, records its exit code and output, keeps that history on your computer
+and notifies you when a run fails. There's no account and no cloud. A nightly backup, a sync script or a weekly
+cleanup is the kind of job it's for.
 
 <CardGroup cols={2}>
     <Card title="Quickstart" href="/cronch/quickstart">
@@ -25,6 +25,12 @@ job it's for.
     </Card>
     <Card title="Cron syntax" href="/cronch/cron-syntax">
         Fields, operators and shortcuts.
+    </Card>
+    <Card title="Recipes" href="/cronch/recipes">
+        Commands for backups, cleanup, checks and developer chores.
+    </Card>
+    <Card title="Notifications" href="/cronch/notifications">
+        When a rule notifies you, and the failure dot on the tray icon.
     </Card>
     <Card title="Troubleshooting" href="/cronch/troubleshooting">
         A rule that didn't run, missing shells, PATH problems and unsigned builds.

@@ -25,8 +25,9 @@ mode: "wide"
         marked Expired. See [Missed runs, sleep & pausing](/cronch/catch-up).
     </Accordion>
     <Accordion title="Does Cronch notify me when a job fails?">
-        No. A failed run shows as Failed in the rule list and in History, with its output, but Cronch doesn't send
-        a notification. Open the window to check a job that matters.
+        Yes. By default a rule notifies you the first time a run fails or times out, and once more when it works
+        again, and the tray icon gets a red dot while it's failing. A rule can notify after every run instead, or
+        never, and a switch in Settings silences all of them. See [Notifications](/cronch/notifications).
     </Accordion>
     <Accordion title="How do I update Cronch?">
         Cronch never checks for updates. Build the new version (or take a published binary), quit Cronch from the

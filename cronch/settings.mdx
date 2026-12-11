@@ -13,6 +13,7 @@ hides it."
 | --- | --- | --- |
 | Theme: System, Light or Dark | System, which follows your operating system | At once |
 | Launch at login | On after the first start of a release build | At once |
+| Show notifications | On. Off silences every rule, whatever its own setting. **Send a test notification** shows one right away. See [Notifications](/cronch/notifications) | At once |
 | Keep run history, in days | 30, and `0` keeps every run | When you press **Apply**, which deletes older runs right away |
 | Export and import | none | At once, see [Import, export & moving machines](/cronch/import-export) |
 
@@ -46,6 +47,9 @@ Cronch lives in the system tray on Windows and the menu bar on macOS. Its menu h
 - **Pause all** stops every rule from firing on schedule, and it reads **Resume all** while paused. The icon turns
   grey while paused. See [Missed runs, sleep & pausing](/cronch/catch-up#pausing-everything).
 - **Quit** exits Cronch. Running jobs are stopped, and nothing runs until you open it again.
+
+A red dot on the icon means a switched-on rule's last run failed, and the tooltip says how many: "Cronch: 2 rules
+failing". See [Notifications](/cronch/notifications#the-tray-icon).
 
 A left click on the icon opens the window too, and so does starting Cronch again while it's already running.
 Closing the window doesn't quit Cronch. It hides to the tray and keeps running. If Cronch can't create the tray

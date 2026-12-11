@@ -23,6 +23,8 @@ your computer.
 | Rules, settings and run history with captured output | `cronch.db` in the data folder, plus `cronch.db-wal` and `cronch.db-shm` while it's open | the same |
 | Cronch's own log, which covers what Cronch did and not your jobs' output | `cronch.log` and `cronch.log.1` in the data folder, in release builds | the same |
 | Launch-at-login entry | Registry value `Cronch` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` | `~/Library/LaunchAgents/Cronch.plist` |
+| Notification registration, Cronch's name and icon | Registry key `HKCU\Software\Classes\AppUserModelId\net.burakov.Cronch` and `notification-icon.png` in the data folder | none: the app bundle carries them |
+| Crash marker, the time Cronch stopped after an internal error | `crash.marker` in the data folder, removed at the next start | the same |
 
 Settings shows the data folder's path and a button to copy it. Exporting rules writes a JSON file exactly where
 you choose, and importing reads one you point at. Both are ordinary local files.
@@ -55,7 +57,9 @@ There's no account, so nothing sits on a server. To remove everything from your 
         Choose **Quit** in the tray menu, or press **Quit Cronch** in Settings.
     </Step>
     <Step title="Delete the app and its data folder">
-        Delete the binary or app, then the data folder listed above. If you skipped the first step, also delete
-        the `Cronch` registry value (Windows) or `~/Library/LaunchAgents/Cronch.plist` (macOS).
+        Delete the binary or app, then the data folder listed above. On Windows, also delete the registry key
+        `HKCU\Software\Classes\AppUserModelId\net.burakov.Cronch`, which names Cronch's notifications. If you
+        skipped the first step, also delete the `Cronch` registry value (Windows) or
+        `~/Library/LaunchAgents/Cronch.plist` (macOS).
     </Step>
 </Steps>
