@@ -366,7 +366,7 @@
                             },
                             {
                                 "group": "Data",
-                                "pages": ["cronch/privacy"]
+                                "pages": ["cronch/privacy", "cronch/code-signing"]
                             }
                         ]
                     }

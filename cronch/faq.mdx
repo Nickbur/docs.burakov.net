@@ -30,10 +30,10 @@ mode: "wide"
         never, and a switch in Settings silences all of them. See [Notifications](/cronch/notifications).
     </Accordion>
     <Accordion title="How do I update Cronch?">
-        Cronch never checks for updates. Build the new version (or take a published binary), quit Cronch from the
-        tray menu, and replace the old binary in the same place. Your rules, settings and history stay in the data
-        folder. If the new copy lives somewhere else, open it and switch **Launch at login** off and on so the login
-        item points at it.
+        Press **Check now** in Settings, then **Install and restart**, or switch on the daily check. Cronch never
+        checks by itself until you do. A copy from winget, Scoop or Homebrew updates with `winget upgrade`,
+        `scoop update` or `brew upgrade`. For a copy you built, build the new version, quit Cronch and replace the
+        binary. Your rules, settings and history stay in the data folder. See [Settings](/cronch/settings#updates).
     </Accordion>
     <Accordion title="Can I duplicate a rule?">
         There's no duplicate button. Export your rules and import the file again: every rule comes back as a copy
@@ -46,7 +46,8 @@ mode: "wide"
     <Accordion title="Where is my data stored? Does anything leave my machine?">
         Everything is in a local SQLite database: `%APPDATA%\burakov\Cronch\data` on Windows,
         `~/Library/Application Support/net.burakov.Cronch` on macOS. Cronch has no account, no cloud and no
-        telemetry, and makes no network requests of its own. See [Data & privacy](/cronch/privacy).
+        telemetry. It goes online only to check for updates, after you press **Check now** or switch on the daily
+        check. See [Data & privacy](/cronch/privacy).
     </Accordion>
     <Accordion title="Why does it start at login by default?">
         Jobs fire only while Cronch is running, and launching at login keeps your schedules alive across restarts.

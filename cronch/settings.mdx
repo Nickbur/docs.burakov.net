@@ -14,6 +14,7 @@ hides it."
 | Theme: System, Light or Dark | System, which follows your operating system | At once |
 | Launch at login | On after the first start of a release build | At once |
 | Show notifications | On. Off silences every rule, whatever its own setting. **Send a test notification** shows one right away. See [Notifications](/cronch/notifications) | At once |
+| Check for updates automatically | Off. On asks GitHub once a day whether a newer Cronch is out, and a new version notifies you once | At once |
 | Keep run history, in days | 30, and `0` keeps every run | When you press **Apply**, which deletes older runs right away |
 | Export and import | none | At once, see [Import, export & moving machines](/cronch/import-export) |
 
@@ -21,6 +22,21 @@ The About block shows the version ("Cronch 1.0.0"), a **User guide** button that
 **Quit Cronch**, the data folder with a copy button, and a "Made by burakov" link to burakov.net. Under the page
 title, a result line reports what your last action did. [Statuses, triggers & messages](/cronch/statuses) lists
 the lines.
+
+## Updates
+
+Under the switch, Settings shows the running version and **Check now**, which asks GitHub for the latest release
+right away. When a newer version is out:
+
+- A copy from the Windows installer, or `Cronch.app` on macOS, shows **Install and restart**. Cronch downloads the
+  new version, checks it against the signing key built into Cronch, quits the normal way and starts the new
+  version. A download that doesn't match the key is never installed.
+- A portable copy, a package manager's copy or one you built shows **Download**, which opens the release page:
+  update it the way you installed it (`winget upgrade`, `scoop update`, `brew upgrade`).
+
+**What's new** opens the release notes. If the check fails, the line says why, such as "no connection to GitHub".
+Nothing goes online until you press **Check now** or switch the daily check on. See
+[Data & privacy](/cronch/privacy).
 
 ## Launch at login
 
@@ -60,6 +76,7 @@ icon, closing the window quits it instead, because there would be no way back to
 | Option | Effect |
 | --- | --- |
 | `--minimized` | Starts hidden in the tray. Launch at login uses it. A release build ignores it on its very first start. |
+| `--quit` | Asks a running Cronch to quit the normal way, stopping its jobs, and waits up to 20 seconds for it. Without a running Cronch it does nothing. The installer and uninstaller use it. |
 | `RUST_LOG` environment variable | Changes how much Cronch writes to its own log: `info` by default, `debug` for more. |
 
 Only one Cronch runs per user. Starting it again brings the existing window forward instead of opening a second

@@ -1,19 +1,21 @@
 ---
 title: "Data & privacy"
-description: "Cronch has no account and no cloud. Where your rules, run history and logs are stored, what's kept in plain text and how to remove Cronch completely."
+description: "Cronch has no account and no cloud. When it goes online for updates, where your rules, run history and logs are stored, what's kept in plain text and how to remove Cronch completely."
 mode: "wide"
 ---
 
-Cronch collects nothing and sends nothing. It has no server of mine to talk to, so the only data is the data on
-your computer.
+Cronch collects nothing. It has no server of mine to talk to, so the only data is the data on your computer, and
+the only request it makes on its own behalf is an update check you allow.
 
 ## No account, no cloud, no telemetry
 
 - There's no sign-up and no account. You open the app and use it.
-- Cronch makes no network requests of its own. It doesn't check for updates or report usage.
-- The only time anything reaches outside your computer is when you press **User guide** or the "burakov.net" link in
-  Settings. Each opens a page in your default browser.
-- There's no analytics or telemetry.
+- Cronch has no analytics and doesn't report usage. It checks for updates only when you press **Check now** in
+  Settings or switch on **Check for updates automatically**, which is off until you turn it on. A check asks GitHub
+  for `latest.json` of the newest Cronch release and sends nothing but Cronch's version in the request; like any
+  website, GitHub sees your IP address. **Install and restart** downloads the installer from the same release.
+- The links in Settings and the editor (**User guide**, **Recipes**, **What's new**, "burakov.net") open pages in
+  your default browser.
 
 ## Where your data lives
 
@@ -25,6 +27,7 @@ your computer.
 | Launch-at-login entry | Registry value `Cronch` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` | `~/Library/LaunchAgents/Cronch.plist` |
 | Notification registration, Cronch's name and icon | Registry key `HKCU\Software\Classes\AppUserModelId\net.burakov.Cronch` and `notification-icon.png` in the data folder | none: the app bundle carries them |
 | Crash marker, the time Cronch stopped after an internal error | `crash.marker` in the data folder, removed at the next start | the same |
+| The app, when installed with the installer | `%LOCALAPPDATA%\Programs\Cronch`, a Start menu shortcut, the uninstall entry under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Cronch` and the install location under `HKCU\Software\burakov\Cronch` | `/Applications/Cronch.app` |
 
 Settings shows the data folder's path and a button to copy it. Exporting rules writes a JSON file exactly where
 you choose, and importing reads one you point at. Both are ordinary local files.
@@ -46,7 +49,13 @@ On macOS, Cronch also runs your login shell once when it starts, to read your en
 
 ## Removing Cronch completely
 
-There's no account, so nothing sits on a server. To remove everything from your computer:
+There's no account, so nothing sits on a server.
+
+On Windows, a copy from the installer uninstalls in Settings > Apps. The uninstaller quits Cronch and removes the
+app, its shortcuts, the launch-at-login entry, the notification registration and its own registry entries. With
+**Delete the application data** ticked, it deletes the data folder as well.
+
+On macOS, or for a portable copy or one you built yourself:
 
 <Steps>
     <Step title="Turn off launch at login">

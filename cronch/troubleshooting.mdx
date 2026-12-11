@@ -6,15 +6,20 @@ mode: "wide"
 
 ## "Windows protected your PC" (SmartScreen)
 
-Cronch isn't code-signed yet. An app that runs commands on a schedule and starts at login looks a lot like malware
-to Windows, so SmartScreen stops a downloaded copy, and some antivirus tools flag it for the same reason. If you
-trust the source, click **More info**, then **Run anyway**.
+SmartScreen judges a download by its reputation, and a new release has none yet, signed or not: the warning goes
+away once enough people have downloaded that file. An app that runs commands on a schedule and starts at login also
+looks like malware to some antivirus tools. Check the file against `SHA256SUMS.txt` on the release page, then click
+**More info** and **Run anyway**.
+
+A signed installer names SignPath Foundation as its publisher: Cronch's Windows releases are signed through
+SignPath's program for open-source projects. See [Code signing policy](/cronch/code-signing).
 
 ## "Cannot be opened because the developer cannot be verified" on macOS (Gatekeeper)
 
-Gatekeeper blocks an unsigned app that came from the internet. If you trust the source, open System Settings >
-Privacy & Security and press **Open Anyway**. On older macOS, right-click the app, choose **Open** and confirm
-once. From a terminal:
+The disk images on the Releases page are signed and notarized, so Gatekeeper opens them. It blocks a copy that
+didn't come from a release, such as one built on another Mac and copied over. If you trust the source, open System
+Settings > Privacy & Security and press **Open Anyway**. On older macOS, right-click the app, choose **Open** and
+confirm once. From a terminal:
 
 ```bash
 xattr -dr com.apple.quarantine <path to Cronch>

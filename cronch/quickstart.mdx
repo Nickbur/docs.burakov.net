@@ -1,13 +1,44 @@
 ---
 title: "Quickstart"
-description: "Build Cronch from source, start it and create a first scheduled rule."
+description: "Install Cronch on Windows or macOS, or build it from source, then create a first scheduled rule."
 mode: "wide"
 ---
 
-Cronch is built from source for now. The [Releases page](https://github.com/Nickbur/cronch/releases) on GitHub
-lists prebuilt binaries as they're published, and at the moment it has none.
+Each release on the [Releases page](https://github.com/Nickbur/cronch/releases) has an installer for Windows and
+a disk image for each kind of Mac. Until the first release is published, build Cronch from source (below).
 
-## Build it
+## Install on Windows
+
+Download `Cronch-win-x64.exe` and run it. It installs Cronch for your account in `%LOCALAPPDATA%\Programs\Cronch`,
+without administrator rights, and adds it to the Start menu. On the last page **Run Cronch** is ticked and
+**Create desktop shortcut** isn't.
+
+The same release is in winget and Scoop:
+
+```powershell
+winget install burakov.Cronch
+```
+
+```powershell
+scoop bucket add burakov https://github.com/Nickbur/scoop-bucket
+scoop install cronch
+```
+
+`Cronch-win-x64-portable.zip` holds the app without an installer: unpack it anywhere and run `cronch.exe`.
+
+To remove Cronch, uninstall it in Settings > Apps. The uninstaller quits Cronch first, removes its launch-at-login
+entry and notification registration, and with **Delete the application data** ticked, your rules and history too.
+
+## Install on macOS
+
+Download `Cronch-mac-arm64.dmg` for a Mac with Apple Silicon, or `Cronch-mac-x64.dmg` for an Intel Mac, open it
+and drag Cronch to Applications. Both are signed and notarized. With Homebrew:
+
+```bash
+brew install --cask nickbur/tap/cronch
+```
+
+## Build from source
 
 You need Rust 1.100 or newer and a system linker: the MSVC toolchain on Windows (Visual Studio 2022 Build Tools
 with the **Desktop development with C++** workload), or Apple's Xcode Command Line Tools on macOS. `BUILD.md` in
@@ -43,8 +74,9 @@ the repository walks through installing both.
     </Step>
 </Steps>
 
-Cronch isn't code-signed yet. Windows SmartScreen and macOS Gatekeeper can stop an unsigned copy that came from
-the internet. [Troubleshooting](/cronch/troubleshooting) has the steps to open it.
+A copy you build yourself isn't signed, but Windows and macOS don't stop a program built and run on the same
+computer. A downloaded release gets a SmartScreen warning until it has enough downloads;
+[Troubleshooting](/cronch/troubleshooting) has the steps.
 
 ## Create your first rule
 

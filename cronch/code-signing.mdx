@@ -1,0 +1,33 @@
+---
+title: "Code signing policy"
+description: "How Cronch's Windows releases are signed through SignPath, who approves each signature, and what Cronch sends over the network."
+mode: "wide"
+---
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+## What gets signed
+
+Only what GitHub Actions builds from the public repository
+[Nickbur/cronch](https://github.com/Nickbur/cronch), from a release tag: `cronch.exe` and the installer
+`Cronch-win-x64.exe`. SignPath checks that each file came from that workflow before it signs. Nothing built on a
+personal computer is signed.
+
+## Roles
+
+| Role | Who |
+| --- | --- |
+| Author and maintainer: writes and reviews the code, merges pull requests | [Mykola Burakov](https://burakov.net) |
+| Approver: approves each signing request | Mykola Burakov |
+
+Every signing request waits for the approver in SignPath. A pull request from someone else is reviewed before it is
+merged, and only merged code reaches a release.
+
+## Privacy
+
+Cronch sends nothing to other computers unless the person using it asks it to. The only request it makes on its own
+behalf is the update check, and only after **Check now** in Settings or with the daily check switched on. See
+[Data & privacy](/cronch/privacy).
+
+The macOS disk images are signed with the author's Apple Developer ID and notarized by Apple.
