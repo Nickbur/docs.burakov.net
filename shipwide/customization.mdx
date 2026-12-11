@@ -4,8 +4,8 @@ description: "Rebrand and theme the app, admin and site — design tokens, fonts
 mode: "wide"
 ---
 
-The kit ships as placeholder content over a shared design system (dusty-indigo accent, warm
-neutrals, **Golos Text** display font). Here's how to make each part yours.
+The kit ships as placeholder content over a shared design system (ink on a light or near-black page,
+one lime signal colour for state, **Golos Text** display font). Here's how to make each part yours.
 
 ## Website — the fastest wins
 
@@ -23,7 +23,7 @@ neutrals, **Golos Text** display font). Here's how to make each part yours.
     <Step title="Copy & screenshots">
         Swap the copy in `public/locales/en/*.json` (words live here; facts live in `src/data/`);
         drop your store screenshots into `src/screenshots/` named `01-…`, `02-…` (they render as a
-        fan of phone mockups); delete the demo images.
+        row of framed screenshots; while the folder is empty, labelled placeholder frames show).
     </Step>
 </Steps>
 
@@ -32,9 +32,11 @@ Full detail: [Website](/shipwide/website).
 ## Design tokens & fonts (site + admin share the system)
 
 - Tokens are CSS custom properties in `src/styles/_variables.scss` (light + dark themes).
-- **Accent**: a dusty-indigo ramp `--accent-50…900`. Change `--accent-400` (dark) /
-    `--accent-600` (light) and it propagates everywhere.
-- **Neutrals** are warm greys, not pure zinc.
+- **Ink and signal**: `--accent` is the ink of buttons and links, `--signal` the lime that marks
+    state (focus in the dark theme, the text selection, a count of work waiting). Each theme block
+    sets its own values; change both and it propagates everywhere.
+- **Neutrals** are the page, surface and border tokens (`--bg`, `--bg-card`, `--border` and so on).
+- **Corners**: `--radius` (6px) on controls, `--radius-lg` (12px) on cards and dialogs.
 - **Display font**: Golos Text on headings (`--font-display`); system stack for body
     (`--font-sans`). Any OFL font (with Cyrillic if you keep RU) works. To swap it:
     - **Site** — it self-hosts the woff2 files from `public/fonts/` via the `@font-face` blocks in
@@ -82,7 +84,14 @@ Full detail: [Website](/shipwide/website).
 
 - `VITE_BRAND` (header/footer name), `VITE_SITE_URL` and `VITE_DOCS_URL` (footer links). `core/` never names the
     product — you rebrand by editing `.env`, not code.
-- Shares the site's design tokens; recolour via the same accent ramp.
+- Shares the site's design tokens; recolour through the same `--accent` and `--signal` values.
+
+## API
+
+- `APP_NAME` names your product in every email subject and in the admin's authenticator label; set
+    it in the API's `.env`. The email bodies are plain English templates in
+    `src/shared/email.service.ts`, coloured with the kit's palette inline (email clients ignore
+    stylesheets).
 
 ## Languages
 

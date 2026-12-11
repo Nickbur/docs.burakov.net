@@ -1,43 +1,37 @@
 ---
 title: "Send files, folders and text"
-description: "What you can send with Sidedrop — files, whole folders and text snippets — how the transfer queue works, cancelling, and practical size limits."
+description: "Files, whole folders and text snippets, how the queue works, cancelling and size limits."
 mode: "wide"
 ---
 
-Once two devices are paired, **either** of them can send — and both can send at the same time.
+Either device can send once the two are connected, and both can send at the same time. The other side isn't
+asked to accept.
 
 ## Ways to send
 
-- **Drag and drop** files or whole folders onto the page. Folders are sent with everything inside,
-    keeping their structure (empty folders are skipped).
-- **Choose files** or **Choose folder** to pick them instead.
-- **Send text** opens a box where you type or paste a snippet from your clipboard — a link, a code, a
-    paragraph. Press **Ctrl + Enter** (**⌘ +
-    Enter** on a Mac) or tap **Send**. Leading and trailing spaces are trimmed. It arrives on the other
-    device as an item named `text.txt` with a preview and a **Copy** button.
-
-Sending starts immediately — the other device doesn't have to accept anything.
+- Drag files or whole folders onto the drop area. Folders keep their structure, and empty folders are skipped.
+- Press **Choose files** or **Choose folder**. Clicking the drop area opens the file chooser too.
+- Press **Send text**, type or paste a link, a password or a note, then press **Send** or Ctrl + Enter
+    (Cmd + Enter on a Mac). Spaces at the start and end are trimmed. It arrives as `text.txt` with a preview,
+    a **Copy** button and a **Save** button.
 
 ## The queue
 
-Items you send go **one at a time, in order**. The transfers table shows each one's progress, speed and
-time left. On the sending side, an item turns **Saved** once the other device has received every byte of
-it.
+Your items go out one at a time, in the order you added them. The file in progress shows its speed and the
+time left on both devices, from about a second after it starts. A sent file turns "Sent" when the other
+device has all of it. Either side can **Cancel** an item that's queued, running or paused.
 
-Either side can **Cancel** an item that's queued, running or paused.
+A file that can no longer be read, because it was moved or changed after you picked it, shows "Failed". The
+files behind it still go.
 
-## How big can it be?
+## Size limits
 
-Sidedrop sets no limit of its own. In practice:
+Sidedrop has no size limit of its own. The receiving browser does.
 
-- In **Chrome, Edge and most desktop browsers**, received files stream to the browser's own storage on
-    disk, so multi-gigabyte files work as long as there's free space.
-- Browsers that can't do that keep the incoming file **in memory** — Sidedrop shows a warning when that's
-    the case — so very large files may not fit. Send big files **to** a desktop Chrome or Edge.
-- A **text** snippet has to fit in a single message — around 256 KB of text. Send longer text as a
-    file.
+Where it can write to its own storage on disk, as Chrome and Edge on desktop can, incoming files go there and
+the ceiling is the space the browser lets a site use. Otherwise the whole file is held in memory, Sidedrop
+shows a note about it, and a very large file won't fit. For a big file between a phone and a computer, send
+from the phone and receive on the computer.
 
-<Tip>
-    Moving something large between a phone and a computer? Make the phone the **sender** and the computer
-    the receiver.
-</Tip>
+Text can be long. A snippet too big for one message travels in pieces, shows its progress like a file and
+turns into text on the other side once it's all there.

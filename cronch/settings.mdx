@@ -1,54 +1,62 @@
 ---
 title: "Settings & tray"
-description: "Every Cronch setting, how launch at login works on Windows and macOS, the tray menu, and the command-line options."
+description: "Every Cronch setting, how launch at login works on Windows and macOS, the tray menu and the command-line options."
 mode: "wide"
 ---
 
 ## Settings
 
-Open **Settings** from the header.
+Open **Settings** in the rail. The page opens with "Cronch keeps running in the tray; closing this window only
+hides it."
 
-| Setting | Default | Range | Applies |
-| --- | --- | --- | --- |
-| **Launch Cronch at login** *(recommended — jobs only fire while it runs)* | On | On / Off | When you click **Save settings** |
-| **Keep run history for _N_ days** *(0 = forever)* | 30 | 0–3650 | When you click **Save settings** — old runs are removed right away |
-| **Export rules…** | — | — | Immediately — see [Import, export & moving machines](/cronch/import-export) |
-| **Import rules…** | — | — | Immediately |
+| Setting | Default | Applies |
+| --- | --- | --- |
+| Theme: System, Light or Dark | System, which follows your operating system | At once |
+| Launch at login | On after the first start of a release build | At once |
+| Keep run history, in days | 30, and `0` keeps every run | When you press **Apply**, which deletes older runs right away |
+| Export and import | none | At once, see [Import, export & moving machines](/cronch/import-export) |
 
-The **Documentation** button opens these docs in your browser, and **Back** returns to the rule list. Click **Save settings** before leaving to keep changes to the first two options.
+The About block shows the version ("Cronch 1.0.0"), a **User guide** button that opens these docs in your browser,
+**Quit Cronch**, the data folder with a copy button, and a "Made by burakov" link to burakov.net. Under the page
+title, a result line reports what your last action did. [Statuses, triggers & messages](/cronch/statuses) lists
+the lines.
 
-## Launch at login, explained
+## Launch at login
 
-Cronch runs your jobs itself, so it has to be running for them to fire. On its **first run** it turns on launch at login and shows a one-time banner about it. The login item uses the operating system's own mechanism:
+Cronch runs your jobs itself, so it has to be running for them to fire. On its first start, a release build turns
+on launch at login and shows a notice above the rule list. The login item uses the operating system's own
+mechanism:
 
-- **Windows** — a **Run** entry named `Cronch` in the registry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), which starts Cronch with `--minimized`.
-- **macOS** — a LaunchAgent at `~/Library/LaunchAgents/Cronch.plist`.
+- Windows: a Run entry named `Cronch` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, which starts
+  Cronch with `--minimized`.
+- macOS: a LaunchAgent at `~/Library/LaunchAgents/Cronch.plist`.
 
-The login item points at **where Cronch is right now**. Every time you click **Save settings** with launch at login on, Cronch registers its current location again — so after moving the app, open it from the new place and click **Save settings**.
+The login item points at the place Cronch runs from when you switch it on. After you move the app, open it from
+the new place, switch **Launch at login** off and on again, and the current location is registered.
 
-When launch at login starts Cronch, it starts hidden in the tray. You can always see what's scheduled by opening the window from the tray.
+When launch at login starts Cronch, it starts hidden in the tray. Open the window from the tray icon to see what's
+scheduled.
 
 ## The tray menu
 
-Cronch lives in the system tray (Windows) or menu bar (macOS):
+Cronch lives in the system tray on Windows and the menu bar on macOS. Its menu has four items:
 
-- **Add rule…** — open the window on a new rule.
-- **Run rule ▸** — a submenu with your rules; pick one to run it now, exactly like **Run now** in the window (same overlap policy; a rule that's switched off can't be run).
-- **Open Cronch** — show the window (always on the rule list).
-- **Pause all / Resume all** — stop every rule from firing on schedule, then resume. The icon turns grey while paused. See [Missed runs, sleep & pausing](/cronch/catch-up#pausing-everything).
-- **Quit** — exit Cronch. Running jobs are stopped, and nothing runs until you open it again.
+- **Add rule...** opens the window with the editor on a new rule.
+- **Open Cronch** shows the window, with whatever you had open.
+- **Pause all** stops every rule from firing on schedule, and it reads **Resume all** while paused. The icon turns
+  grey while paused. See [Missed runs, sleep & pausing](/cronch/catch-up#pausing-everything).
+- **Quit** exits Cronch. Running jobs are stopped, and nothing runs until you open it again.
 
-Clicking the icon opens the window too, and so does starting Cronch again while it's already running.
-
-<Note>
-    **Closing the window does not quit Cronch** — it hides to the tray and keeps running. Use **Quit** from the tray menu when you really want to stop it.
-</Note>
+A left click on the icon opens the window too, and so does starting Cronch again while it's already running.
+Closing the window doesn't quit Cronch. It hides to the tray and keeps running. If Cronch can't create the tray
+icon, closing the window quits it instead, because there would be no way back to a hidden window.
 
 ## Command-line options
 
 | Option | Effect |
 | --- | --- |
-| `--minimized` | Start hidden in the tray. Used by launch at login. Ignored on Cronch's very first run. |
-| `RUST_LOG` environment variable | Changes how much Cronch writes to its own log (`info` by default, `debug` for more detail). |
+| `--minimized` | Starts hidden in the tray. Launch at login uses it. A release build ignores it on its very first start. |
+| `RUST_LOG` environment variable | Changes how much Cronch writes to its own log: `info` by default, `debug` for more. |
 
-Only one Cronch runs per user: starting it again brings the existing window forward instead of opening a second copy.
+Only one Cronch runs per user. Starting it again brings the existing window forward instead of opening a second
+copy.

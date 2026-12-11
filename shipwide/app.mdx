@@ -65,6 +65,14 @@ The app shell is three coordinated pieces — **reskin** them, don't recreate th
     `HOME_PATH` (exported from `router/paths.ts` — set it to your app's home): never back into
     sign-in, never "back" to the page itself. Main-section pages (bottom-bar destinations) carry no
     back button.
+- **Screen states** (`views/components/ContentPlaceholder.vue`, `ErrorState.vue`,
+    `EmptyStateCTA.vue`, `composables/useDelayedFlag.ts`): every screen that shows data has a
+    loading, an empty and an error state. While the first load runs, show `ContentPlaceholder`
+    behind `useDelayedFlag(loading)`: a load under 300 ms shows nothing, a slower one shows rows
+    shaped like the coming content, so the layout doesn't jump. A failed load shows `ErrorState`
+    with the screen's own message and a Retry button, never an empty list standing in for the
+    failure. `EmptyStateCTA` is the first-use state. A spinner appears only inside a button while
+    its action runs. Sessions, Support, Subscription, Account and Notes are the worked examples.
 
 <Note>
     **Desktop content width:** padded pages (`<ion-content class="ion-padding">`) cap their inner
@@ -77,7 +85,7 @@ status/navigation bar icons match the **app's** theme on iOS and Android — not
 Settings can force Light/Dark. On Android the status bar is painted with the header colour
 (Ionic's `--ion-toolbar-background`, laid over the page if translucent — set
 `--sw-header-background` if your header is painted some other way) and the navigation bar with the
-tab bar's surface, `--sw-tab-bar-background` (defaults to `--sw-ffffff`; override it to reskin
+tab bar's surface, `--sw-tab-bar-background` (defaults to `--sw-surface`; override it to reskin
 both); on the web the `theme-color` meta follows too.
 
 <Warning>
@@ -106,9 +114,10 @@ single entry point:
     (`deletion_pending`) makes the screen offer to **restore** it, then signs in. One handler in
     `accountStore` reads every sign-in answer, so a reply without a session is a failed sign-in,
     never a signed-in screen without tokens.
-4. With `VITE_ENABLE_ONBOARDING='true'`, a fresh sign-in goes through onboarding, where the user
-    picks a username (live availability check; the API enforces a 30-day cooldown between
-    changes). Without it, the auto-generated username from the email stays.
+4. With `VITE_ENABLE_ONBOARDING='true'`, a fresh sign-in goes through onboarding. It holds only
+    real steps: an offer to allow notifications (left out when they already are), then the
+    username (live availability check; the API enforces a 30-day cooldown between changes).
+    Without it, the auto-generated username from the email stays.
 
 Five wrong codes for one address lock it out on that device for five minutes
 (`composables/useBruteForceProtection.ts`, keyed by the trimmed, lower-cased address). Only a code
@@ -120,8 +129,9 @@ message for it (`login.error.<code>`), else says "too many requests", "server er
 connection" by what happened — "no connection" only for a real network failure: a refused request
 for a code without its own message says "Couldn't send the code" (`send_code_failed`), and a code the
 server accepted but couldn't finish signing in with (`user_creation_failed`, `session_creation_failed`,
-`already_exists`) goes back to the email step with "We couldn't finish signing you in. Request a new
-code." (`sign_in_unfinished`), the attempt not counted. When a session ended on its own, `/login`
+`already_exists`) goes back to the email step with "Sign-in didn't finish. Request a new code."
+(`sign_in_unfinished`), the attempt not counted. A refused code without its own message says "That
+code isn't right" (`wrong_code`). When a session ended on its own, `/login`
 says why (`helpers/security/signOutNotice.ts`): signed out on another device (`session_revoked`), the
 account no longer exists (`account_gone`), the session expired, or a generic "session ended". Under the form, a line says that continuing accepts the Terms of
 Service and the Privacy Policy, each a link to `VITE_LEGAL_TERMS_URL` / `VITE_LEGAL_PRIVACY_URL`.
@@ -284,7 +294,8 @@ Two small helpers keep every screen asking and failing the same way:
     the same trace, and the caller keeps its own fallback. An empty `catch {}` is left only where
     nothing failed — a capability check, a parse with a fallback, closing what may already be
     closed. ESLint holds the line: a silent `.catch(() => …)` in `src/` (tests aside) fails `build`;
-    a deliberate one carries `// eslint-disable-next-line no-restricted-syntax -- <why>`.
+    a deliberate one carries `// eslint-disable-next-line no-restricted-syntax -- <why>`. The same rule
+    rejects `x as unknown as T` in `src/` (tests aside): fix the types, or keep it with a reason the same way.
 
 More shared helpers for screens you add:
 
@@ -302,6 +313,33 @@ A failed API request is logged once, by `logError()` in
 `services/networkRequests/api/core/errorHandler.ts`, as an `Error` named `APIError:<type>` with the
 status and endpoint in its message, so production failures show up in Sentry (a cancelled request
 is not logged).
+
+## Copy and style check
+
+In every part of the kit (app, API, admin panel, website), `npm run build` runs `scripts/unslop-check.mjs` right
+after ESLint. The script is the same file in all four. It fails the build on the habits that make an app read and
+look machine-written:
+
+- characters people don't type on a keyboard: long dashes, curly quotes, guillemets, the one-character ellipsis,
+    arrows, middle dots, invisible spaces, emoji and pictographs;
+- marker words in the app's copy (the locale files, `docs/`, `README.md`), English and Russian, such as
+    "unlock", "seamless", "leverage", "please" or an exclamation mark; {/* unslop-allow: names the words the check looks for */}
+- CSS habits: `transition: all`, `!important`, a `z-index` of 999 or more;
+- a font every generator reaches for (Inter, Geist, Space Grotesk, Poppins and others) at the head of a font stack;
+- an `eslint-disable` comment without a `-- <reason>`.
+
+Template phrases such as "not just" or "whether you're" only print a warning: a person decides.
+
+`unslop.config.json` at the root sets what is scanned: `roots`, `extensions`, `exclude`, `copy` (where the word
+checks apply), `rules` (`false` switches a group off: `characters`, `words`, `constructions`, `css`, `fonts`,
+`lintReasons`), `allowWords` (your product's name, if the list catches it) and `allowedFonts` (a font you picked on
+purpose). Each part lists its own copy: the app's and admin panel's locale files, the API's email texts, the
+website's `public/locales/`, content and pages. In `.astro`, `.vue` and `.html` files the word checks read only the
+markup: styles, scripts and Astro frontmatter are code. In a Rust file listed in `copy` they read only string
+literals, and in any Rust file (the desktop shell in `src-tauri/src` is scanned) an escape such as `"\u{2014}"`
+counts as the character itself. One line is waived by a comment with the reason, on the
+same or the previous line:
+`// unslop-allow: <reason>`, or `/* ... */` in CSS and `<!-- ... -->` in Markdown and templates.
 
 ## After a deploy — open tabs catch up
 
@@ -391,7 +429,7 @@ the switch.
 npm install
 npm run serve          # Ionic dev server (web, port 8100)
 npm run serve:desktop  # Tauri desktop dev (auto-matches Vite's HTTP/HTTPS scheme)
-npm run build          # Prettier check + ESLint + vue-tsc + the build-config type-check (vite.config.ts, src/build/) + tests with a coverage gate (TZ=UTC and a 15 s per-test timeout, pinned in vitest.config.ts) + vite build + cap sync (iOS / Android)
+npm run build          # Prettier check + ESLint + the copy and style check + vue-tsc + the build-config type-check (vite.config.ts, src/build/) + tests with a coverage gate (TZ=UTC and a 15 s per-test timeout, pinned in vitest.config.ts) + vite build + cap sync (iOS / Android)
 ```
 
 `npm run switch_to_dev` copies `env/env.dev` → `.env`, which points `VITE_BACKEND_URL` at the local
@@ -480,7 +518,7 @@ system browser everywhere — on desktop through `tauri-plugin-opener` (register
 would swallow `window.open`.
 
 **Scripts:** `serve` (dev server on :8100) · `serve:desktop` (Tauri dev) · `fix` (auto-fix by hand:
-Prettier + `eslint --fix`) · `build` (the full gate: Prettier + ESLint + vue-tsc + the build-config type-check (`tsc -p
+Prettier + `eslint --fix`) · `build` (the full gate: Prettier + ESLint + the copy and style check + vue-tsc + the build-config type-check (`tsc -p
 tsconfig.node.json`) + tests + web build + cap sync) · `license-check` (production-dependency licences) · `bump` (version, across
 `package.json` and every native project) — plus `switch_to_dev` / `switch_to_prod`, `setup-https`
 ([HTTPS in dev](/shipwide/https-dev)) and `re-install-deps` (clean reinstall).
@@ -491,5 +529,6 @@ and component tests that mount every screen with the network and native plugins 
 `@vue/test-utils` in happy-dom, `fake-indexeddb`; shared helpers in `src/test/` — after `render()`, reach
 stores through the returned `store(useXStore)`, the screen's own Pinia). `build` measures
 coverage and fails below 80% overall, 90% for `composables`, `helpers`, `i18n`, `router`, `services`,
-`stores` and the TypeScript in `src/features/`, or 80% for any single file. One file on its own: `npx vitest run <file> --coverage.enabled=false`. Keep the tests when
+`stores` and the TypeScript in `src/features/`, or 80% for any single file (the copy and style check in
+`scripts/unslop-check.mjs` included: its tests sit next to it as `*.test.mjs`). One file on its own: `npx vitest run <file> --coverage.enabled=false`. Keep the tests when
 you build on the kit: they are the quickest way to see that a change broke a shared mechanic.

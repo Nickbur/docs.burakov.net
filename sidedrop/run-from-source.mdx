@@ -1,25 +1,17 @@
 ---
 title: "Run from source"
-description: "Sidedrop's web app is open source — run it on your own machine, build it, and what it needs from a signaling server."
+description: "Run and build Sidedrop's web app yourself, and what it needs from a signaling server."
 mode: "wide"
 ---
 
-The Sidedrop **web app** — everything that runs in your browser — is open source under the **MIT
-license**. To pair two devices it needs a **signaling server**, which introduces the browsers and can hand
-out relay credentials.
-
-<Warning>
-    The signaling server that sidedrop.burakov.net uses **isn't part of the open-source repository**, and it
-    only accepts connections from Sidedrop's own sites. So you can run, read and change the web app; to pair
-    devices with your own build, you need a signaling server of your own that speaks the same protocol.
-</Warning>
-
-## What you need
-
-- **Node.js 24.16 or newer** — the project refuses to install on older versions.
-- A **signaling server** that speaks Sidedrop's protocol, for pairing to work.
+The Sidedrop web app is open source under the MIT license. Pairing also needs a signaling server, which
+introduces the two browsers and hands out relay credentials. The one behind sidedrop.burakov.net isn't in the
+repository, and it refuses browser connections from other sites. Your build needs a server of its own that
+exchanges the same messages as the client in `src/core/signaling.ts`.
 
 ## Run it locally
+
+You need Node.js 24.16 or newer. Installing on an older version fails.
 
 <Steps>
     <Step title="Get the code">
@@ -30,22 +22,20 @@ out relay credentials.
         ```
     </Step>
     <Step title="Point it at a signaling server">
-        The app reads the server address from `VITE_API_URL` (default `http://localhost:3000`) and connects
-        to its WebSocket at `/v1/signaling/ws`. `npm run switch_to_dev` copies `env/env.dev` to `.env` with
-        the local default.
+        ```bash
+        npm run switch_to_dev
+        ```
+        The command copies `env/env.dev` to `.env`, where `VITE_API_URL` is `http://localhost:3000`. Change it
+        if your server lives elsewhere. The app connects to `/v1/signaling/ws` on that address.
     </Step>
     <Step title="Start the dev server">
         ```bash
         npm run serve
         ```
-        The app runs on `http://localhost:8103` (a fixed port).
+        Open `http://localhost:8103` (the port is fixed). Browsers treat localhost as secure, so you don't
+        need HTTPS in development.
     </Step>
 </Steps>
-
-<Note>
-    `http://localhost` counts as a secure context, so the direct connection, browser storage and the
-    clipboard all work in development without HTTPS.
-</Note>
 
 ## Build
 
@@ -53,23 +43,22 @@ out relay credentials.
 npm run build
 ```
 
-This runs formatting, linting, type-checking and the unit tests, then writes the production build to
-`dist/`. `npm run fix` formats the code for you.
+It checks formatting, lints, type-checks, runs the tests with their coverage thresholds and writes the
+production build to `dist/`. `npm run fix` formats the code and applies lint fixes.
 
-To serve the build yourself:
+To host the build:
 
-- `VITE_API_URL` is baked in **at build time** — set it before building.
-- Serve `dist/` as static files over **HTTPS**, with a fallback so that room links (`/r/…`) return
-    `index.html`.
-- The signaling server must accept your site's origin.
+- Set `VITE_API_URL` before building. The value is fixed into the files, and the build fails if it isn't a
+    full URL.
+- Serve `dist/` over HTTPS and fall back to `index.html`, so that room links (`/r/...`) open.
+- Make your signaling server accept your site's origin.
 
 ## Contribute
 
-Issues and pull requests are welcome on [GitHub](https://github.com/Nickbur/sidedrop_app).
+Issues and pull requests go to [GitHub](https://github.com/Nickbur/sidedrop_app). Run `npm run build` before
+you open a pull request.
 
-- Run `npm run build` before you open a pull request — it checks formatting and linting, type-checks and runs the
-    tests. `npm run fix` formats the code.
-- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope): subject`); a
-    commit hook checks them.
-- A pre-commit hook rejects stray files, very large files and unresolved merge-conflict markers.
-- Contributions are accepted under the project's **MIT license**.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope): subject`),
+and a hook checks them. Before each commit another hook rejects stray files, files over 2 MB and merge
+conflict markers, then runs ESLint and Prettier on what you staged. Contributions are accepted under the MIT
+license.

@@ -1,43 +1,39 @@
 ---
 title: "Connections & reconnects"
-description: "How two browsers connect in Sidedrop — the encrypted direct connection, relays, pausing and resuming after a drop, and what ends a session."
+description: "The direct connection, the relay, what happens when it drops and what ends a session."
 mode: "wide"
 ---
 
-## The connection
+After pairing, the two browsers open an encrypted WebRTC data channel to each other (DTLS). Files, folders and
+text travel over it, and the receiving side reports how much it has as the data arrives.
 
-Once two devices are paired, their browsers open a **direct, encrypted connection** to each other (a
-standard WebRTC data channel, encrypted with DTLS). Files, folders and text all travel over it, in order,
-with the receiving side confirming what it has as it goes.
-
-The signaling server only introduces the two browsers. It passes along the setup messages they need —
-including their network addresses — but your files, their names and sizes never go through it.
+The signaling server only makes the introduction. It passes along the setup messages, which include the
+devices' network addresses. File contents, names and sizes stay off it.
 
 ## Direct or relayed
 
-Most of the time the two browsers can reach each other directly. Some networks — strict corporate or
-mobile networks — don't allow that; then Sidedrop automatically routes the connection through a **relay**
-server, which forwards the encrypted stream without being able to read it. Access to the relay uses
-short-lived credentials that work only for live Sidedrop sessions, so there's nothing for you to set up.
+When the two browsers can reach each other, data goes straight between them. Some corporate and mobile
+networks block that. The connection then runs through a relay server, which forwards the encrypted stream
+and can't read it. Relay credentials are short-lived and come from the signaling server, so there's nothing
+to set up.
 
 ## When the connection drops
 
-If the connection drops — a Wi-Fi hiccup, switching to cellular, locking your phone for a moment — the
-status changes to **Reconnecting…**, items pause, and Sidedrop rebuilds the connection on its own. Sending
-then **continues from the last piece the other side confirmed**, not from the start.
+A Wi-Fi hiccup or a switch to mobile data changes the status to "Reconnecting...". Items pause, Sidedrop
+rebuilds the connection by itself, and sending continues from the point the other side had reached.
 
-This works **only while both tabs stay open**. Closing or reloading either tab ends the session; nothing
-can be resumed later.
+It works only while both tabs stay open. Mobile browsers pause pages in the background, so keep Sidedrop in
+front during a big transfer on a phone.
+
+If the other device is out of contact for more than about 45 seconds, your page goes back to the pairing
+panel. When its tab comes back, it rejoins the room and the transfers carry on. A reload or a different device
+is a fresh start: your files go to it from the beginning, and files half received from the old one are marked
+"Failed".
 
 ## What ends a session
 
-- Closing or reloading a tab.
-- The other device leaving for more than about 45 seconds — your page goes back to showing your room.
-- Starting a **new room** or **joining another code**.
-- The room expiring while the devices aren't connected. A room lasts 2 hours, and every join or reconnect
-    starts the 2 hours again; a connection that's already open keeps working.
+- Closing or reloading either tab.
+- Pressing **Open new room** or joining another code.
 
-<Tip>
-    On a phone, keep Sidedrop in the foreground during a big transfer. Switching away pauses it until you
-    come back, as long as the page is still alive.
-</Tip>
+A room and its code last 2 hours from the last join or reconnect. A connection that's open at that point keeps
+working, but if it drops afterwards it can't be rebuilt.

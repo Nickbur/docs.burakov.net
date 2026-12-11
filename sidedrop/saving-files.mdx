@@ -1,53 +1,55 @@
 ---
 title: "Save what you receive"
-description: "Save files, folders and text you receive in Sidedrop — Save versus Save all, how each browser saves, memory mode, and clearing up afterwards."
+description: "Save and Save all, how browsers differ, and when unsaved files are lost."
 mode: "wide"
 ---
 
-Incoming files are streamed into your browser's own storage as they arrive. When one is complete it shows
-**Ready to save** — then it's your turn.
+Received files wait inside the browser until you save them. A file that has arrived in full shows
+"Ready to save".
 
 ## Save one file
 
-Tap **Save** on the item:
-
-| Browser | What happens |
-| --- | --- |
-| **Chrome, Edge** (desktop) | A system **Save as** dialog — choose where the file goes. It's saved under its own name, without the folder it came from. |
-| **Firefox, Safari, phones** | It downloads to your browser's usual Downloads location. |
+Press **Save** on its row. Chrome and Edge on desktop open a "Save as" dialog, so you choose where the file
+goes. It keeps its name but not the folder it was sent from. Firefox, Safari and phone browsers put it in
+their usual downloads location.
 
 ## Save all
 
-With **two or more** files ready, **Save all** appears:
+The button appears when two or more files are ready.
 
-| Browser | What happens |
-| --- | --- |
-| **Chrome, Edge** (desktop) | Pick a folder; Sidedrop recreates the sent folder structure inside it. Files with the same name are **overwritten**. |
-| **Firefox, Safari, phones** | Everything downloads as one `sidedrop.zip`. The zip is built in memory, so for a very large batch, save files one by one instead. |
+- Chrome and Edge on desktop ask for a folder and rebuild the sent folder structure inside it.
+- Other browsers download one `sidedrop.zip`. The zip is built in memory, so save a very large batch file by
+    file.
+
+Files that share a name are all kept. The second `photo.jpg` is saved as `photo (2).jpg`, in the zip and in
+the folder, and a file that was already in the folder stays as it is.
+
+In a folder, each file turns "Saved" as soon as it's written. If saving stops half-way, pressing **Save all**
+again saves the rest. A name the folder can't take, such as `what?.txt` from a Mac saved on Windows, gets `_`
+in place of the character. The zip keeps names as they were sent.
 
 ## Text
 
-A text snippet arrives as **Received**, with a one-line preview and a **Copy** button. Text isn't included
-in **Save all**.
+A text snippet shows "Received" with a preview, **Copy** and **Save** (as a `.txt` file). **Save all** leaves
+text out. **Clear finished** removes text rows, so copy or save the text first.
 
-## Browsers that buffer in memory
+## Browsers that hold files in memory
 
-If your browser can't stream to its own storage, Sidedrop keeps incoming files in memory and warns: *This
-browser buffers incoming files in memory, so very large files may not fit. Chrome or Edge on desktop have
-no such limit.* For big transfers, receive on desktop Chrome or Edge.
+If your browser can't write incoming files to its own storage, Sidedrop keeps them in memory and shows a note.
+A very large file won't fit there. Receive it in Chrome or Edge on desktop.
 
-## Clearing up
-
-- **Clear finished** removes saved, received, canceled and failed items from the table.
-- A received file is removed from the browser's storage once you **Save** it.
+## Before you leave the page
 
 <Warning>
-    Starting a **new room** or **joining another code** in the same tab discards files that are ready but
-    not yet saved. Save first.
+    Save first. Opening a new room, joining another code, reloading and closing the tab all remove unsaved
+    files from the page.
 </Warning>
 
-<Note>
-    Files you received but never saved — and canceled or failed transfers — can stay in your browser's
-    storage after you close the tab. To remove them, clear the site's data for sidedrop.burakov.net in your
-    browser settings.
-</Note>
+## What stays in the browser
+
+Canceled and failed files are deleted from the browser's storage at once, and so is a file saved through a
+"Save as" dialog. After a plain download the browser's copy stays until you leave the room, so that a large
+download isn't cut short.
+
+Files still stored when you open a new room or join another code are deleted then. If you close or reload the
+tab, Sidedrop deletes them the next time you open it.

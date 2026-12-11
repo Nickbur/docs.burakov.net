@@ -1,28 +1,27 @@
 ---
 title: "Run your own instance"
-description: "Run the open-source Quietletter core on your own server, connect the app to it, and what changes compared with the hosted service."
+description: "Run the open-source Quietletter core on your own server, connect the app and see what differs from the hosted service."
 mode: "wide"
 ---
 
-The Quietletter server is also available as an **open-source core** (`quietletter-core`, licensed
-**AGPL-3.0**) that you can run yourself. The app connects to it the same way it connects to the hosted
-service, so what you set up doesn't depend on any one company staying alive.
+The Quietletter server is open source as `quietletter_core` under **AGPL-3.0**, and the app connects to
+your copy the same way it connects to mine. I publish it so that a switch you set up doesn't depend on me
+staying around.
 
 ## What you need
 
-- **Docker** with Docker Compose — or Node.js 24.16+ and your own PostgreSQL database (see
+- Docker with Docker Compose, or Node.js 24.16+ and your own PostgreSQL database (see
     [Without Docker](/quietletter/running-your-instance#without-docker)).
-- **A domain with HTTPS.** The core serves plain HTTP; put it behind a reverse proxy that provides
-    TLS (Caddy, nginx, Traefik…). The app connects to your instance over **HTTPS**.
-- **An SMTP account** for outgoing email — it carries your warnings and your recipients' release
-    links.
+- A domain with HTTPS. The server speaks plain HTTP, so put a reverse proxy with TLS in front of it
+    (Caddy, nginx, Traefik). The app connects to your instance over HTTPS.
+- An SMTP account. Email carries your warnings and your recipients' release links.
 
 ## Quick start
 
 <Steps>
     <Step title="Get the core">
         Clone [the repository](https://github.com/Nickbur/quietletter_core) and copy the production
-        settings file `env/env.prod` to `.env`:
+        settings file to `.env`:
 
         ```bash
         git clone https://github.com/Nickbur/quietletter_core.git
@@ -31,57 +30,57 @@ service, so what you set up doesn't depend on any one company staying alive.
         ```
     </Step>
     <Step title="Fill in your settings">
-        Generate a strong token (`openssl rand -hex 32`) and set `OWNER_TOKEN` — it's how your app
-        authenticates to your instance. Then replace the remaining `REPLACE_ME` values: your instance's
-        public URL, your email for check-in warnings, and your SMTP details. The server won't start while
-        any `REPLACE_ME` value is left; to keep mail in the console, leave `SMTP_HOST` empty.
+        Generate a token with `openssl rand -hex 32` and set `OWNER_TOKEN`, which is how your app signs
+        in to your instance. Replace the other `REPLACE_ME` values: the public URL, your email for
+        warnings, the SMTP account and the sender address. The server won't start while any `REPLACE_ME`
+        value is left. For a test run, empty `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM` instead of
+        filling them, and mail is printed to the console.
     </Step>
     <Step title="Run it">
-        `docker compose up --build -d` starts PostgreSQL and the server, applies the database migrations,
-        and begins the check-in sweep. The server listens on port 8080 — point your HTTPS reverse proxy at
+        `docker compose up --build -d` starts PostgreSQL and the server, applies the database migrations
+        and begins the check-in sweep. The server listens on port 8080; point your HTTPS reverse proxy at
         it.
     </Step>
 </Steps>
 
-Configuration, email, backups, upgrades, running without Docker and the full API are covered in
+<Warning>
+    The server can't check that your SMTP account works. Before you rely on it, create a switch with a
+    1-day check-in, let the deadline pass and see the warning arrive. A wrong host or password would
+    otherwise show up only when a real email fails.
+</Warning>
+
+Configuration, backups, upgrades, running without Docker and the API are in
 [Configure, operate & API](/quietletter/running-your-instance).
 
 ## Connect the app
 
-In the app, open **Settings → Self-hosted instance** (or tap **Connect your instance** on the sign-in
-screen) and enter the **Instance URL** and your **Owner token**. The app checks that it can reach the
-instance, signs out of the hosted account on that device, and reloads against your instance — no
-account needed. The menu then shows your instance's address.
+In the app, open **Settings** and tap **Connect your instance** under **Self-hosted instance**, or use the
+same button on the sign-in screen. Enter the **Instance URL** and your **Owner token**. The app checks
+that the address is a Quietletter instance and that it accepts your token, signs out of the hosted account
+on that device and reloads against your instance, with no account. The menu then shows your instance's address.
 
-To go back, choose **Use the hosted service** in the same place and sign in again.
+To go back, tap **Use the hosted service** in the same place and sign in again.
 
-<Note>
-    The web app at quietletter.burakov.net runs over HTTPS, so it can't reach an instance served over
-    plain HTTP, even on your local network. Serve your instance over HTTPS.
-</Note>
+The web app at quietletter.burakov.net runs over HTTPS, so it can't reach an instance on plain HTTP, even
+on your local network. The Android app refuses plain HTTP too.
 
 ## How your instance differs from the hosted service
 
-- **One owner, everything unlocked.** An instance serves one person — whoever holds the owner token.
-    There are no accounts, plans or limits.
-- **Email is the delivery channel.** Push and SMS warning steps are only written to the server's log
-    (you can wire up your own provider). The app's own reminders before each deadline still work on
-    your device.
-- **Warning emails** say to open your Quietletter client to check in, rather than linking to the
-    hosted web app.
-- **Public pages.** An instance can publish a truly public page when a switch fires — a feature the
-    hosted service doesn't offer. See [Configure, operate & API](/quietletter/running-your-instance).
+An instance serves one person, whoever holds the owner token. It has no accounts or plans, and every
+feature that Pro adds is available.
+
+Email is the delivery channel. Push and SMS warning steps are only written to the server's log, where you
+can connect a provider of your own, and the phone app's reminders before each deadline still work. Warning
+emails tell you to check in from the app instead of linking to the hosted web app. Your recipients open
+encrypted items on your instance's own release page, which is in English.
+
+An instance can also publish a public page when a switch fires, which the hosted service doesn't offer.
+See [Public pages](/quietletter/running-your-instance#public-pages).
 
 ## Move your switches
 
-Your switches move between the hosted service and your own instance — in either direction — as a
-single file. See [Back up and move your switches](/quietletter/backup-and-transfer).
+One file moves your switches between the hosted service and your instance, in either direction. See
+[Back up and move your switches](/quietletter/backup-and-transfer).
 
-## Continuity
-
-- **Export anytime.** You can always export every switch to one file and import it into your own
-    instance — or back — so your setup is never trapped inside one service.
-- **If the hosted service ever winds down**, you get long advance notice, a final export, and a
-    migration guide to self-hosting.
-- **Honest limits.** "It outlives any company" is only partly solvable — self-hosting is the real
-    backstop, and an instance is only as reliable as whoever runs it.
+An instance is only as reliable as the machine and the person running it. If you stop running yours, move
+your switches first, or they stop with the server.

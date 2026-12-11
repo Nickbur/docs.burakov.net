@@ -1,83 +1,83 @@
 ---
 title: "Encryption & privacy"
-description: "How Quietletter encrypts your content so only your recipient can read it, exactly what the server can and can't see, your account, and how to export or delete your data."
+description: "What your device encrypts, what the server can read, and how to export or delete your data."
 mode: "wide"
 ---
 
-## What the server can and can't see
+Encrypted items are encrypted on your device with your passphrase, so the server can't read them.
 
-| The server can see | The server can never see |
-| --- | --- |
-| Your switches' **titles**, schedules, state, check-in and fire times, time zone | The **contents** of encrypted messages, files, secrets and private pages |
-| **Recipients** — emails, names and phone numbers — and your warning phone | Any **passphrase** |
-| Which **actions** a switch has, message **subjects**, file **names, types and sizes** | The decryption key in usable form |
-| **Readable messages** — the ones you chose to deliver as normal email | |
+## What the server can read
 
-In one line: **we can see *that* a switch exists, who it's for and *when* it fires — never what's
-inside an encrypted item.**
+- Titles, schedules, state, check-in and fire times and your time zone.
+- Recipients' emails, names and phone numbers, and your warning phone.
+- Which actions a switch has, message subjects, and file names, types and sizes.
+- Readable messages, the ones you chose to deliver as normal email.
+
+It can't read the contents of encrypted messages, files, secrets and private pages, any passphrase, or the
+content key in usable form.
 
 ## How the encryption works
 
 <Steps>
     <Step title="Encrypted on your device">
-        When you save an encrypted item, your device encrypts it with a fresh random key
-        (XChaCha20-Poly1305). That key is itself locked with a key derived from the item's **passphrase**
-        (Argon2id). What's uploaded is the ciphertext, the locked key and the values needed to unlock it
-        — never the passphrase or the readable content.
+        When you save an encrypted item, your device encrypts it with a new random key
+        (XChaCha20-Poly1305) and locks that key with a key derived from the item's passphrase (Argon2id).
+        The upload holds the ciphertext, the locked key and the values needed to open it, never the
+        passphrase or the readable content.
     </Step>
-    <Step title="Share the passphrase out-of-band">
-        You give the passphrase to your recipient **outside the app** — in a will, a sealed envelope, or
-        in person. We never see it, so we can't lose it or hand it over.
+    <Step title="You share the passphrase">
+        Give it to your recipient outside the app, in a will, a sealed envelope or in person. The server
+        never receives it.
     </Step>
     <Step title="Your recipient decrypts in their browser">
-        When the switch fires, your recipient opens their link and enters the passphrase. Decryption
-        happens **entirely in their browser**.
+        When the switch fires, the recipient opens their link and enters the passphrase, and the browser
+        does the decrypting.
     </Step>
 </Steps>
 
-Once saved, encrypted content can't be read back — not even by you. That's the point.
+Once saved, encrypted content can't be read back, not even by you.
 
 <Warning>
-    **Use long passphrases.** The app requires at least 12 characters and rates each passphrase as you
-    type. The locked key is stored on the server (and in your export files), so a weak passphrase could
-    be guessed by anyone who obtained that data. And if a passphrase is lost, the content can't be
-    recovered by anyone.
+    Use long passphrases. The app requires at least 12 characters and rates each one as you type. The
+    locked key is stored on the server and in your export files, so someone who gets that data can try
+    guesses against a weak passphrase. If a passphrase is lost, nobody can recover the content.
 </Warning>
 
 ## Readable messages
 
-Not everything has to be encrypted. A **Message** is delivered as a normal readable email by default,
-clearly labelled *Delivered as a normal email — not encrypted*. Switch it to **Encrypted** if it
-matters. Files, secrets and private pages are always encrypted.
+A **Message** is delivered as a normal readable email by default, and the app says it is not encrypted. Set
+it to **Encrypted** if it matters. Files, secrets and private pages are always encrypted.
 
 ## Your account
 
-- **Sign in** with your email and a 6-digit code (valid for 10 minutes). After five wrong codes, the
-    app makes you wait five minutes.
-- Your **account is always recoverable by email**, independently of any passphrase — forgetting a
-    passphrase never locks you out of *managing* your switches, only out of reading that encrypted
-    item.
-- **Lock the app** on iPhone and Android with **Settings → Privacy & security → Lock with Face ID /
-    fingerprint**: it asks when the app opens and after 5 minutes in the background. The check is done
-    by your phone — nothing about your face or fingerprint reaches us.
-- **Log out** removes the app's data and your check-in PIN from that device. Your switches stay on
-    the server and keep running.
+You sign in with your email and a 6-digit code that is valid for 10 minutes, or with Sign in with Apple on
+iPhone. After five wrong codes the app makes you wait five minutes. The account is recoverable by email
+whatever happens to a passphrase, so losing one never stops you from managing your switches.
+
+On iPhone and Android you can lock the app: turn on **Lock with Face ID / fingerprint** under **Privacy &
+security** in **Settings**. It asks when the app opens and after 5 minutes in the background, and the check
+is done by your phone. **Log out** removes the app's data and your check-in PIN from that device, while
+your switches stay on the server and keep running.
+
+The app sends crash reports unless you turn off **Send crash reports** in the same place. The full list of
+what is collected and who receives it is in the
+[privacy policy](https://burakov.net/projects/quietletter/privacy).
 
 ## Export or delete your data
 
-Both are in the app — **Account → Account settings** (hosted only) — and in your account on
-burakov.net — **Account → Data & deletion**:
+In the app, open **Account**, then **Account settings**. **Export my data** gives one file with your account
+and your Quietletter data. On burakov.net, **Download my data** under **Data & deletion** gives a file with
+your data from every app. Either holds your switches, recipients and encrypted payloads as stored. To move
+switches to another Quietletter, use
+[Back up and move your switches](/quietletter/backup-and-transfer) instead.
 
-- **Export my data** in the app gives you one file with your account and your Quietletter data; on
-    burakov.net, **Export your data → Download my data** gives you one file with your data from every
-    app. Either file holds your switches, recipients and encrypted payloads exactly as stored. To move
-    switches to another Quietletter, use [Back up and move your switches](/quietletter/backup-and-transfer) instead.
-- **Delete account** (in the app) or **Delete my account** (on burakov.net) signs you out at once. You can restore the account within **30 days** by
-    signing in again; after that, everything is erased.
+**Delete account** in the app, or **Delete my account** on burakov.net, deletes your burakov account, the one
+every burakov app uses, with all its data. You are signed out at once and can restore it within 30 days by
+signing in again. After that it is erased.
 
 <Warning>
-    **Deleting your account stops your switches.** From that moment they no longer warn or fire — your
-    recipients will receive nothing. If you restore the account, they stay **Paused** until you re-arm
-    each one in the app. Deleting the account also doesn't cancel an App Store or Google Play
-    subscription; cancel it there.
+    Deleting your account stops your switches: they no longer warn or fire, and your recipients receive
+    nothing. After a restore they stay **Paused** until you re-arm each one. Deleting the account doesn't
+    cancel a subscription. Cancel a store subscription in the store, and write to
+    [support@burakov.net](mailto:support@burakov.net) about a web one.
 </Warning>

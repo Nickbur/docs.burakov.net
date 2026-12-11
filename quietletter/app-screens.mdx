@@ -1,53 +1,59 @@
 ---
 title: "App screens"
-description: "A tour of the Quietletter app — navigation, every screen, switch states, and the options in Settings."
+description: "The menu, every screen, the states of a switch and the settings of the Quietletter app."
 mode: "wide"
 ---
 
-## Getting around
-
-The bottom bar has **Menu** and **Switches**. The menu holds **Switches**, **About**, **Settings** and
-**Log out**. When the app is connected to your own instance, the top of the menu shows that
-instance's address.
+The bottom bar has **Menu** and **Switches**. The menu holds **Account**, **Switches**, **Support** and
+**About**, with **Settings** and **Log out** below them. When the app is connected to your own instance,
+the menu shows that instance's address at the top and has no **Account** or **Support**.
 
 ## Screens
 
-| Screen | What it's for |
-| --- | --- |
-| **Sign in** | Your email and a one-time code — or **Connect your instance** to use your own server. |
-| **Switches** | Every switch as a card with its state and *Check in within …* countdown, and a **Check in** button. **+** creates a switch. |
-| **Switch detail** | The state and countdown, the **Schedule**, **Recipients** and **Actions**, with **Check in**, **Disarm** and **Delete** — or **Re-arm** on a disarmed or paused switch. The pencil icon opens **Edit switch** until the switch fires. |
-| **New switch / Edit switch** | Title, safety preset, recipients and actions — see [Create and edit a switch](/quietletter/create-a-switch). |
-| **PIN** | Set or confirm your check-in PIN. Also confirms re-arming a switch, and exporting and importing switches. |
-| **Settings** | The options below. |
-| **Subscription** | Pro plans and **Restore purchases**, or your current subscription. |
-| **About** | The app version and update notice, a link to these docs, the Privacy Policy and Terms. |
-| **Release page** | What a recipient opens in the browser when a switch fires — see [What your recipients receive](/quietletter/recipients). |
+- **Sign in** takes your email and a one-time code, or **Connect your instance** for your own server.
+- **Switches** lists every switch with its state, the time left to check in and a **Check in** button.
+    In the grace period the row shows the time left until it fires. **+** creates a switch.
+- A switch's own screen has its countdown with **Check in**, then its schedule, recipients and actions,
+    and **Disarm switch** and **Delete switch** at the bottom. A disarmed or paused switch offers
+    **Re-arm switch** instead of **Check in**. The pencil icon opens **Edit switch** until the switch fires.
+- **New switch** and **Edit switch** are described in
+    [Create and edit a switch](/quietletter/create-a-switch).
+- **Account** (hosted service) has your profile, your sessions and **Account settings**, where you
+    export or delete your data.
+- **Support** (hosted service) sends me a ticket and shows the replies.
+- **Subscription** (hosted service) lists the Pro plans, **Restore purchases** and your current
+    subscription.
+- **About** shows the version and links to these docs, the Privacy Policy and the Terms.
+
+Your recipients use none of these. They open a page in a browser, described in
+[What your recipients receive](/quietletter/recipients).
 
 ## Switch states
 
-| State | Meaning |
-| --- | --- |
-| **Active** | Counting down to the next check-in. |
-| **Grace period** | The deadline has passed; you're being warned. Check in to return to Active. |
-| **Fired** | Delivered to the recipients. Final — shown as *Fired on …*; it can't be edited, checked in or disarmed. |
-| **Disarmed** | Turned off; it won't count down or fire until you **Re-arm** it. |
-| **Paused** | Stopped when you deleted your account; after a restore it won't count down or fire until you **Re-arm** it. |
+- **Active** is counting down to the next check-in.
+- **Grace period** means the deadline has passed and warnings are going out. A check-in returns the
+    switch to **Active**.
+- **Fired** means it has been delivered. A fired switch can't be edited, checked in or disarmed.
+- **Disarmed** is turned off until you re-arm it.
+- **Paused** was stopped when you deleted your account. After a restore it stays paused until you
+    re-arm it.
 
 ## Settings
 
 | Setting | Options | Notes |
 | --- | --- | --- |
-| **Appearance** | Auto, Light, Dark | — |
-| **Language** | System language, English, Русский | Also the language of your warning emails and your recipients' emails. |
-| **Notifications → Send test notification** | — | Checks that push notifications reach this device (hosted service). |
-| **Subscription → Manage subscription** | — | Hosted service only. |
-| **Lock with Face ID / fingerprint** | On / Off (off by default) | iPhone and Android. Asks when the app opens and after 5 minutes in the background. |
-| **Confirm check-ins with Face ID / fingerprint** | On / Off (off by default) | iPhone and Android. Your PIN still works if the scan fails. |
+| **Appearance** | Auto, Light, Dark | |
+| **Language** | System language, English, Русский | Also the language of your warnings and your recipients' emails. |
+| **Notifications on this device** | On, Off | Hosted service. |
+| **Send test notification** | | Hosted service. Checks that push reaches this device. |
+| **Manage subscription** | | Hosted service. |
+| **Lock with Face ID / fingerprint** | On, Off (default) | iPhone and Android. Asks when the app opens and after 5 minutes in the background. |
+| **Confirm check-ins with Face ID / fingerprint** | On, Off (default) | iPhone and Android. Your PIN still works if the scan fails. |
+| **Send crash reports** | On (default), Off | Error reports with an internal account ID, never your name or email. |
 | **Backup & transfer** | **Export switches**, **Import switches** | See [Back up and move your switches](/quietletter/backup-and-transfer). |
-| **Self-hosted instance** | Connect, or **Use the hosted service** | See [Run your own instance](/quietletter/self-hosting#connect-the-app). |
+| **Self-hosted instance** | **Connect your instance**, **Use the hosted service** | See [Run your own instance](/quietletter/self-hosting#connect-the-app). |
 
-## Update prompts
+## Updates
 
-When a new version is out, **About** says *A new version is available*. If your version is too old to
-keep working with the server, an **Update required** screen asks you to update first.
+When a new version is out, **About** says "A new version is available". A version too old to work with
+the server shows **Update required** and has to be updated first.

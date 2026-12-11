@@ -1,90 +1,79 @@
 ---
 title: "Create and edit a switch"
-description: "Set up a Quietletter switch — its title, recipients and actions, readable versus encrypted content, passphrases, and what happens when you edit it later."
+description: "Title, recipients, actions, readable and encrypted content, passphrases and what an edit does to the deadline."
 mode: "wide"
 ---
 
-A **switch** is one bundle of things to deliver: a title, the people who receive it, the actions
-they get, and the schedule that decides when it fires.
+A switch is a title, the people who receive it, the actions they get and a schedule. Saving it starts
+the timer.
 
 ## Create a switch
 
-Tap **+** on the Switches screen (or **Create a switch** if you have none yet). The **New switch**
-screen has **Cancel** at the top left and **Save** at the top right.
+Tap **+** on the **Switches** screen, or **Create switch** if the list is empty. **Save** is at the top
+right of **New switch**.
 
-| Part | What to enter |
-| --- | --- |
-| **Title** | Required, up to 300 characters. **Recipients see it** — in the subject of their email and on their release page. |
-| **Safety preset** | How often you check in, how long the grace period is, and how you're warned. Starts as **Balanced**. See [Schedule, grace & warnings](/quietletter/how-it-works). |
-| **Recipients** | At least 1, up to 50. **Email** is required; **Name** and **Phone** are optional. |
-| **Actions** | At least 1, up to 20 — what your recipients receive. |
+- **Title** is required, up to 300 characters. Recipients see it in the email subject and on the release
+    page.
+- **Safety preset** sets how often you check in, how long the grace period is and how you're warned. It
+    starts as **Balanced**. See [Schedule, grace & warnings](/quietletter/how-it-works).
+- **Recipients**: 1 to 50. **Email** is required, name and phone are optional.
+- **Actions**: 1 to 20.
 
-**Every recipient receives every action** of the switch. To send different things to different
-people, create separate switches.
-
-The check-in timer starts the moment you save.
+Every recipient receives every action. To send different things to different people, create separate
+switches.
 
 ## Actions
 
 | Action | Encryption | Plan |
 | --- | --- | --- |
-| **Message** | **Readable** by default — delivered as a normal email and labelled *Delivered as a normal email — not encrypted*. Switch it to **Encrypted** to protect it with a passphrase. Optional **Subject**. | Free |
-| **File** | Always encrypted. Up to **1 MB** (tap **Choose file**). | Pro |
-| **Secret** | Always encrypted — a password, a key, account details or instructions. | Pro |
-| **Private page** | Always encrypted — a longer note shown on your recipients' release page. | Pro |
+| **Message** | Readable by default and delivered as a normal email, which the app says is not encrypted. Set it to **Encrypted** to protect it with a passphrase. Optional subject. | Free |
+| **File** | Always encrypted, up to 1 MB. | Pro |
+| **Secret** | Always encrypted: a password, a key, account details, instructions. | Pro |
+| **Private page** | Always encrypted: a longer note shown on the release page. | Pro |
 
 A readable message can be up to 200,000 characters.
 
 ## Passphrases
 
-Each encrypted action has its own **Passphrase** field. Your device encrypts the content with it
-before anything is uploaded; the passphrase itself never leaves your device. Your recipient needs it
-to open that item — **give it to them outside the app**, ahead of time.
+Each encrypted action has its own **Passphrase** field. Your device encrypts the content with it before
+anything is uploaded, and the passphrase never leaves the device. The recipient needs it to open that
+item, so give it to them outside the app, ahead of time.
 
 <Warning>
-    A passphrase must be at least **12 characters**, and as you type the app rates it **Weak**,
-    **Fair** or **Strong** — four or more random words work well. A short passphrase is much easier
-    to guess for anyone who gets hold of the encrypted data. If the passphrase is lost, the content
-    can't be recovered by anyone.
+    A passphrase needs at least **12 characters**, and the app rates it **Weak**, **Fair** or **Strong**
+    as you type. Four or more random words work well. A short one is much easier to guess for anyone who
+    gets hold of the encrypted data. A lost passphrase means the content can't be recovered by anyone.
 </Warning>
 
 ## What stays readable
 
-Encryption covers the **contents** of encrypted items. These are not encrypted, because the service
-needs them to deliver your switch: the **title**, **recipients** (emails, names and phones), the
-**subject** of a message, the **names, types and sizes** of files, and readable messages. See
+The title, recipients (email, name, phone), message subjects, file names, types and sizes, your warning
+phone and readable messages are not encrypted, because delivery needs them. See
 [Encryption & privacy](/quietletter/zero-knowledge).
 
 ## If content didn't upload
 
-Content is uploaded right after the switch is saved. If that fails, you'll see *Couldn't upload some
-content. Please try again.* — the switch is saved, but without that content. Open **Edit switch** and
-enter it again.
+Content is uploaded right after the switch is saved. If that fails, the app shows "Couldn't upload some
+content" and the switch is saved without it. Open **Edit switch** and enter the content again.
 
 ## Edit a switch
 
-Open the switch and tap the pencil icon.
+Open the switch and tap the pencil icon. Saved content and passphrases are never shown again, not even to
+you. Leave a content field blank to keep what's saved, or enter new content with a passphrase to replace
+it. A fired switch can't be edited.
 
-- **Saved content and passphrases are never shown again** — not even to you. Leave a content field
-    **blank to keep** what's already saved; to replace it, enter the new content together with a
-    passphrase.
-- **Editing is not a check-in.** When you change the schedule, the new deadline is counted from your
-    **last check-in**, not from now.
-- **A fired switch can't be edited.** Firing is final — see
-    [Turn off or delete a switch](/quietletter/turn-off-or-delete#a-switch-that-has-fired).
+An edit is not a check-in: the new deadline is counted from your last check-in. To give a new interval a
+full run, check in first and then edit.
 
-<Note>
-    An edit never moves the deadline into the past. If a shorter interval would, the deadline becomes
-    the moment you save: the switch enters its grace period right away, and every warning still goes
-    out before it can fire. If a longer interval moves the deadline back into the future, a switch in
-    its grace period returns to **Active**. Once the grace period has started, an edit never makes the
-    switch fire sooner: with a shorter grace period it still fires when it would have, its warnings go
-    out again first, and it may show **Active** until the new grace period begins. To give a new
-    interval a full run, check in first, then edit.
-</Note>
+<Warning>
+    A shorter interval can start the grace period the moment you save. The deadline never moves into the
+    past: it becomes the moment of saving, and every warning still goes out before the switch can fire. A
+    longer interval that moves the deadline back into the future returns a switch in its grace period to
+    **Active**. Once the grace period has started, a shorter grace period never makes the switch fire
+    sooner. Its warnings go out again, and it may show **Active** until the new grace period begins.
+</Warning>
 
 ## Plan limits
 
-The free plan includes **1 live switch** (one that has fired no longer counts) with **Message**
-actions. **Pro** adds more switches, plus files, secrets and private pages. See
-[Pricing](/quietletter/pricing).
+The free plan includes **1 live switch** with **Message** actions. A fired switch no longer counts. **Pro**
+adds more switches, files, secrets and private pages. See [Pricing](/quietletter/pricing).

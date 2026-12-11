@@ -1,66 +1,73 @@
 ---
 title: "App screens"
-description: "A tour of Sidedrop's single page — the top bar, connection status, pairing panel, drop zone, transfers table, statuses, language and theme."
+description: "What's on Sidedrop's page: top bar, connection status, pairing panel, drop area and transfers table."
 mode: "wide"
 ---
 
-Sidedrop is one page that changes as you go.
+Sidedrop is a single page, and what it shows depends on whether a second device is connected.
 
 ## Top bar
 
-The **Sidedrop** name (clicking it starts a fresh room), a **language** button that switches between
-English and Russian, and a **☾ / ☀** button for dark or light theme.
+Clicking the Sidedrop name reloads the page and opens a new room. The bar also has a language button
+(English or Russian) and a theme button (dark or light).
 
-- **Language** starts from your browser's language (Russian if your browser prefers it, otherwise
-    English).
-- **Theme** starts from your system's light/dark setting, otherwise dark.
-
-Both choices are remembered in this browser.
+The language starts as Russian if that's your browser's language, otherwise English. Your system setting
+picks the theme, with dark as the fallback. Once you change either one, the browser remembers it.
 
 ## Status bar
 
 | Status | Meaning |
 | --- | --- |
-| **Connecting…** | Reaching the signaling server. |
-| **Waiting for the other device…** | Your room is ready; nobody has joined yet. |
-| **Connected** | Paired — with a **🔒 End-to-end encrypted** badge. |
-| **Reconnecting…** | The connection dropped; Sidedrop is rebuilding it. |
+| Connecting... | Reaching the signaling server, or setting up the link between the devices. |
+| Waiting for the other device... | Your room is ready and nobody has joined. |
+| The other device left. Pair it again to continue. | The room is open for the next device. |
+| Connected | The devices are paired. An "End-to-end encrypted" label appears next to the status. |
+| Reconnecting... | The connection dropped and Sidedrop is rebuilding it. |
 
-If something goes wrong, the bar shows the error and a **New room** button.
+If something goes wrong, the bar shows the error and an **Open new room** button.
 
 ## Pairing panel
 
-Shown until a second device joins: *Open Sidedrop on your other device*, a QR code (*Scan to connect*),
-the **Share link** and the code (*Or enter this code*), each with **Copy**, and **Have a code?** with a
-field and **Join**. See [Pair two devices](/sidedrop/pairing).
+Shown while no second device is connected. It holds a QR code, the share link with **Copy link**, the code
+with **Copy code**, and a "Have a code?" field with **Join room**. See [Pair two devices](/sidedrop/pairing).
 
-## Drop zone
+## Drop area
 
-Shown once paired: *Drop files or folders here* — *or click to choose — they start sending immediately* —
-with **Choose files**, **Choose folder** and **Send text**. See [Send files, folders and text](/sidedrop/sending).
+Takes the pairing panel's place once the devices are connected. Drag files or folders onto it, click it to
+choose files, or use **Choose files**, **Choose folder** and **Send text**. See
+[Send files, folders and text](/sidedrop/sending).
 
-If your browser can't stream incoming files to disk, a note warns: *This browser buffers incoming files in
-memory, so very large files may not fit. Chrome or Edge on desktop have no such limit.*
+A note under it appears if your browser holds incoming files in memory, where a file that doesn't fit
+fails.
 
 ## Transfers table
 
-Every item sent or received, with its **direction** (↑ sent, ↓ received), **name** (and folder path),
-**size**, **progress**, **speed**, **time left** and **status**:
+The table appears with the first item. Each row has the direction (an arrow up for sent, down for received),
+the name with its folder path, size, progress, speed, time left and status. Speed and time left show while a
+file is moving, after its first second. Otherwise a wide screen puts a dash there, and a narrow one shows that
+line only for a paused file. A failed row says what happened under the name.
 
 | Status | Meaning |
 | --- | --- |
-| **Queued** | Waiting for the items ahead of it. |
-| **Transferring** | Moving now. |
-| **Reconnecting…** | Paused while the connection is rebuilt; it continues where it stopped. |
-| **Ready to save** | Fully received — tap **Save**. |
-| **Saved** | On the receiving side: you saved it. On the sending side: the other device has received every byte. |
-| **Received** | A text snippet arrived — use **Copy**. |
-| **Failed** / **Canceled** | It didn't finish. |
+| Queued | Waiting for the items ahead of it, on either device. |
+| Transferring | In progress. |
+| Paused | The connection is down. It continues from where it stopped. |
+| Ready to save | The file has arrived. Press **Save**. |
+| Sent | The other device has every byte. A short text shows this right away. |
+| Saved | You saved a received item. |
+| Received | A text snippet arrived. Use **Copy** or **Save**. |
+| Failed | The file couldn't be read or stored, or didn't arrive in full. |
+| Canceled | One of the two sides canceled it. |
 
 **Cancel** stops a queued, running or paused item. **Clear finished** removes saved, received, canceled and
 failed rows. **Save all** appears when two or more files are ready.
 
+## How it works
+
+Below everything else, three short steps explain pairing and sending, followed by a note on what the server
+sees and links to the privacy notes and the source code.
+
 ## Footer
 
-Links to burakov.net, the source code, these docs, the Privacy Policy and Terms, and an optional sponsor
-link.
+An "End-to-end encrypted" label, then links to burakov.net, the source code, these docs, the privacy policy
+and the terms.

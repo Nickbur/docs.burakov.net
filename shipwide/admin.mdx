@@ -33,6 +33,10 @@ Twelve screens, all in the side navigation or one click from it:
 
 - **Design system is the Shipwide site's** — same tokens/buttons/badges/`<dialog>`/header/footer,
     plus an `Admin` mark beside the brand so it's never mistaken for the public site.
+- **Table states** come from one component, `TableState`: a skeleton that appears only after a load
+    has taken 300 ms, an error with a retry button, and two kinds of empty. With nothing there yet,
+    each screen says what will appear; when the filters hide everything, it says so and offers
+    "Reset filters", which each list screen wires to its own defaults (`filtered` / `@reset`).
 - **Multilingual (en + ru to start).** Language + theme switch from the header and sign-in
     screen, both remembered; dates and relative times follow the chosen language.
 - **The language picker scales** to dozens of languages — endonyms, a filter box once there are
@@ -57,7 +61,7 @@ this origin: `ADMIN_URL` in the API env is added to CORS, so `ADMIN_URL` and the
 agree.
 
 **Scripts:** `switch_to_dev|prod` · `serve` (Vite :5176, `strictPort`) · `fix` (Prettier +
-`eslint --fix`) · `build` (the quality gate: Prettier check + ESLint + `vue-tsc` + tests → `dist/`) ·
+`eslint --fix`) · `build` (the quality gate: Prettier check + ESLint + the [copy and style check](/shipwide/app#copy-and-style-check) + `vue-tsc` + tests → `dist/`) ·
 `setup-https` ([HTTPS in dev](/shipwide/https-dev)) · `license-check` (production-dependency
 licences) · `re-install-deps` (clean reinstall).
 

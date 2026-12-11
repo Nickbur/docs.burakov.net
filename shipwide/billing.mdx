@@ -127,7 +127,9 @@ On the client (paths under `shipwide_app/src/`):
     next to the buy button. Reword the disclosures for your business, keep their substance. A free
     trial shows only when this account can still take it: on iOS the app asks StoreKit
     (`composables/useRevenueCat.ts`), and an unknown answer hides the trial; Google Play and Web Billing
-    list only the offers the account may take.
+    list only the offers the account may take. The kit's paywall is headed just "Pro" and promises
+    nothing, because the kit has no Pro features of its own: add a list of what Pro gives in your app
+    under the heading.
 
 **Pro gate:** `useProGate()` (`composables/useProGate.ts`) gates any action in the UI. It offers
 two checks: `ensurePro()` for a Pro-only action and `ensureUnderLimit(count, limit)` for a

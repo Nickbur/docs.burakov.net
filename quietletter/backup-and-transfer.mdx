@@ -1,68 +1,67 @@
 ---
 title: "Back up and move your switches"
-description: "Export every Quietletter switch to one file, import it again, and move your switches between the hosted service and your own instance."
+description: "Export every switch to one file, import it, and move between the hosted service and your own instance."
 mode: "wide"
 ---
 
-All your switches can be saved to **one file** and imported again — as a backup, or to move between
-the hosted service and [your own instance](/quietletter/self-hosting), in either direction.
+All your switches can be saved to one file and imported again, as a backup or to move between the hosted
+service and [your own instance](/quietletter/self-hosting) in either direction.
 
 ## Export
 
-Open **Settings → Backup & transfer → Export switches** and confirm with your PIN (or Face ID /
-fingerprint). On the web the file downloads as `quietletter-export-` followed by the date; on iPhone
-and Android the share sheet opens so you can save or send it.
+In **Settings**, under **Backup & transfer**, tap **Export switches** and confirm with your PIN, Face ID or
+fingerprint. The web app downloads `quietletter-export-` followed by the date; iPhone and Android open the
+share sheet.
 
 ## Import
 
-Open **Settings → Backup & transfer → Import switches**, pick the file and confirm. Quietletter then
-shows what was imported and what was skipped, and why.
+In the same place, tap **Import switches**, pick the file and confirm. The app then lists what was imported
+and what was skipped, with the reason.
 
 ## What the file holds
 
-- **Encrypted stays encrypted.** Encrypted messages, files, secrets and private pages travel as
-    ciphertext with their passphrase-protected key. After a move your recipients open them with the
-    same passphrase, and no server ever sees it.
-- **The rest is plain text.** Titles, recipient emails and phone numbers, schedules and any readable
-    message are readable in the file. **Keep it somewhere safe.**
-- **Live switches only.** Switches that have already fired aren't exported.
+- Encrypted messages, files, secrets and private pages travel as ciphertext with their passphrase-protected
+    key. After a move your recipients open them with the same passphrase, and no server sees it.
+- Titles, recipient emails and phone numbers, schedules and readable messages are plain text in the file.
+- Switches that have already fired are left out.
+
+<Warning>
+    Keep the file somewhere safe: anyone who gets it can read the titles, recipients and readable messages,
+    and try passphrases against the encrypted items.
+</Warning>
 
 ## How an import behaves
 
-- **Nothing fires early.** Every imported switch starts its check-in timer at the moment of import,
-    and a disarmed switch stays disarmed.
-- **Safe to repeat.** A switch that's already there is skipped — never duplicated or overwritten — so
-    importing the same file twice changes nothing.
-- **The same rules apply.** Each switch is checked like one you saved by hand (for example the
-    48-hour minimum grace period, or warnings that must fall before the fire time); invalid ones are
-    skipped without stopping the rest.
-- **Plan limits apply on the hosted service.** On the free plan you can have one live switch in total —
-    including the ones you already have, but not switches that have fired — and files, secrets, private
-    pages and SMS warnings need Pro.
-    A switch with a public page (a self-hosted-only feature) is skipped there.
+- Every imported switch starts its check-in timer at the moment of import, so nothing fires early. A
+    disarmed switch stays disarmed.
+- A switch that's already there is skipped, so importing the same file twice changes nothing.
+- Each switch is checked like one saved by hand, for example the 48-hour minimum grace period. An invalid
+    one is skipped and the rest are imported.
+- On the hosted service, plan limits apply to the file as a whole. On the free plan, a file that holds a
+    Pro feature, or would leave you with more than one live switch, is refused entirely. A switch with a
+    public page, which only self-hosted instances offer, is skipped there.
 
-A file from a newer version of Quietletter than the one you're importing into is refused; update first.
+A file from a newer version of Quietletter than the one you're importing into is refused. Update first.
 
-## Move to your own instance (or back)
+## Move between the hosted service and your instance
 
 <Steps>
     <Step title="Export">
-        While the app is connected to where your switches live now, export them as above.
+        With the app connected to where your switches live now, export them.
+    </Step>
+    <Step title="Disarm the old copies">
+        Disarm the switches on this side. The file already holds them as they were.
     </Step>
     <Step title="Switch sides">
-        Connect your instance in **Settings → Self-hosted instance** — or, to come back, choose **Use the
-        hosted service** there and sign in. See [Run your own instance](/quietletter/self-hosting).
+        Under **Self-hosted instance** in **Settings**, connect your instance, or tap **Use the hosted
+        service** and sign in to come back.
     </Step>
-    <Step title="Import">
-        Import the file on the new side.
-    </Step>
-    <Step title="Check in">
-        Check in on each switch and review its schedule. Then disarm or delete the old copies on the side
-        you left, so they don't fire later.
+    <Step title="Import and check">
+        Import the file, then check each switch's schedule.
     </Step>
 </Steps>
 
 <Warning>
-    Moving doesn't remove the switches from where you exported them — they keep counting down there. Turn
-    them off on the old side once the move is done.
+    Moving doesn't remove anything from the side you leave. A switch you don't disarm there keeps counting
+    down and fires.
 </Warning>

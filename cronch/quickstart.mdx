@@ -1,31 +1,17 @@
 ---
 title: "Quickstart"
-description: "Get Cronch running and create your first scheduled rule."
+description: "Build Cronch from source, start it and create a first scheduled rule."
 mode: "wide"
 ---
 
-There are two ways to get Cronch. Download a ready-made build, or build it from source.
+Cronch is built from source for now. The [Releases page](https://github.com/Nickbur/cronch/releases) on GitHub
+lists prebuilt binaries as they're published, and at the moment it has none.
 
-## Option A — Download
+## Build it
 
-<Steps>
-    <Step title="Get the app">
-        Download the build for your system from the [Cronch project page](https://burakov.net/projects/cronch) — a `.exe` for Windows (x64 or ARM64), or a `.dmg` for macOS (Apple Silicon or Intel). The same files are on the [Releases page](https://github.com/Nickbur/cronch/releases) on GitHub.
-    </Step>
-    <Step title="Put it where it will stay">
-        On macOS, drag Cronch into **Applications** before you open it for the first time. On Windows, put the `.exe` in a folder you won't clean up. Cronch registers itself to launch at login from wherever it's running on first start, so starting it from your Downloads folder and moving it later breaks that link (see [Troubleshooting](/cronch/troubleshooting#cronch-does-not-start-at-login-after-moving-the-app) if it already happened).
-    </Step>
-    <Step title="Open it">
-        Run the app. A window opens and the Cronch icon — a green loop arrow — appears in your system tray (Windows) or menu bar (macOS). A one-time banner tells you that Cronch now launches at login; click **Got it**.
-        <Note>
-            The downloads are code-signed for Windows and signed and notarized by Apple for macOS, so they open like any other app. A copy you build yourself or get from somewhere else is unsigned and can trip Windows SmartScreen or macOS Gatekeeper — see [Troubleshooting](/cronch/troubleshooting).
-        </Note>
-    </Step>
-</Steps>
-
-## Option B — Build from source
-
-Cronch is open source. If you'd rather build it yourself, you need a recent stable Rust toolchain (1.85 or newer) and a system linker: the MSVC toolchain on Windows (Visual Studio Build Tools with the **Desktop development with C++** workload), or Apple's Xcode Command Line Tools on macOS.
+You need Rust 1.100 or newer and a system linker: the MSVC toolchain on Windows (Visual Studio 2022 Build Tools
+with the **Desktop development with C++** workload), or Apple's Xcode Command Line Tools on macOS. `BUILD.md` in
+the repository walks through installing both.
 
 <Steps>
     <Step title="Clone the repository">
@@ -38,41 +24,53 @@ Cronch is open source. If you'd rather build it yourself, you need a recent stab
         ```bash
         cargo build --release
         ```
-        The binary lands at `target/release/cronch` (or `cronch.exe` on Windows). For a quick try-out, `cargo run` builds a debug copy and starts it straight away, with logs printed to the terminal; it runs as a separate *Cronch-Dev* app with its own rules and data, and never turns on launch at login by itself. The full step-by-step, including how to install the toolchain, is in `BUILD.md` in the repository.
+        The first build compiles the whole dependency tree, so it's slow. The binary lands at
+        `target/release/cronch`, or `target\release\cronch.exe` on Windows. On macOS it's a plain executable, not
+        an `.app` bundle.
+
+        `cargo run` builds a debug copy and starts it with logs in the terminal. That copy runs as a separate app
+        called Cronch-Dev, with its own rules and data, and it never turns on launch at login.
+    </Step>
+    <Step title="Put the binary where it will stay">
+        Copy it to a folder you won't clean up, then start it from there. A release build registers the path it
+        runs from as a login item on its first start. If you move the binary later, see
+        [Troubleshooting](/cronch/troubleshooting#cronch-does-not-start-at-login-after-moving-the-app).
+    </Step>
+    <Step title="Start it">
+        A window opens, and the Cronch icon, a green loop arrow, appears in the system tray on Windows or the
+        menu bar on macOS. Above the rule list, a notice says "Cronch now starts at login". **Settings** opens
+        the launch-at-login switch and **Dismiss** hides the notice.
     </Step>
 </Steps>
+
+Cronch isn't code-signed yet. Windows SmartScreen and macOS Gatekeeper can stop an unsigned copy that came from
+the internet. [Troubleshooting](/cronch/troubleshooting) has the steps to open it.
 
 ## Create your first rule
 
 <Steps>
-    <Step title="Add a rule">
-        Click **+ Add rule** in the header (or **Add rule…** in the tray menu). Give it a name you'll recognise later, like "Nightly backup".
+    <Step title="Open the editor">
+        Press **New** above the rule list, or Ctrl+N (Cmd+N on macOS), or choose **Add rule...** in the tray menu.
+        The cursor starts in **Name**. Call the rule something you'll recognise later, like "Nightly backup".
     </Step>
     <Step title="Enter the command">
-        Type the command or the path to a script — exactly as you'd type it in a terminal.
-    </Step>
-    <Step title="Pick a shell">
-        Choose one of the shells Cronch detected on your machine, a custom shell binary, or **Direct (no shell)** to run an executable without a shell. See [Commands & shells](/cronch/commands-and-shells).
+        Type the command or the path to a script, exactly as you would in a terminal. For a first test, `echo hello`
+        works in every shell.
     </Step>
     <Step title="Choose a schedule">
-        Pick **Interval**, **Cron**, or **Once**, and fill in the timing. New rules start as **Interval, every 5 minutes**. See [Choosing a schedule](/cronch/schedules).
+        **Interval**, **Cron** or **Once**. A new rule starts as Interval, every 5 minutes. The
+        [schedule guide](/cronch/schedules) covers when the first run happens.
     </Step>
-    <Step title="Save">
-        Click **Save**. The rule appears in the list, switched **on**, with its **next** run time. Cronch takes it from there.
+    <Step title="Pick a shell">
+        The buttons under **Shell** are the shells Cronch found on your computer, plus **Custom...** and **Direct
+        (no shell)**. The first detected one is selected. See [Commands & shells](/cronch/commands-and-shells).
+    </Step>
+    <Step title="Create the rule">
+        Press **Create**, or Ctrl+Enter (Cmd+Enter on macOS). The rule appears in the list, selected and switched
+        on, and the Setup tab shows its next run.
     </Step>
 </Steps>
 
-<Tip>
-    Want to check it works right away? Click **Run now** on the rule, then open its **Logs** to see the captured output. A manual run doesn't move the schedule. It only works while the rule is switched on, and it follows the rule's overlap policy — if the previous run is still going and the policy is **Skip**, Cronch tells you the run was skipped.
-</Tip>
-
-## Next
-
-<CardGroup cols={2}>
-    <Card title="A tour of Cronch" icon="map" href="/cronch/tour">
-        What every part of the window and the tray menu does.
-    </Card>
-    <Card title="Choosing a schedule" icon="clock" href="/cronch/schedules">
-        Interval, cron and one-time runs, and when the first run happens.
-    </Card>
-</CardGroup>
+To check it works, press **Run now**. The Runs tab opens with the run and its output. A manual run doesn't move
+the schedule. It works only while the rule's **Enabled** switch is on, and it follows the rule's overlap policy:
+if the previous run is still going and the policy is Skip, Cronch shows "Still running, so this run was skipped".

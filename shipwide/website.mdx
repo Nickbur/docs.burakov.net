@@ -19,7 +19,7 @@ npm run switch_to_dev   # env/env.dev → .env
 npm run serve           # http://localhost:4334
 # production:
 npm run switch_to_prod  # env/env.prod → .env (set your domain first)
-npm run build           # Prettier check + ESLint + astro-i18next generate + astro check + astro build → static output, then the tests
+npm run build           # Prettier check + ESLint + copy and style check + astro-i18next generate + astro check + astro build → static output, then the tests
 ```
 
 **Tests** (Vitest, run by `build` right after `astro build`): **unit** tests for the TypeScript under
@@ -36,7 +36,7 @@ link or asset points to a missing file, the sitemap and robots.txt match the bui
 | `src/data/site.ts` | Brand name, email, social links, navigation. **Edit this first.** |
 | `src/data/product.ts` | The product: download channels, pricing plans, features, screenshots. A download platform with no entries (e.g. no macOS installer yet) is hidden. |
 | `src/data/locales.ts` | The site's languages — the one list everything reads (see [Languages](#languages)). |
-| `src/screenshots/*.png` | Home hero gallery — name them `01-…`, `02-…` for order. Delete the demo files. |
+| `src/screenshots/*.png` | Home hero gallery — name them `01-…`, `02-…` for order. Ships empty: labelled placeholder frames show until you add yours. |
 | `src/data/legal.ts` | Structure of the Privacy / Terms documents. |
 | `public/locales/en/*.json` | All human-readable copy, one file per namespace. |
 | `src/content/blog/*.md` · `changelog/*.md` | Blog posts / release notes — one Markdown file each. |
@@ -59,7 +59,7 @@ link or asset points to a missing file, the sitemap and robots.txt match the bui
         Replace the icon set in `public/` (`favicon.ico`, `favicon-16/32/48.png`,
         `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and the
         1200×630 social card `public/og-default.png`, and put your name in `public/site.webmanifest`;
-        drop your app screenshots into `src/screenshots/` (`01-…`, `02-…`) and delete the demo images.
+        drop your app screenshots into `src/screenshots/` (`01-…`, `02-…`).
     </Step>
     <Step title="Domain & copy">
         Set `PUBLIC_SITE_URL` in `env/env.prod`; swap the copy in `public/locales/en/*.json`.
@@ -113,9 +113,9 @@ Point the app at the published pages with `VITE_LEGAL_PRIVACY_URL` / `VITE_LEGAL
 Colours, fonts, radii, spacing, elevation and motion are CSS custom properties in
 `src/styles/_variables.scss`, with light and dark themes:
 
-- **Accent** is a dusty-indigo ramp (`--accent-50…900`) — change `--accent-400` (dark) /
-    `--accent-600` (light) and it propagates everywhere.
-- **Neutrals** are warm greys, not pure zinc.
+- **Ink and signal**: `--accent` is the ink of buttons and links, `--signal` the lime that marks
+    state (focus in the dark theme, the text selection). Each theme block sets its own values.
+- **Neutrals** are the page, surface and border tokens (`--bg`, `--bg-card`, `--border` and so on).
 - **Fonts are a pairing:** a display face — **Golos Text** — on headings (`--font-display`), and
     the system stack for body/UI (`--font-sans`). The display face is self-hosted: its woff2 files
     sit in `public/fonts/`, declared by the `@font-face` blocks in `src/styles/base/_fonts.scss`, and
@@ -126,15 +126,13 @@ Colours, fonts, radii, spacing, elevation and motion are CSS custom properties i
 
 The header theme switcher persists the choice and follows the OS preference until the reader chooses.
 
-## Craft layer
+## Effects
 
-`src/styles/utilities/_effects.scss` holds the depth/motion primitives — all token-driven and
-`prefers-reduced-motion`-safe: a designed focus ring, `data-reveal` (fade-up on scroll),
-`.spotlight` (cursor-follow on cards), `.ambient-glow` (hero bloom), `.text-gradient`.
+`src/styles/utilities/_effects.scss` holds one primitive, the designed focus ring. The site has no
+scroll, cursor or glow effects: motion is limited to hover colour changes and the header's menu.
 
 Navigation uses Astro **View Transitions** (`<ClientRouter />` in `Base.astro`). The site's scripts
-— the reveal/spotlight script in `Base.astro`, the home hero gallery, the header — re-initialise on
-every `astro:page-load`.
+(the header, the cookie banner, the support form) re-initialise on every `astro:page-load`.
 
 <Warning>
     Any interactive script you add must bind on `astro:page-load`, not just at module top level: a

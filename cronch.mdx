@@ -1,62 +1,52 @@
 ---
 title: "Cronch"
-description: "A friendly desktop task scheduler for Windows and macOS — schedule commands and scripts from your system tray, with a full run history and nothing in the cloud."
+description: "Run commands and scripts on a schedule from the system tray on Windows and macOS, with the output of every run kept on your computer."
 mode: "wide"
 ---
 
-Cronch is a small desktop app that runs commands and scripts on a schedule, from your **system tray**, on **Windows and macOS**. Add a rule, pick a schedule and a shell, flip it on — Cronch runs it in the background and keeps a full history of every run. There's no account and no cloud: everything stays on your machine.
+Cronch runs commands and scripts on a schedule from the system tray on Windows and the menu bar on macOS. A rule
+is a command, a shell and a schedule: every N seconds, minutes, hours or days, a cron expression, or once at a
+set time. Cronch starts each run on time, records its exit code and output, and keeps that history on your
+computer. There's no account and no cloud. A nightly backup, a sync script or a weekly cleanup is the kind of
+job it's for.
 
 <CardGroup cols={2}>
-    <Card title="Quickstart" icon="rocket" href="/cronch/quickstart">
-        Install Cronch and create your first scheduled rule.
+    <Card title="Quickstart" href="/cronch/quickstart">
+        Build Cronch and create a first rule.
     </Card>
-    <Card title="A tour of Cronch" icon="map" href="/cronch/tour">
-        The window, the rule list, the editor, history, settings and the tray menu.
+    <Card title="App screens" href="/cronch/tour">
+        The rail, the rule list, the editor, History, Settings and the tray menu.
     </Card>
-    <Card title="Choosing a schedule" icon="clock" href="/cronch/schedules">
-        Interval, cron or a single run — and which one fits your job.
+    <Card title="Choosing a schedule" href="/cronch/schedules">
+        Interval, cron or once, and when the first run happens.
     </Card>
-    <Card title="Commands & shells" icon="terminal" href="/cronch/commands-and-shells">
-        Run any command in the shell of your choice, with a timeout and an overlap policy.
+    <Card title="Commands & shells" href="/cronch/commands-and-shells">
+        Shells, direct execution, timeouts and overlapping runs.
     </Card>
-    <Card title="Cron syntax" icon="code" href="/cronch/cron-syntax">
-        Every field, operator and shortcut Cronch accepts.
+    <Card title="Cron syntax" href="/cronch/cron-syntax">
+        Fields, operators and shortcuts.
     </Card>
-    <Card title="Troubleshooting" icon="wrench" href="/cronch/troubleshooting">
-        "It runs in my terminal but not on a schedule" and other fixes.
+    <Card title="Troubleshooting" href="/cronch/troubleshooting">
+        A rule that didn't run, missing shells, PATH problems and unsigned builds.
     </Card>
 </CardGroup>
 
-## How it works
+## Rules run only while Cronch does
 
-<Steps>
-    <Step title="Cronch lives in your tray">
-        It starts at login and sits in the system tray (Windows) or menu bar (macOS). Closing the window only hides it — Cronch keeps running and keeps your schedules.
-    </Step>
-    <Step title="You write rules">
-        A rule is one command, a shell to run it in, and a schedule: every *N* minutes, a cron expression, or a single date and time.
-    </Step>
-    <Step title="Cronch runs them on time">
-        When a rule comes due, Cronch starts the command in the background, captures its output and records whether it worked. Runs missed while the computer was asleep or off can catch up once when it's back.
-    </Step>
-    <Step title="You check the history">
-        Every run's status, exit code and output stay on your machine for as long as you choose, and a run that fails or times out shows a system notification.
-    </Step>
-</Steps>
+<Warning>
+    Rules fire only while Cronch is running and you're signed in. Closing the window hides it to the tray and
+    the schedules keep running. Quitting Cronch stops every schedule until you open it again, and nothing runs at
+    the login screen or for another user.
+</Warning>
 
-<Note>
-    Cronch is a **tray-resident** app: your jobs fire while it's running and you're signed in. That's why it launches at login by default — so your schedules keep running across restarts. You can turn that off in [Settings](/cronch/settings).
-</Note>
-
-## What people schedule with it
-
-Nightly backups, periodic sync or upload scripts, a morning report, cleanup tasks — anything you'd otherwise wire into `cron`, `launchd` or Task Scheduler.
+For that reason a release build turns on launch at login the first time it starts. You can switch it off in
+[Settings](/cronch/settings).
 
 ## Free and open source
 
-Cronch is free and open source, dual-licensed under MIT or Apache-2.0. It's made by [burakov](https://burakov.net).
+Cronch is free and open source, under MIT or Apache-2.0. It's made by [burakov](https://burakov.net).
 
 ## Links
 
-- **Source code:** [GitHub](https://github.com/Nickbur/cronch)
-- **Project page:** [burakov.net/projects/cronch](https://burakov.net/projects/cronch) — downloads and legal
+- [Source code on GitHub](https://github.com/Nickbur/cronch)
+- [Project page, privacy policy and terms](https://burakov.net/projects/cronch)

@@ -1,68 +1,52 @@
 ---
 title: "Quietletter"
-description: "Words that arrive if you go quiet — a zero-knowledge digital dead man's switch that delivers what matters if you ever stop checking in."
+description: "A zero-knowledge dead man's switch: messages, files and secrets that reach the people you choose if you stop checking in."
 mode: "wide"
 ---
 
-Quietletter is a **digital dead man's switch**. You set up what should happen if something
-happens to you — a farewell message, an encrypted file for your family, account credentials,
-or a private note — and keep a simple periodic **check-in** to prove you're still around.
-Miss it, and only after repeated warnings and a grace period of at least 48 hours, your switch
-fires exactly as you set it.
+Quietletter is a **dead man's switch**. You prepare what should reach your people, such as a message,
+an encrypted file, account credentials or a private page, and check in on a schedule. If the check-ins
+stop, the switch warns you through a grace period of at least 48 hours and then delivers.
 
-It runs on **iPhone, Android and the web**, as a hosted service — or on your own server with the
-open-source core.
+It runs on iPhone, Android and the web, either on the hosted service I run or on your own server with
+the open-source core.
 
 <CardGroup cols={2}>
     <Card title="Quickstart" icon="rocket" href="/quietletter/quickstart">
-        Sign in, create your first switch and check in for the first time.
+        Sign in, create your first switch and check in.
     </Card>
     <Card title="Create and edit a switch" icon="pen-to-square" href="/quietletter/create-a-switch">
         Recipients, actions, encryption and passphrases.
     </Card>
     <Card title="Schedule, grace & warnings" icon="heart-pulse" href="/quietletter/how-it-works">
-        How often you check in, how long the grace is, and how you're warned.
+        How often you check in, how long the grace period is and how you're warned.
     </Card>
     <Card title="What your recipients receive" icon="envelope-open-text" href="/quietletter/recipients">
-        The email, the release page, and how they unlock encrypted items.
+        The email, the release page and how encrypted items open.
     </Card>
     <Card title="Encryption & privacy" icon="lock" href="/quietletter/zero-knowledge">
-        What's encrypted on your device, and exactly what the server can see.
+        What your device encrypts and what the server can read.
     </Card>
     <Card title="Run your own instance" icon="server" href="/quietletter/self-hosting">
-        Self-host the open-source core and connect the app to it.
+        Host the open-source core and connect the app to it.
     </Card>
 </CardGroup>
 
 ## The idea in one minute
 
-<Steps>
-    <Step title="Create a switch">
-        Give it a title, choose how often you'll check in and how long the grace period is, add the
-        people who should receive it, and compose what they'll get.
-    </Step>
-    <Step title="Check in">
-        Open the app and confirm you're here with your PIN. Each check-in resets the deadline — weekly,
-        monthly, or every few months, as you choose.
-    </Step>
-    <Step title="If you ever stop">
-        After the deadline passes, the switch enters its grace period and warns you by push and email
-        (and SMS on Pro). Only if you still don't check in by the end of the grace period does it fire.
-    </Step>
-    <Step title="Your people receive it">
-        Each recipient gets an email. Readable messages are right in it; encrypted items open on a
-        private web page with the passphrase you shared with them ahead of time.
-    </Step>
-</Steps>
+A switch has a title, recipients, what they get, a check-in interval and a grace period. To check in,
+tap **Check in** and confirm with your PIN. Every check-in moves the deadline forward by a full
+interval.
 
-<Note>
-    Quietletter is designed to **fire when it should and never when it shouldn't**: a grace period of
-    at least 48 hours, warnings on more than one channel, and a fire decision made on the server, so a
-    phone that's offline or lost doesn't matter either way.
-</Note>
+Miss a deadline and the grace period starts. The switch warns you by push and email, and by SMS on Pro,
+and it fires only when the grace period ends without a check-in. Each recipient then gets an email.
+Readable messages are in it, while encrypted items open on a private web page with the passphrase you
+gave them.
+
+The server decides when a switch fires, so a phone that's offline or lost changes nothing.
 
 ## Links
 
-- **Web app:** [quietletter.burakov.net](https://quietletter.burakov.net)
-- **Self-hosted core (source):** [GitHub](https://github.com/Nickbur/quietletter_core)
-- **Project page:** [burakov.net/projects/quietletter](https://burakov.net/projects/quietletter) — downloads, pricing and legal
+- [Web app](https://quietletter.burakov.net)
+- [Core source on GitHub](https://github.com/Nickbur/quietletter_core)
+- [Project page](https://burakov.net/projects/quietletter) with downloads, pricing and legal documents

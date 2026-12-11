@@ -187,7 +187,7 @@ All in `useRouteProgress.ts`, `PageProgressBar.vue` and `styles/components/page-
 
 | Want to change | Where |
 |----------------|-------|
-| Color | The `color` prop on `ion-progress-bar` in `PageProgressBar.vue` (default `secondary` — any Ionic colour name). It takes precedence over `--progress-background` in the scss; drop the prop to set a custom colour there. |
+| Color | The `--sw-progress` token in `styles/_variables/custom.scss`, which the scss passes to `--progress-background`. A `color` prop on `ion-progress-bar` (any Ionic colour name) would override it. |
 | Thickness | `height` in the scss (default `3px`) |
 | Vertical position | `bottom` in the scss (defaults to above the home indicator via `--ion-safe-area-bottom`). Swap for `top: var(--ion-safe-area-top, 0)` to pin it under the status bar instead. |
 | Stacking / overlap | `z-index` in the scss (default `1000`; the bar is `pointer-events: none`) |

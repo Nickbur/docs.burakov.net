@@ -1,59 +1,66 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common Sidedrop problems — rooms not found or full, pairing that never connects, stuck transfers, phones, and saving."
+description: "Rooms not found or full, devices that don't connect, failed transfers and saving problems."
 mode: "wide"
 ---
 
-## "That room or code was not found. Ask for a fresh one."
+## "No room matches that link or code"
 
-The room expired (rooms last 2 hours), both devices had left it, or the code was mistyped. Codes never
-contain the letters I, L, O or U — an "O" is a zero. Open Sidedrop again on the other device for a fresh
-room.
+The room expired, both devices had left it or the code was mistyped. Open a new room on one device and join it
+from the other.
 
-## "This room is already full — Sidedrop connects one device to one."
+## "This room already has two devices"
 
-Two devices are already paired in that room. If you just reloaded one of them, wait a minute and try
-again — the old connection takes about 45 seconds to be released — or start a new room.
+Two devices already hold the room. You also get this right after reloading the device that joined, because its
+old place is held for about 45 seconds. Wait that long and try again, or open a new room.
 
-## "Connection error."
+## "This browser couldn't start a direct connection"
 
-Something else went wrong — for example a link that was cut off when copied. Tap **New room** and pair
-again.
+A browser setting or extension that blocks WebRTC causes this. Turn it off for the site, or use another
+browser.
 
-## It stays on "Connecting…"
+## "Too many attempts from this network"
 
-Sidedrop can't reach its signaling server. Check your internet connection, disable anything that blocks
-the site, and reload.
+The server limits how fast one network can open and join rooms. Wait a minute, then open a new room.
 
-## The two devices never connect
+## "Couldn't connect"
 
-You see your room, the other device joins, but the status stays on **Connecting…** or **Reconnecting…** and
-never reaches **Connected**. When a network blocks direct connections, Sidedrop switches to a relay on its
-own, so this is rare — it usually means a firewall (common on corporate and some public networks) blocks
-relay traffic too. Try putting both devices on the same Wi-Fi, or another network.
+A share link that was cut off when copied can cause it. Check your internet connection and open a new room.
 
-## A transfer is stuck on "Transferring"
+## It stays on "Connecting..."
 
-- The **receiving** browser may have run out of storage space — free up disk space and try again.
-- On a phone, the page may have been sent to the background — bring Sidedrop back to the front.
-- If nothing moves, **Cancel** the item and send it again.
+Sidedrop can't reach its signaling server. Check your internet connection and anything that blocks the site,
+then reload.
 
-## The other device left
+## The devices never connect
 
-After about 45 seconds, your page goes back to showing your room, and unfinished items show
-**Reconnecting…**. Pair again to continue — but only while your tab is still open.
+The other device joins, but the status doesn't reach "Connected". A firewall that blocks both direct and
+relayed traffic does this, as on some corporate and public networks. Put both devices on the same Wi-Fi or try
+another network.
 
-## My received files disappeared
+## A file shows "Failed"
 
-Starting a **new room** or **joining another code** in that tab discards files that weren't saved yet, and
-reloading the tab ends the session. Save files as soon as they're **Ready to save**.
+The line under the file's name says which of these happened:
 
-## A large download on a phone fails
+- The receiving browser had no room for it. Free up space, then send it again.
+- The sending device left before the file arrived. Pair again and send it once more.
+- Part of the file didn't arrive. Send it again.
+- The sending device couldn't read it. Check that the file still opens there, then send it again.
 
-Some mobile browsers keep incoming files in memory and can't hold very large ones. Make the phone the
-**sender** and a desktop browser the receiver.
+## A transfer is stuck
+
+Bring Sidedrop to the front on both devices, since phones pause pages in the background. If the item still
+doesn't move, press **Cancel** and send it again.
+
+## Received files disappeared
+
+Opening a new room, joining another code, reloading or closing the tab removes unsaved files from the page.
+Save each file as soon as it shows "Ready to save".
+
+## A large file doesn't arrive on a phone
+
+Some phone browsers hold incoming files in memory. Send from the phone and receive on a computer.
 
 ## Save all downloads a zip
 
-That's how browsers without a folder picker save several files. In Chrome or Edge on desktop, **Save all**
-lets you pick a folder instead.
+Browsers without a folder picker save several files that way. Chrome and Edge on desktop let you pick a folder.

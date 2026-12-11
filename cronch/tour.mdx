@@ -1,67 +1,114 @@
 ---
-title: "A tour of Cronch"
-description: "What every part of Cronch does — the header, the rule list, the rule editor, a rule's history, Settings, and the tray menu."
+title: "App screens"
+description: "What's in Cronch's window: the rail, the rule list and inspector, the editor, History and Settings, plus the tray menu and shortcuts."
 mode: "wide"
 ---
 
-Cronch has one window with four views — the **rule list**, the **rule editor**, a rule's **history**, and **Settings** — plus a menu on its tray icon. The window uses a dark theme and is in English.
+Cronch is one window with a navigation rail on the left and a status bar at the bottom. It follows your system
+theme unless you pin light or dark in [Settings](/cronch/settings).
 
-## The header
+## Rail and status bar
 
-Always visible at the top of the window:
+The rail holds the app icon, then **Rules**, **History** and **Settings**. At the bottom, **Pause** stops every
+rule from firing on schedule, and it reads **Resume** while paused. See
+[Missed runs, sleep & pausing](/cronch/catch-up#pausing-everything).
 
-- **Cronch** — and **· paused** next to it while everything is paused.
-- A short **notice** that appears for a few seconds after an action — for example *Run requested*, *Rule is disabled*, or *Already running — this run was skipped*.
-- **Pause all / Resume all** — stop every rule from firing on schedule, and start them again. See [Missed runs, sleep & pausing](/cronch/catch-up#pausing-everything).
-- **Settings** — open the Settings view.
-- **+ Add rule** — open the editor for a new rule.
+The status bar shows how many rules are switched on, such as "5 of 6 rules active", or "No rules yet". After an
+action it shows a short notice for four seconds instead, for example "Rule saved" or "Run requested". While
+everything is paused, the right side reads "Schedules paused". The notices are listed in
+[Statuses, triggers & messages](/cronch/statuses#notices-in-the-status-bar).
 
-The first time Cronch runs, a banner under the header explains that it now launches at login so your schedules keep running, with a **Got it** button to dismiss it.
+## Rules
 
-## The rule list
+The Rules view has the list on the left and the selected rule's inspector on the right.
 
-The main view. Each rule is one row, in the order you created them:
+### The list
 
-- **Name**, and under it a summary: the schedule (*Every 5 minutes*, *Cron: 0 9 \* \* \**, or *Once at 2026-11-01 09:00*), then the shell (its name, *custom: /path/to/shell*, or *direct*). If the rule's shell isn't installed on this computer, the summary ends with **⚠ shell missing**.
-- **Status** of the last run — see [Statuses, triggers & messages](/cronch/statuses).
-- **next:** — when it will run next (month-day and time), or **—** when the rule is off or has nothing left to run.
-- **last:** — when it last ran.
-- The **on** checkbox — switch the rule on or off without opening it.
-- **Run now** — start it immediately, without changing its schedule.
-- **Logs** — open its run history.
-- **Delete** — remove the rule after a confirmation. Its run history is deleted with it, and a run that is still going is stopped.
+The header shows the rule count and a **New** button. Under it, a search box filters the list as you type. It
+matches the name, the command, the schedule text and the status word, so "cron", "every 15 minutes", "failed" and
+"paused" all find something. Rules are in the order you created them.
 
-**Click anywhere else on a row to edit the rule.** With no rules yet, the list shows a short hint to click **+ Add rule**.
+Each row has a coloured dot, the name, the schedule ("Every hour", "Cron: 0 9 * * 1-5", "Once at 2026-12-12
+09:00"), the status of the last run, and the time until the next one ("in 22h 23m"). A rule switched off shows
+"Paused" and no time.
+
+With no rules, the list says "No rules yet". With a search that matches nothing, it offers **Clear search**.
+
+### The inspector
+
+The header shows the rule's name, then its schedule and shell: "Windows PowerShell", "Git Bash", "Direct (no
+shell)" or "Custom shell". On the right are **Run now**, an edit button (pencil) and a delete button (trash).
+Under the header are three tabs, **Setup**, **Advanced** and **Runs**, and the **Enabled** switch.
+
+<Warning>
+    Delete asks first: `Delete "Nightly backup" and its run history? This can't be undone.` A run of that rule
+    that's still going is stopped.
+</Warning>
+
+**Setup** shows:
+
+- Command, with a copy button
+- Schedule
+- Next run, as "in 22h 23m (2026-12-11 23:30)", "Not scheduled" when nothing is armed (a Once rule that
+  already ran or expired), or "Paused" for a rule that's switched off
+- Last run, with its status, date and time, and exit code ("exit 0")
+
+If the rule's shell isn't installed on this computer, a warning box says "Shell not found on this machine".
+
+**Advanced** shows:
+
+- Shell
+- Working directory, or "Home folder" when empty
+- Timeout: "No limit", "45 s", "5 min", "2 h" or "1 day"
+- Catch up: "On: a missed time is made up with one run" or "Off: missed times are skipped"
+- Overlap: Skip, Queue or Parallel, with a one-line hint
+- Environment: "None" or the `KEY=VALUE` list
+
+An **Edit rule** button sits under the rows.
+
+**Runs** lists the latest 200 runs of the rule, newest first. Each row has the start time (month-day and time
+with seconds), the duration, the exit code and the status. Select one to see its status, time, duration, exit
+code and what started it ("Triggered by schedule", "manual", "catch-up" or "queued"), then its stdout and stderr.
+The copy button takes both streams. See [History & logs](/cronch/history).
+
+**Run now** starts the rule once and switches to the Runs tab.
 
 ## The rule editor
 
-Titled **New rule** or **Edit rule**. It holds every setting of a rule — name, **Enabled**, **Catch up if missed**, command, shell, schedule, **If already running**, **Timeout**, working directory and environment variables — with **Save** and **Cancel** at the bottom. If something isn't valid, Cronch shows the reason under the form and keeps your input. Every field, its default and its limits are listed in [Rule fields & file format](/cronch/rules).
+The editor replaces the inspector. It's titled "New rule" or "Edit rule" and says "Changes apply when you save."
+**Cancel** discards the form, and **Create** (**Save** for an existing rule) stores it. The fields are **Name**,
+**Command**, **Enabled**, **Schedule**, **Shell** and an **Advanced** section. Every field, default and limit is
+in [Rule fields & file format](/cronch/rules).
 
-## A rule's history
+If something is wrong, a "Can't save yet" box above the form gives the reason and keeps your input. While the
+editor is open, clicking another rule in the list does nothing, so save or cancel first.
 
-Opened with **Logs**, titled **History — *rule name***:
+## History
 
-- **Left** — the rule's runs, newest first: the start time and status, and under it the exit code, what triggered the run and how long it took. A **search box** above the list filters the runs to those whose output contains the text you type.
-- **Right** — the selected run's captured **stdout** and **stderr**.
+History lists the runs of every rule, newest first, up to the latest 300. Each row has the rule name, the start
+time, the duration and the status. Select a run to see its output. **Open rule** jumps to the rule in the Rules
+view. The gear button in the header opens Settings, where the retention setting is.
 
-The view refreshes live while you watch, keeps your selection when new runs arrive, and has a **Back** button. See [History & logs](/cronch/history).
+With no runs yet, History says "No runs recorded" and "Runs appear here as soon as a rule fires."
 
 ## Settings
 
-Launch at login, how long to keep run history, **Export rules…** / **Import rules…**, **Save settings**, a **Documentation** button that opens these docs in your browser, and **Back**. See [Settings & tray](/cronch/settings).
+Theme, launch at login, history retention, export and import, and an About block with the version, a **User
+guide** button, **Quit Cronch** and the data folder. See [Settings & tray](/cronch/settings).
 
 ## The tray menu
 
-Cronch's icon sits in the system tray (Windows) or menu bar (macOS). Its menu has:
+Cronch's icon sits in the system tray on Windows and the menu bar on macOS. Its menu has **Add rule...**,
+**Open Cronch**, **Pause all** (**Resume all** while paused) and **Quit**. A left click on the icon shows the
+window. Closing the window only hides it. [Settings & tray](/cronch/settings#the-tray-menu) describes each item.
 
-- **Add rule…** — open the window straight on a new rule.
-- **Run rule ▸** — a submenu with your rules; pick one to run it now, exactly like **Run now** in the window (same overlap policy; a rule that's switched off can't be run).
-- **Open Cronch** — show the window.
-- **Pause all / Resume all** — the same toggle as in the header. The icon turns **grey** while everything is paused.
-- **Quit** — exit Cronch. While it's quit, nothing runs.
+## Keyboard shortcuts
 
-Clicking the icon also opens the window. Opening the window from the tray always shows the **rule list**, so a rule you were editing in a hidden window and didn't save is discarded. Starting Cronch again while it's already running (or clicking its Dock icon on macOS) simply brings the existing window back as it was.
+On macOS, use Cmd where the table says Ctrl.
 
-<Note>
-    **Closing the window does not quit Cronch** — it hides to the tray and keeps running your schedules. Use **Quit** from the tray menu when you really want to stop it.
-</Note>
+| Shortcut | Does |
+| --- | --- |
+| Ctrl+N | Open the editor on a new rule |
+| Ctrl+F | Go to Rules and focus the search box |
+| Esc | Clear the search, cancel a delete confirmation, or leave the editor |
+| Ctrl+Enter | Save the editor, or run the selected rule |

@@ -1,69 +1,79 @@
 ---
 title: "History & logs"
-description: "Cronch records every run — its output, exit code and status — so you can see what happened and when. Retention is yours to set."
+description: "Cronch records every run with its output, exit code and status, in a rule's Runs tab and in the History view. You set how long runs are kept."
 mode: "wide"
 ---
 
-A scheduler you can't inspect is a scheduler you can't trust. Cronch records **every run** and keeps it for as long as you choose.
+Cronch records every run and keeps it for as many days as you set.
 
 ## What's recorded for each run
 
-- **When** it started, and **how long it took**.
-- **Status** — **Success** (exit code 0), **Failed**, **TimedOut**, **Cancelled**, **Running**, or **Skipped** (it didn't run — see below). See [Statuses, triggers & messages](/cronch/statuses) for what each one means.
-- **Exit code** — or **—** when the command never got to return one (it timed out, was cancelled, couldn't start, or was killed by a signal).
-- **What triggered it** — `schedule`, `manual` (**Run now**), `catch-up` (making up for a [missed run](/cronch/catch-up)), or `queued` (a run that waited for the previous one).
-- **Captured output** — everything the job wrote to **stdout** and **stderr**, up to **256 KB of each**. Longer output is cut off with `… [output truncated]`. When something goes wrong before or around your command — a missing shell, a missing working directory, a timeout — Cronch adds a line starting with `cronch:` to stderr explaining it.
+- When it started and how long it took (`<1s`, `42s`, `3m 05s` or `2h 07m`).
+- The status: Success (exit code 0), Failed, Timed out, Cancelled, Running, or Skipped when the run didn't happen.
+  [Statuses, triggers & messages](/cronch/statuses) explains each one.
+- The exit code, which is missing when the command never returned one: it timed out, was cancelled, couldn't
+  start, or was killed by a signal.
+- What started it: `schedule`, `manual` (**Run now**), `catch-up` (making up for a
+  [missed run](/cronch/catch-up)) or `queued` (a run that waited for the previous one).
+- The captured output: everything the job wrote to stdout and stderr, up to 256 KB of each. Longer output is cut
+  off with `... [output truncated]`. When something goes wrong before or around your command, such as a missing
+  shell, a missing working directory or a timeout, Cronch adds a line starting with `cronch:` to stderr.
 
-## Reading a rule's history
+## A rule's Runs tab
 
-Click **Logs** on a rule. Its runs are listed on the left, **newest first** — the start time and status, and under it the exit code, the trigger and, once a run has finished, how long it took (*took 3s*, *took 2m 05s*). Select one and its stdout and stderr appear on the right. The view updates live, and your selection stays put as new runs arrive. It shows the **latest 200 runs**; older ones are still kept until retention removes them.
+Select a rule and open its **Runs** tab. It lists the latest 200 runs, newest first, each with the start time,
+duration, exit code and status. Select one and its status, time, duration, exit code and trigger ("Triggered by
+schedule") appear above its stdout and stderr, with "(no output)" for an empty stream. The copy button puts both
+streams on the clipboard. The list updates while you watch, and your selection stays put as new runs arrive.
 
-To find a particular run, type in the **search box** above the list: it shows only the runs whose captured output — stdout or stderr — contains that text. Clear the box to see every run again.
+The window shows the first 64 KB of each stream and ends it with "[display truncated at 64 KB; Copy keeps the
+whole output]". The copy button takes the whole captured text.
 
-When a command fails, this is where the reason usually is — the error the job printed is right there, long after 3 a.m. has passed.
+When a command fails, the error it printed is in stderr.
 
-In the main list, each rule also shows its **last** run time and status and its **next** scheduled time, so you can see the whole picture without opening anything.
+## The History view
 
-## Failure notifications
-
-When a run fails or times out, Cronch shows a system notification with the rule's name and the result, so you hear about it without opening the window. The details are in the rule's history as usual.
+**History** in the rail lists the runs of every rule, newest first, up to the latest 300. Each row has the rule
+name, the start time, the duration and the status. Select a run to see its status, time, duration, exit code and
+output. **Open rule** jumps to that rule in the Rules view. A run that's still going shows "Output appears when
+the run finishes."
 
 ## Skipped runs
 
-When Cronch decides **not** to run a rule, the history still says so — a row with status **Skipped**, the time the run was due (for a queued run, when it was dropped), no exit code, and the reason in its stderr:
+When Cronch decides not to run a rule, History still says so. The row has the status Skipped, the time the run was
+due (for a queued run, when it was dropped), no exit code, and the reason in its stderr:
 
-- **The previous run was still going** (policy **Skip**) — for a scheduled run, or a **Run now**.
-- **The queue was full** (policy **Queue**) — one run was already waiting, so a further one is skipped.
-- **A queued run was dropped** — you switched the rule off or paused everything while it waited, or Cronch quit. Its trigger is `queued`.
-- **A missed run, with Catch up if missed off** — Cronch wasn't running or the computer was asleep. A backlog of missed runs is one row, at the first missed time.
-- **A run that came due while everything was paused**, with **Catch up if missed** off.
+- The previous run was still going, with the Skip policy. This covers scheduled runs and **Run now**.
+- The queue was full, with the Queue policy: one run was already waiting, so a further one is skipped.
+- A queued run was dropped, because you switched the rule off, paused everything or quit Cronch while it waited.
+  Its trigger is `queued`.
+- A run was missed, because Cronch wasn't running or the computer was asleep, with catch-up off. A backlog of
+  missed runs is one row, at the first missed time.
+- A run came due while everything was paused, with catch-up off.
 
-A skip isn't a run: the rule's **last** time doesn't change, and neither does its status — except that a **Once** rule whose one run was missed is marked **Expired**. So if a rule "didn't run", its history tells you why.
+A skip isn't a run. The rule's **Last run** doesn't change, and neither does its status, except that a Once rule
+whose one run was missed is marked Expired. A rule that "didn't run" has its reason in History.
 
 ## Retention
 
-History is kept for the number of days set in [Settings](/cronch/settings) — **Keep run history for _N_ days**. The default is **30 days**; you can choose up to 3,650, or **0** to keep everything. Older runs are removed when Cronch starts, once a day while it runs, and when you click **Save settings**. A run that is still going is never removed.
+Runs are kept for the number of days set in [Settings](/cronch/settings), under **Keep run history**. The default
+is 30, and `0` keeps everything.
 
-<Tip>
-    If a job is noisy (lots of output, running often), a shorter retention window keeps the history tidy and the database small. For a rare, important job, keep it long — or forever.
-</Tip>
+<Warning>
+    Cronch deletes runs older than the retention when it starts, once a day while it runs, and when you press
+    **Apply** in Settings. Deleted runs can't be restored. A run that's still going is never removed.
+</Warning>
+
+A shorter retention keeps the database small for a job that's noisy and frequent. For a rare, important job, set
+it longer or `0`.
 
 ## Cronch's own log
 
-Separately from your jobs' output, Cronch keeps a log of what **it** did — the shells it found, every run it started and finished, runs it skipped, and any error of its own:
+Apart from your jobs' output, a release build keeps a log of what Cronch itself did: the shells it found, every
+run it started or finished, runs it skipped, and its own errors.
 
-- **Windows** — `%APPDATA%\burakov\Cronch\data\cronch.log`
-- **macOS** — `~/Library/Application Support/net.burakov.Cronch/cronch.log`
+- Windows: `%APPDATA%\burakov\Cronch\data\cronch.log`
+- macOS: `~/Library/Application Support/net.burakov.Cronch/cronch.log`
 
-It rotates at about 1 MB; the previous file is kept as `cronch.log.1`.
-
-## Next
-
-<CardGroup cols={2}>
-    <Card title="Statuses, triggers & messages" icon="list-check" href="/cronch/statuses">
-        Every status, trigger and `cronch:` message explained.
-    </Card>
-    <Card title="Troubleshooting" icon="wrench" href="/cronch/troubleshooting">
-        When a run failed and you're not sure why.
-    </Card>
-</CardGroup>
+It rotates at about 1 MB, and the previous file is kept as `cronch.log.1`. Debug builds print the log to the
+terminal instead.

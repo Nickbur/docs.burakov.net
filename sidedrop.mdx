@@ -1,49 +1,48 @@
 ---
 title: "Sidedrop"
-description: "Send files straight from one device to another, right in the browser — no app, no cloud, no account."
+description: "Send files, folders and text from one device to another in the browser, with no cloud upload."
 mode: "wide"
 ---
 
-Sidedrop is a **peer-to-peer file transfer** tool that runs in your browser. Open it on two devices, pair
-them with a link, a short code or a QR code, and drop files, folders or text — the data streams
-**directly between the two browsers**, encrypted, and is never uploaded to a server.
+Sidedrop sends files, folders and text from one browser to another. Open
+[sidedrop.burakov.net](https://sidedrop.burakov.net) on two devices, pair them with a link, a code or a QR
+code, and pick what to send. It travels between the two browsers over an encrypted connection, and no server
+stores it. There's no account and nothing to install.
 
 <CardGroup cols={2}>
-    <Card title="Quickstart" icon="rocket" href="/sidedrop/quickstart">
-        Pair two devices and send your first file.
+    <Card title="Quickstart" href="/sidedrop/quickstart">
+        Pair two devices and send a first file.
     </Card>
-    <Card title="Pair two devices" icon="link" href="/sidedrop/pairing">
-        Links, codes and QR codes — and how long a room lasts.
+    <Card title="Pair two devices" href="/sidedrop/pairing">
+        Link, code or QR code, and how long a room lasts.
     </Card>
-    <Card title="Send files, folders and text" icon="paper-plane" href="/sidedrop/sending">
-        What you can send, and how the transfer queue works.
+    <Card title="Send files, folders and text" href="/sidedrop/sending">
+        What you can send and how the queue works.
     </Card>
-    <Card title="Save what you receive" icon="download" href="/sidedrop/saving-files">
-        Saving files and folders in each browser.
+    <Card title="Save what you receive" href="/sidedrop/saving-files">
+        How saving differs between browsers.
     </Card>
-    <Card title="Connections & reconnects" icon="share-nodes" href="/sidedrop/how-it-works">
-        Encryption, pauses and picking up where you left off.
+    <Card title="Connections & reconnects" href="/sidedrop/how-it-works">
+        The relay, dropped connections and what ends a session.
     </Card>
-    <Card title="Privacy" icon="lock" href="/sidedrop/privacy">
-        What the server sees, and what stays in your browser.
+    <Card title="Privacy" href="/sidedrop/privacy">
+        What each server sees and what stays in your browser.
     </Card>
 </CardGroup>
 
-## What the server does — and doesn't
+## The signaling server
 
-A small **signaling server** introduces the two browsers: it creates rooms, matches codes to rooms, passes
-along the messages the browsers need to connect, and — when a network blocks a direct connection — gives
-them temporary access to a relay. It never receives your files, their names or
-their sizes — those travel only over the direct, encrypted connection between the two browsers. There's
-no account and no analytics.
+A signaling server introduces the two browsers. It creates rooms, matches codes to rooms, passes connection
+setup messages between the devices and hands out credentials for a relay. Your files, their names and their
+sizes don't go through it.
 
-<Note>
-    Sidedrop isn't cloud storage: **both tabs need to stay open** while a transfer runs. There's no "send
-    now, pick up later".
-</Note>
+<Warning>
+    Keep both tabs open while a transfer runs. Closing or reloading either one ends the session, and an
+    unfinished transfer can't be picked up later.
+</Warning>
 
 ## Links
 
-- **Web app:** [sidedrop.burakov.net](https://sidedrop.burakov.net)
-- **Source code:** [GitHub](https://github.com/Nickbur/sidedrop_app)
-- **Project page:** [burakov.net/projects/sidedrop](https://burakov.net/projects/sidedrop) — legal
+- [Open Sidedrop](https://sidedrop.burakov.net)
+- [Source code on GitHub](https://github.com/Nickbur/sidedrop_app)
+- [Project page, privacy policy and terms](https://burakov.net/projects/sidedrop)

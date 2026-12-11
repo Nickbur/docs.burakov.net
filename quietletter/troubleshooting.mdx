@@ -1,72 +1,72 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common Quietletter problems — the free switch limit, saving and uploads, the grace period, delivery to recipients, and connecting your own instance."
+description: "The free switch limit, saving and uploads, reminders and warnings, release links and self-hosted connections."
 mode: "wide"
 ---
 
 ## I can't create another switch
 
-On the free plan you can have **one live switch** — a disarmed switch counts too, a fired one doesn't.
-Re-arm or delete the disarmed switch (see [Turn off or delete a switch](/quietletter/turn-off-or-delete)),
-or upgrade to [Pro](/quietletter/pricing).
+The free plan holds one live switch, and a disarmed one counts too. Re-arm or delete the disarmed switch
+(see [Turn off or delete a switch](/quietletter/turn-off-or-delete)), or get
+[Pro](/quietletter/pricing).
 
 ## "Couldn't save the switch"
 
-Check the details you entered:
+The app checks what you entered before saving and says what to change: a phone number (digits, spaces,
+`(`, `)`, `-` and a leading `+`, 5 to 32 characters), a grace period under 48 hours, a custom schedule
+that never uses both push and email, or a warning that would come after the switch fires. If you see this
+message instead, check your connection and save again.
 
-- A **phone number** may contain digits, spaces, `(`, `)`, `-` and a leading `+` — at least 5 and at
-    most 32 characters.
-- The **grace period** must be at least 48 hours.
-- In a custom schedule, both **push** and **email** must appear in the warnings.
-- Every **warning** must come before the switch fires — its offset shorter than the grace period.
-- **Files, secrets, private pages** and **SMS warnings** need Pro.
+## "Some content didn't upload"
 
-## "Couldn't upload some content. Please try again."
-
-The switch was saved, but some of its content wasn't. Open **Edit switch** and enter that content again
-(with its passphrase if it's encrypted). Until you do, a recipient would see that the item has no
-content.
+The switch was saved without that content. Open **Edit switch** and add it again, with its passphrase if
+it is encrypted. Until you do, a recipient would see an item with no content.
 
 ## My switch is in its grace period
 
-The switch shows a **Grace period** badge, and its countdown has run out. Check in now — the warning
-email tells you exactly when the switch will fire otherwise. See [Check in](/quietletter/check-in).
+Check in now. The warning email gives the exact time it fires otherwise. See
+[Check in](/quietletter/check-in).
 
 ## I'm not getting reminders or warnings
 
-- **Reminders before the deadline** come from your device — allow notifications for Quietletter in
-    your phone's settings. On the web they depend on your browser.
-- **Warning emails** go to your account email — check your spam folder.
-- **Push warnings** need notifications allowed; **Settings → Notifications → Send test notification**
-    checks that they reach this device.
-- **SMS warnings** need Pro, a custom schedule with SMS ticked, and a warning phone.
+- Reminders before a deadline come from the iPhone and Android apps; allow notifications for Quietletter in
+    your phone's settings.
+- Warning emails go to your account email, so check your spam folder.
+- Push warnings need notifications allowed. **Send test notification** in **Settings** shows whether they
+    reach this device.
+- SMS warnings need Pro, a custom schedule with SMS ticked and a warning phone.
 
 ## My PIN doesn't work on a new phone
 
-The check-in PIN is per device. On a new phone or browser, Quietletter asks you to set one the first
-time you check in. Forgot it on this device? Tap **Forgot PIN? Reset it**.
+The check-in PIN belongs to one device. A new phone or browser asks you to set one at the first check-in. If
+you forgot it on this device, tap **Reset PIN**.
 
 ## The app is locked and Face ID doesn't work
 
-On the lock screen you can **Log out**. That only removes the app's data from this device — your
-switches stay on the server and keep running. Sign in again to continue.
+Tap **Log out** on the lock screen. That removes the app's data from this device only. Your switches stay on
+the server and keep running, and you can sign in again.
 
 ## A recipient says the link doesn't work
 
-- *Link not available* — release links work for **90 days** after the switch fires, and stop working
-    if the switch was deleted.
-- *Wrong passphrase, try again.* — each encrypted item has its own passphrase. Check they're using the
-    one you set for that item.
-- No email at all — ask them to check their spam folder. Delivery is retried for up to 24 hours after
-    the switch fires.
+- "Link not available": release links work for 90 days after the switch fires, and stop if the switch is
+    deleted.
+- "Wrong passphrase": each encrypted item has its own passphrase.
+- "Couldn't load this page": a connection problem, and the link is still good. They tap **Retry**.
+- No email at all: they should check their spam folder. Delivery is retried for 24 hours after the switch
+    fires.
 
-## "Couldn't reach that instance"
+## Connecting to your instance fails
 
-When connecting to your own instance, check the **Instance URL** (including `https://`), the **Owner
-token**, and that the instance is served over HTTPS and reachable from this device. See [Run your own instance](/quietletter/self-hosting).
+- "The instance isn't answering": check the **Instance URL**, including `https://`, and that the instance
+    is up, served over HTTPS and reachable from this device.
+- "That address isn't a Quietletter instance": the URL leads somewhere else. Enter the address your
+    instance is served at, without `/v1`.
+- "The instance refused the owner token": copy `OWNER_TOKEN` from your instance's settings again.
+
+See [Run your own instance](/quietletter/self-hosting#connect-the-app).
 
 ## Importing switches failed
 
-The file must be a Quietletter export. A file made by a newer version than the one you're importing
-into is refused — update first. On the hosted service, plan limits apply to imports too. See
+The file must be a Quietletter export. One made by a newer version than the one you're importing into is
+refused, so update first. On the hosted service plan limits apply to the whole file. See
 [Back up and move your switches](/quietletter/backup-and-transfer).

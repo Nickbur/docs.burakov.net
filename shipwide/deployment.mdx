@@ -26,7 +26,9 @@ needs a decision — see [Install scripts](/shipwide/install-scripts).
 - **Email**: point `SMTP_*` at a transactional provider (e.g. Postmark). Set **SPF, DKIM, DMARC**
     on the sending domain — with passwordless auth, a code in spam means nobody can sign in.
     `MAIL_REPLY_TO` is your support inbox: ticket notifications answer to it, and the website's
-    support form (`POST /v1/support`) delivers its messages there.
+    support form (`POST /v1/support`) delivers its messages there. `APP_NAME` is your product's name
+    in the email subjects ("123456 is your `<name>` code") and the admin's authenticator label
+    (`MFA_ISSUER` overrides the label alone).
 - **CORS**: `CORS_ORIGINS` = your exact web origin(s). The native app origins
     (`capacitor://localhost` iOS, `https://localhost` Android, `tauri://localhost` macOS/Linux,
     `http://tauri.localhost` Windows) and the admin's `ADMIN_URL` are always allowed.

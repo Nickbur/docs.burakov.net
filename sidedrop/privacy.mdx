@@ -1,49 +1,55 @@
 ---
 title: "Privacy"
-description: "What Sidedrop's server sees and keeps, what relays and other services see, and what stays in your browser."
+description: "What each server sees and keeps, what the other device learns and what stays in your browser."
 mode: "wide"
 ---
 
-Sidedrop's privacy comes from how it's built: your files travel directly between two browsers, so there's
-no copy of them on any server.
+Files and text go from one browser to the other over an encrypted connection, and no server stores them.
+There are no accounts, analytics or ads.
 
-## No account, no analytics
+## Signaling server
 
-There's no sign-up and no login, and Sidedrop includes no analytics or advertising trackers.
+I run it, to introduce the two browsers. It sees:
 
-## What the signaling server sees
+- each device's IP address
+- the room and its code
+- the connection setup messages the browsers exchange, including their network addresses and the fingerprints
+    used to set up encryption
 
-The signaling server introduces the two browsers. To do that it sees:
+Files, text, file names and sizes don't reach it.
 
-- each device's **IP address** (from its connection),
-- the **room** and its **code**, and
-- the connection-setup messages the browsers exchange — which include their **network addresses** and the
-    fingerprints used to set up encryption.
+A room record holds the code, the time the room was made and two random connection tokens. It expires 2 hours
+after the last join or reconnect, and it's deleted within about 10 minutes of both devices leaving. The server also
+counts requests per IP address to limit abuse, and it writes request logs that include IP addresses.
 
-It **never** receives your files, their names or their sizes.
+## Relay server
 
-It keeps only the room — its code and the two devices' anonymous connection tokens — for up to 2 hours,
-and deletes it about 45 seconds after both devices leave. Like most web servers, it also writes standard
-request logs, which include IP addresses.
+`turn.burakov.net` is mine too. Your browser contacts it while setting up a connection, so it sees your IP
+address. File data passes through it only when the two devices can't connect directly. It then sees both
+addresses and the amount of data, but the stream is encrypted (DTLS) and it can't read it.
 
 ## Other services
 
-| Service | Sees |
+| Service | What it sees |
 | --- | --- |
-| **Google's public STUN servers** | Each device's IP address — they help the browsers discover how to reach each other. |
-| **A relay (TURN) server**, when one is needed | Both devices' IP addresses and how much encrypted data passes — never what's inside. |
-| **Google Fonts** | Your IP address when the page loads its font. |
+| Cloudflare Pages, which serves the site and its font | Your requests for the page and your IP address, as any web host does. |
+| Google's public STUN servers | Your IP address. They tell your browser which address it can be reached at. |
 
-## One thing to know about trust
+## The other device
 
-The fingerprints that secure the direct connection are exchanged through the signaling server, and
-Sidedrop doesn't offer a way to compare them yourself. So you rely on that server not to interfere with
-the handshake. Your files are still never sent through it.
+The two browsers exchange network addresses to connect, so each side can learn the other's IP address. Share
+your room only with someone you're willing to show it to.
+
+## Trust in the signaling server
+
+The fingerprints that secure the connection pass through the signaling server, and Sidedrop gives you no way
+to compare them yourself. You rely on that server not to tamper with the setup. A server that did could put
+itself in the middle of the connection.
 
 ## What stays in your browser
 
-- Files you receive are written to your browser's own site storage until you save them. Files you never
-    saved — and canceled or failed transfers — can **stay there after you close the tab**; clear the site's
-    data in your browser settings to remove them.
-- Your language and theme choice are remembered in the browser.
-- Nothing else is kept.
+- Received files, until you save them. Ones you never saved are deleted when you open a new room, or the next
+    time you open Sidedrop. Details are in [Save what you receive](/sidedrop/saving-files).
+- Your language and theme choice.
+
+The full [privacy policy](https://burakov.net/projects/sidedrop/privacy/) is on the project page.
