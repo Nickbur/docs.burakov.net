@@ -35,8 +35,9 @@ occurrences that came due while the rule was already active.
 
 ## Pausing everything
 
-**Pause** in the rail, or **Pause all** in the tray menu, stops every rule from firing on schedule. While paused,
-the status bar reads "Schedules paused", the rail button reads **Resume**, and the tray icon turns grey.
+**Pause** in the rail, or **Pause all** in the menu of Cronch's icon (in the tray on Windows, the menu bar on
+macOS), stops every rule from firing on schedule. While paused, the status bar reads "Schedules paused", the rail
+button reads **Resume**, and the icon turns grey.
 
 - The pause lasts until you resume, across restarts of Cronch and of the computer.
 - Runs waiting in a Queue are dropped when you pause, and History records them as Skipped.
@@ -51,7 +52,7 @@ When you resume:
 
 ## When Cronch quits, crashes or the computer shuts down
 
-- Quitting from the tray menu or with **Quit Cronch** in Settings stops any running jobs, records them as
+- Quitting from the icon's menu or with **Quit Cronch** in Settings stops any running jobs, records them as
   Cancelled, and waits up to five seconds for them to end. A run still waiting in a Queue is recorded as Skipped.
 - If Cronch crashes or the computer shuts down while a job is running, that run is closed as Cancelled with
   `cronch: interrupted by shutdown or restart` the next time Cronch starts.

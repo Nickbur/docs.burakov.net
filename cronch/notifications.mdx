@@ -1,6 +1,6 @@
 ---
 title: "Notifications"
-description: "When Cronch notifies you about a rule's runs, what a notification says, the failure dot on the tray icon, the notice after Cronch itself crashed, and how to turn notifications off."
+description: "When Cronch notifies you about a rule's runs, what a notification says, the failure dot on its icon in the tray or menu bar, the notice after Cronch itself crashed, and how to turn notifications off."
 mode: "wide"
 ---
 
@@ -30,14 +30,19 @@ without the `notify` key, use On failure.
 | A run succeeded after a failure | "Back up photos works again" | "The last run finished with exit code 0." |
 | A run succeeded, Every run only | "Back up photos finished" | The last line of stdout, or "Exit code 0." |
 
-On Windows, clicking a notification opens Cronch on that rule's Runs tab, where the run's whole output is. If
-the editor is open, the window comes forward and your unsaved changes stay.
+Clicking a notification opens Cronch on that rule's Runs tab, where the run's whole output is. If the editor is
+open, the window comes forward and your unsaved changes stay.
 
-## The tray icon
+On macOS, the first notification asks whether Cronch may send notifications. If you missed or declined it, turn
+**Allow notifications** on for Cronch in System Settings > Notifications. Notifications come from Cronch in
+Applications; a copy you build and run from the terminal shows none.
 
-When a switched-on rule's last finished run failed or timed out, a red dot appears on the tray icon and its
-tooltip says how many rules are failing: "Cronch: 2 rules failing". The dot stays while such a rule runs again,
-and it goes away when a run succeeds or the rule is switched off or deleted. It doesn't depend on notification
+## The icon in the tray or menu bar
+
+When a switched-on rule's last finished run failed or timed out, a red dot appears on Cronch's icon in the tray
+(Windows) or the menu bar (macOS), and its tooltip says how many rules are failing: "Cronch: 2 rules failing". The
+dot stays while such a rule runs again, and it goes away when a run succeeds or the rule is switched off or
+deleted. It doesn't depend on notification
 settings, so a rule with notifications Off still marks the icon.
 
 ## Turning notifications off

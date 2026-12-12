@@ -9,10 +9,10 @@ mode: "wide"
         Yes. It's free and open source, under MIT or Apache-2.0, and there's no paid tier.
     </Accordion>
     <Accordion title="Do my jobs run if Cronch is closed?">
-        No. Cronch is a tray app, not a background operating-system service, so rules fire only while it's running.
-        Closing the window only hides it to the tray, and it keeps running there. A release build also launches at
-        login by default so your schedules survive reboots. Quitting it from the tray menu stops all scheduling
-        until you open it again.
+        No. Cronch lives in the tray on Windows and the menu bar on macOS, not as a background operating-system
+        service, so rules fire only while it's running. Closing the window only hides it, and it keeps running
+        there. A release build also launches at login by default so your schedules survive reboots. Quitting it
+        from its icon's menu stops all scheduling until you open it again.
     </Accordion>
     <Accordion title="Do jobs run when I'm signed out, or for other users?">
         No. Cronch runs inside your user session, so jobs fire only while you're signed in. Each user on a computer
@@ -26,8 +26,9 @@ mode: "wide"
     </Accordion>
     <Accordion title="Does Cronch notify me when a job fails?">
         Yes. By default a rule notifies you the first time a run fails or times out, and once more when it works
-        again, and the tray icon gets a red dot while it's failing. A rule can notify after every run instead, or
-        never, and a switch in Settings silences all of them. See [Notifications](/cronch/notifications).
+        again, and its icon in the tray or menu bar gets a red dot while it's failing. A rule can notify after
+        every run instead, or never, and a switch in Settings silences all of them. See
+        [Notifications](/cronch/notifications).
     </Accordion>
     <Accordion title="How do I update Cronch?">
         Press **Check now** in Settings, then **Install and restart**, or switch on the daily check. Cronch never

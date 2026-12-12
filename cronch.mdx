@@ -1,6 +1,6 @@
 ---
 title: "Cronch"
-description: "Run commands and scripts on a schedule from the system tray on Windows and macOS, with the output of every run kept on your computer."
+description: "Run commands and scripts on a schedule from the system tray on Windows and the menu bar on macOS, with the output of every run kept on your computer."
 mode: "wide"
 ---
 
@@ -15,7 +15,7 @@ cleanup is the kind of job it's for.
         Build Cronch and create a first rule.
     </Card>
     <Card title="App screens" href="/cronch/tour">
-        The rail, the rule list, the editor, History, Settings and the tray menu.
+        The rail, the rule list, the editor, History, Settings and the icon menu.
     </Card>
     <Card title="Choosing a schedule" href="/cronch/schedules">
         Interval, cron or once, and when the first run happens.
@@ -30,7 +30,7 @@ cleanup is the kind of job it's for.
         Commands for backups, cleanup, checks and developer chores.
     </Card>
     <Card title="Notifications" href="/cronch/notifications">
-        When a rule notifies you, and the failure dot on the tray icon.
+        When a rule notifies you, and the failure dot on the icon.
     </Card>
     <Card title="Troubleshooting" href="/cronch/troubleshooting">
         A rule that didn't run, missing shells, PATH problems and unsigned builds.
@@ -40,9 +40,9 @@ cleanup is the kind of job it's for.
 ## Rules run only while Cronch does
 
 <Warning>
-    Rules fire only while Cronch is running and you're signed in. Closing the window hides it to the tray and
-    the schedules keep running. Quitting Cronch stops every schedule until you open it again, and nothing runs at
-    the login screen or for another user.
+    Rules fire only while Cronch is running and you're signed in. Closing the window hides it to the tray or menu
+    bar and the schedules keep running. Quitting Cronch stops every schedule until you open it again, and nothing
+    runs at the login screen or for another user.
 </Warning>
 
 For that reason a release build turns on launch at login the first time it starts. You can switch it off in

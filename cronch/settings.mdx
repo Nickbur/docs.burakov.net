@@ -1,13 +1,13 @@
 ---
-title: "Settings & tray"
-description: "Every Cronch setting, how launch at login works on Windows and macOS, the tray menu and the command-line options."
+title: "Settings, tray & menu bar"
+description: "Every Cronch setting, how launch at login works on Windows and macOS, the icon's menu in the tray or menu bar, and the command-line options."
 mode: "wide"
 ---
 
 ## Settings
 
 Open **Settings** in the rail. The page opens with "Cronch keeps running in the tray; closing this window only
-hides it."
+hides it." On macOS it says the menu bar instead of the tray.
 
 | Setting | Default | Applies |
 | --- | --- | --- |
@@ -51,10 +51,14 @@ mechanism:
 The login item points at the place Cronch runs from when you switch it on. After you move the app, open it from
 the new place, switch **Launch at login** off and on again, and the current location is registered.
 
-When launch at login starts Cronch, it starts hidden in the tray. Open the window from the tray icon to see what's
-scheduled.
+On macOS, a Cronch opened straight from its disk image doesn't turn launch at login on, because the disk image is
+gone by the next login. Drag Cronch to Applications and open it from there: that first start turns it on and shows
+the notice.
 
-## The tray menu
+When launch at login starts Cronch, it starts hidden in the tray or menu bar. Open the window from the icon to
+see what's scheduled.
+
+## The icon menu
 
 Cronch lives in the system tray on Windows and the menu bar on macOS. Its menu has four items:
 
@@ -65,17 +69,17 @@ Cronch lives in the system tray on Windows and the menu bar on macOS. Its menu h
 - **Quit** exits Cronch. Running jobs are stopped, and nothing runs until you open it again.
 
 A red dot on the icon means a switched-on rule's last run failed, and the tooltip says how many: "Cronch: 2 rules
-failing". See [Notifications](/cronch/notifications#the-tray-icon).
+failing". See [Notifications](/cronch/notifications#the-icon-in-the-tray-or-menu-bar).
 
 A left click on the icon opens the window too, and so does starting Cronch again while it's already running.
-Closing the window doesn't quit Cronch. It hides to the tray and keeps running. If Cronch can't create the tray
+Closing the window doesn't quit Cronch. It hides to the tray or menu bar and keeps running. If Cronch can't create the
 icon, closing the window quits it instead, because there would be no way back to a hidden window.
 
 ## Command-line options
 
 | Option | Effect |
 | --- | --- |
-| `--minimized` | Starts hidden in the tray. Launch at login uses it. A release build ignores it on its very first start. |
+| `--minimized` | Starts hidden in the tray or menu bar. Launch at login uses it. A release build ignores it on its very first start. |
 | `--quit` | Asks a running Cronch to quit the normal way, stopping its jobs, and waits up to 20 seconds for it. Without a running Cronch it does nothing. The installer and uninstaller use it. |
 | `RUST_LOG` environment variable | Changes how much Cronch writes to its own log: `info` by default, `debug` for more. |
 

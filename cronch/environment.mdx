@@ -18,7 +18,8 @@ Cronch reads your environment once, when it starts, and every job inherits it:
   variables. No shell startup files are involved.
 
 Because this happens only at startup, restart Cronch after you change your shell startup files or your Windows
-environment variables. Quit it from the tray menu or with **Quit Cronch** in Settings, then open it again.
+environment variables. Quit it from its icon's menu in the tray or menu bar, or with **Quit Cronch** in Settings,
+then open it again.
 
 Jobs run in a non-interactive shell, so your aliases and shell functions aren't available, and PowerShell runs
 with `-NoProfile`, so your PowerShell profile isn't loaded. Call the real program, or put the logic in a script.
