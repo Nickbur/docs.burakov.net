@@ -1,0 +1,58 @@
+---
+title: "Changes & commits"
+description: 'See what changed in every repository of a folder, compare side by side, stage parts of a file, commit, and take the last commit back.'
+mode: "wide"
+---
+
+git itself does the work, the one installed on your computer, so your configuration, hooks, signing and credentials
+apply as they do in a terminal.
+
+## The Git section
+
+Ctrl+3 opens it. The repositories are the open folder itself, or those directly inside it. With several, a list on
+top shows each one with its branch, `*` when something changed, and how many commits wait to be pulled and pushed.
+Click one to see its changes, or several with Ctrl and Shift.
+
+Below, every chosen repository has its message field, its **Commit** button and its files in groups: merge, staged,
+changes and untracked. A row has buttons to stage the file, to take it back out, and to discard what changed. Files
+show as folders or as a list. The `...` menu has every other command of git that text\ncode knows.
+
+**Look in the folders above** in Settings shows the repository when you have opened a folder inside one.
+
+## Comparing side by side
+
+A click on a file opens it with its last version on the left and yours on the right. The right side is your text as
+it is now, saved or not.
+
+- Alt+F5 and Alt+Shift+F5 go from change to change.
+- **Stage change** and **Revert change** act on the change you are at, or on the lines you selected.
+- The two buttons beside them switch to one column, and show the unchanged lines as well.
+- **Open file** goes to that line in the editor.
+
+Ctrl+K and then D compares the file you are editing. In the editor a colored bar beside the line numbers marks
+changed lines.
+
+**Discard** asks first, and the notice afterwards has **Undo** until the window closes.
+
+## Committing
+
+Write the message and press **Commit** or Ctrl+Enter. With something staged, that is committed; with nothing
+staged, all changes are. The line below the field counts: more than 50 characters in the first line and more than
+72 in the others are colored. An unfinished message stays until the next start.
+
+The arrow beside the button has the other ways:
+
+| Command | Does |
+| --- | --- |
+| Commit (amend) | Adds to the last commit. An empty field keeps its message, a new one replaces it |
+| Commit and push | Commits and sends it |
+| Commit and sync | Commits, pulls and pushes |
+| Undo last commit | Takes the commit back, with its files staged and its message in the field. Asks first when it was pushed already or is a merge |
+
+With nothing to commit the button becomes **Sync changes** with the numbers of commits, or **Publish branch** for a
+branch the server doesn't know.
+
+## When git says no
+
+A command that failed shows the exact command, its exit code and the words of git, with **Copy**. **Show git
+output** in the `...` menu lists everything text\ncode has run.

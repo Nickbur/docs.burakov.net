@@ -1,0 +1,74 @@
+---
+title: "The window"
+description: 'What is where in text\ncode: the rail, the sidebar, tabs and splits, the path above the text, the status bar and the command palette.'
+mode: "wide"
+---
+
+## Rail and sidebar
+
+The rail on the left switches the sidebar. The same key shows a section and hides it again.
+
+| Section | Key | Shows |
+| --- | --- | --- |
+| Files | Ctrl+1 | The tree of the open folder, and below it the list of open files |
+| Search | Ctrl+2 | Search and replace in the whole folder |
+| Git | Ctrl+3 | The repositories of the folder and their changes. A badge counts the changed files |
+| npm | Ctrl+4 | The scripts of every `package.json`. The section is there when the folder has one |
+
+**Settings** and **About** at the bottom of the rail open the settings window. Ctrl+B hides the sidebar, and its
+edge can be dragged.
+
+### The tree of files
+
+- A click opens a file in a preview tab with a slanted title; the next file you click takes the same tab. A double
+  click, typing or Ctrl+S makes it a tab of its own.
+- `package-lock.json` sits under `package.json`, and compiled files under their source. Files that git ignores are
+  faded. The menu in the header of the tree hides them, sorts the tree and collapses it.
+- The letters and colors are those of git: `M` changed, `U` untracked, `A` added, `D` deleted, `R` renamed.
+- The right mouse button has new file, new folder, rename, delete, copy path, history, and **Open in terminal** for
+  a folder. Deleted files go to the Recycle Bin or the Trash.
+- Files and folders move by dragging.
+
+## Tabs
+
+Tabs go on in a second row when the first one is full. Drag a tab to move it, click it with the middle button to
+close it, and double click the free part of the row for an empty tab. A tab without a file is called after its
+first line.
+
+Ctrl+Tab and Ctrl+Shift+Tab turn the tabs, also on macOS. Ctrl+Shift+T opens the one you closed last, with its
+unsaved text.
+
+Ctrl+\ splits the window in two. Ctrl+K and then the right arrow moves a tab to the other side, and **Move to a new
+window** in its menu takes it out, unsaved text included.
+
+## Above the text
+
+The path of the file stands above the text, followed by the function or heading the caret is in. Each part opens
+the list of its neighbors, so you go to a file beside this one, or to another function, without the sidebar.
+
+## Status bar
+
+From left to right:
+
+- the repository, when the folder has several; a click chooses another one
+- the branch, with `*` when something changed; a click lists the branches
+- the sync button with the commits to pull and to push
+- **Git Graph**
+- line and column, the number of cursors, and the size of the selection
+- **Wrap**, the indentation, the encoding, the line endings and the language; a click changes each of them
+
+While something long runs, such as a push or the saving of a large file, its progress stands here with a **Stop**
+button.
+
+## The palette
+
+Ctrl+Shift+P opens the command palette. Ctrl+P opens the same field for files, and its first character decides what
+you look for:
+
+| Start with | Finds |
+| --- | --- |
+| nothing | Files of the folder, by any letters of the name in their order |
+| `>` | Commands |
+| `@` | Functions, classes and headings of this file |
+| `#` | Functions and classes of the whole folder |
+| `:` | A line, such as `:120` |

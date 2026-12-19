@@ -1,0 +1,67 @@
+---
+title: "Troubleshooting"
+description: "Fixes for install warnings, silence, files that don't play, the default player, hotkeys, the tray icon and Find info."
+mode: "wide"
+---
+
+## "Windows protected your PC" (SmartScreen)
+
+Windows shows it for an installer that isn't signed or that few people have downloaded yet. Compare the file with
+`SHA256SUMS.txt` on the release page, then click **More info** and **Run anyway**.
+
+## There is no sound
+
+1. Is the wedge of the volume lit? It's Bitstream's own volume, apart from the system's.
+2. Which device is chosen in Settings, Playback? One that's unplugged is replaced by the system's.
+3. Is another program using the device alone? Then Bitstream in **WASAPI exclusive mode** plays through the mixer
+   and says so in the title. Switch the mode off to rule it out.
+
+## Other programs are silent
+
+**WASAPI exclusive mode** takes the device while Bitstream plays or is paused. Press Stop, or switch the mode off.
+
+## A file doesn't play
+
+The title says why. The file may be gone, damaged, or not audio at all. SID files, audio CDs and files with DRM
+can't be played. If another player plays the file,
+[tell me](https://github.com/Nickbur/bitstream/issues/new/choose) its format.
+
+## Windows still opens another player
+
+Windows doesn't let a program make itself the default. Press **Make default player** in Settings, File types, and
+choose Bitstream for each type on the page that opens. On a Mac, use **Get Info** and **Change All** in Finder.
+
+## The menu in Explorer is missing
+
+Switch on **Explorer context menu** in Settings, File types. On Windows 11 the entries are under **Show more
+options**, and Explorer leaves them out when more than 15 files are selected.
+
+## A hotkey does nothing
+
+Another program holds it. Set a different one in Settings, Keyboard. On a keyboard layout such as Dvorak, the keys
+from the start sit elsewhere.
+
+## I can't see the icon in the tray
+
+Windows hides new icons behind the arrow. Drag it out once. Starting Bitstream again brings the window back as
+well.
+
+## Find info finds nothing
+
+Rare recordings and own ones aren't in the databases; a live version is often listed under the studio one. If it
+says that MusicBrainz is busy, press **Search again** after a moment.
+
+## A station stops
+
+Bitstream connects again by itself several times. After that, press Play. If it never starts, the address has
+probably changed: look for a new one on the page of the station.
+
+## Reporting a bug
+
+Use the [form](https://github.com/Nickbur/bitstream/issues/new/choose). The log helps; look it over first, it can
+contain names of your files:
+
+- Windows: `%APPDATA%\burakov\Bitstream\data\bitstream.log`
+- macOS: `~/Library/Application Support/net.burakov.Bitstream/bitstream.log`
+
+Security issues go through the [private form](https://github.com/Nickbur/bitstream/security/advisories/new).

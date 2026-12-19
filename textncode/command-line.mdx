@@ -1,0 +1,41 @@
+---
+title: "Command line & Explorer"
+description: 'Open files and folders in text\ncode from a terminal, from Explorer and from Finder.'
+mode: "wide"
+---
+
+## From a terminal
+
+| Command | Does |
+| --- | --- |
+| `textncode .` | Opens this folder in its window |
+| `textncode notes.md src` | Opens a file and a folder |
+| `textncode --new-window .` | Always opens a new window |
+| `textncode` | Opens one more empty window |
+
+Which window a file goes to is in [Tabs & unsaved text](/textncode/tabs-and-recovery#several-windows). The command
+returns at once and doesn't wait until you close the file, so text\ncode can't be the editor git opens for a
+message.
+
+On Windows the installer adds its folder to the `Path` of your account. A terminal that was open before doesn't
+know it yet. With Homebrew the command is there after the installation. For the portable version, call
+`textncode.exe` with its path.
+
+Two more are for the installer: `--quit` asks a running text\ncode to quit and waits up to 20 seconds, and
+`--register-file-types` and `--remove-file-types` add and remove the entries below.
+
+## From Explorer
+
+The installer adds, for your account only:
+
+- **Open in text\ncode** in the menu of files, folders, disks and of the empty space in a folder (under **Show more
+  options** on Windows 11)
+- text\ncode in **Open with** for the text files it knows
+- a page in Settings > Apps > Default apps, where you can make it the program for a type
+
+It never takes a type from the program you use now. The uninstaller removes all of it.
+
+## From Finder
+
+Choose text\ncode in **Open With**. To use it for every file of a type, press Cmd+I on one, choose it there and
+press **Change All...**.

@@ -1,0 +1,82 @@
+---
+title: "Quickstart"
+description: 'Install text\ncode on Windows or macOS, or build it from source, then open a folder and commit a change.'
+mode: "wide"
+---
+
+Each release on the [Releases page](https://github.com/Nickbur/textncode/releases) has an installer for Windows and
+a disk image for each kind of Mac. Until the first release is published, build text\ncode from source (below).
+
+git isn't part of the download. Everything about repositories needs [git](https://git-scm.com/downloads) on your
+computer; the rest works without it.
+
+## Install on Windows
+
+Download `textncode-win-x64.exe` and run it. It installs text\ncode for your account in
+`%LOCALAPPDATA%\Programs\textncode`, without administrator rights, and adds it to the Start menu. Explorer gets
+"Open in text\ncode" for files, folders and disks, text files list it in **Open with**, and the command `textncode`
+works in a terminal you open afterwards. Your default programs stay as they are.
+
+The same release is in winget and Scoop:
+
+```powershell
+winget install burakov.textncode
+```
+
+```powershell
+scoop bucket add burakov https://github.com/Nickbur/scoop-bucket
+scoop install textncode
+```
+
+`textncode-win-x64-portable.zip` holds the program without an installer: unpack it anywhere and run
+`textncode.exe`. It registers nothing in Windows.
+
+To remove text\ncode, uninstall it in Settings > Apps. Your settings and unsaved text stay unless you tick **Delete
+my settings and unsaved text as well**.
+
+## Install on macOS
+
+Download `textncode-mac-arm64.dmg` for a Mac with Apple Silicon, or `textncode-mac-x64.dmg` for an Intel Mac, open
+it and drag text\ncode to Applications. Both are signed and notarized. With Homebrew:
+
+```bash
+brew install --cask nickbur/tap/textncode
+```
+
+## Build from source
+
+You need Rust 1.100 or newer and a C compiler: Visual Studio Build Tools with **Desktop development with C++** on
+Windows, or Apple's Xcode Command Line Tools on macOS.
+
+```bash
+git clone https://github.com/Nickbur/textncode.git
+cd textncode
+cargo run --release
+```
+
+`BUILD.md` in the repository has the rest.
+
+## First steps
+
+<Steps>
+    <Step title="Open a folder">
+        Press Ctrl+K and then Ctrl+O (Cmd on macOS), drop a folder on the window, or run `textncode .` in a
+        terminal. The sidebar shows its files. A click on one opens it in a tab with a slanted title, which the
+        next click reuses; a double click keeps it open.
+    </Step>
+    <Step title="Type something">
+        Close the window without saving and open text\ncode again. The text is there, with the caret where it was.
+        Nothing is written to your file until you press Ctrl+S.
+    </Step>
+    <Step title="Look at the changes">
+        Press Ctrl+3 for **Git**. Every repository of the folder is listed with the files that changed. A click on
+        a file opens it side by side with its last version.
+    </Step>
+    <Step title="Commit">
+        Write a message and press **Commit**, or Ctrl+Enter in the message field. With nothing staged it takes all
+        changes. If it was too early, choose **Undo last commit** from the arrow beside the button: the files are
+        staged again and the message is back in the field.
+    </Step>
+</Steps>
+
+Everything text\ncode can do is in the command palette, Ctrl+Shift+P, with its key beside it.

@@ -1,0 +1,43 @@
+---
+title: "Data & privacy"
+description: "Bitstream has no account and no telemetry. When it goes online, what it sends, where your playlist and settings are, and how to remove it."
+mode: "wide"
+---
+
+Bitstream has no account, no analytics and no crash reports. It has no server of mine to talk to.
+
+## When it goes online
+
+| When | Where to | What is sent |
+| --- | --- | --- |
+| You play a station | The address of that station | What any player sends to connect, with the name and version of Bitstream |
+| You press **Find info** | AcoustID | A fingerprint of the sound and the length of the track |
+| | MusicBrainz | The artist and title from the tags, or the file name when there are none, and the recordings AcoustID named |
+| | The Cover Art Archive, which keeps its pictures on archive.org | The number of the release you chose, for its cover |
+| You press **Check now**, or switched on the check at launch | GitHub | The version of Bitstream |
+
+Each of them sees your IP address, like any website. Without one of these, Bitstream stays offline.
+
+## Where your data lives
+
+| What | Windows | macOS |
+| --- | --- | --- |
+| Data folder | `%APPDATA%\burakov\Bitstream\data` | `~/Library/Application Support/net.burakov.Bitstream` |
+| Playlist, with the tags it has read | `playlist.json` there | the same |
+| Equalizer and presets | `equalizer.json` there | the same |
+| Settings | `settings.json` there | the same |
+| The log, with one previous file | `bitstream.log` and `bitstream.log.1` there | the same |
+| The program, from the installer | `%LOCALAPPDATA%\Programs\Bitstream` | `/Applications/Bitstream.app` |
+
+**Open the log folder** in About opens it. The log can contain names of your files.
+
+Your music files are only changed when you press **Save** in File info, and only deleted, to the Recycle Bin or the
+Trash, after a question.
+
+## Removing it completely
+
+On Windows, uninstall Bitstream in Settings > Apps and tick **Delete the application data**. The uninstaller takes
+away the program, its file types, the menu in Explorer and the launch at login.
+
+On macOS, or for a portable copy, switch **Launch at login** off, quit Bitstream, delete the program, and then the
+data folder.

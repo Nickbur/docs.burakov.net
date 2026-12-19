@@ -1,0 +1,36 @@
+---
+title: "Formats & saving"
+description: "The 57 file extensions Pixelforge opens, the ten formats it saves, and what is kept: layers, color profile and metadata."
+mode: "wide"
+---
+
+| | |
+| --- | --- |
+| Opens | JPEG, PNG, WebP, TIFF, GIF, APNG, HEIC, AVIF, JPEG XL, SVG, PSD, PSB, BMP, TGA, QOI, ICO, CUR, PCX, PNM, XBM, XPM, EXR, HDR, Farbfeld, and the raw files of cameras: CR2, CR3, NEF, ARW, RAF, ORF, RW2, PEF, SRW, DNG and others |
+| Saves | JPEG, PNG, WebP, TIFF, JPEG XL, AVIF, GIF, BMP, ICO, PSD |
+
+The list is the same on Windows and macOS. Pictures can have up to 200 megapixels.
+
+## Saving
+
+Ctrl+S opens the save dialog: the name, the format with its options, and the size of the file while you change the
+quality. It starts with the name and the format of the file, and **Save** writes over it when you leave them.
+Ctrl+Shift+S does the same and then asks where to put the file.
+
+| Format | Good for |
+| --- | --- |
+| JPEG | Photos, where everything has to open them |
+| PNG | Screenshots and drawings, with transparency |
+| WebP, AVIF, JPEG XL | Smaller files for the same quality. AVIF takes a while and is written in the background |
+| TIFF | Passing a picture on without a loss |
+| PSD | Keeping the layers |
+| GIF | 256 colors, for old places |
+| ICO | Icons, up to 256 pixels |
+
+The color profile and the metadata go along where the format takes them. The switch **Keep EXIF, IPTC and XMP**
+leaves the metadata out, for example the place a photo was taken.
+
+## What can't be saved
+
+HEIC opens and isn't written: the one mature encoder for it has a license that doesn't fit. Raw files are shown and
+can be saved as something else, but Pixelforge has no raw developing.

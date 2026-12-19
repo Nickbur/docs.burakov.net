@@ -1,0 +1,49 @@
+---
+title: "Crop, turn & resize"
+description: "Crop by hand, to a ratio or to exact pixels, rotate and mirror, straighten a horizon or walls, resize, and change the canvas in Pixelforge."
+mode: "wide"
+---
+
+## Crop
+
+In the viewer, drag with the left button. The frame can be moved and changed by its edges and corners, Shift makes
+it a square, and the status bar shows its size. Enter crops, Esc or a click beside it removes it, and Ctrl+C copies
+what is inside.
+
+The **Crop** tool of the editor (C) adds:
+
+- a fixed ratio or a fixed size in pixels
+- grids of thirds and of the golden ratio
+- exact margins, typed for each side
+- **Empty margins**, which finds a border of one color and cuts it off
+
+## Rotate and mirror
+
+Ctrl+L and Ctrl+R turn by 90 degrees, Ctrl+Shift+H and Ctrl+Shift+V mirror. The photo's own note about which side
+is up is followed when it opens.
+
+## JPEG without a loss
+
+A JPEG that is only turned, mirrored or cropped along whole blocks of 8 or 16 pixels is saved without encoding it
+again. A frame drawn by hand snaps to the blocks; with typed margins it's cut exactly, which means encoding.
+
+## Straighten and perspective
+
+This tool of the editor has three parts:
+
+| Part | Does |
+| --- | --- |
+| Rotate by angle | Turns by any angle. **Draw the horizon** lets you draw a line that becomes level |
+| Perspective | **Set four corners** pulls a slanted page or a wall straight, **Straighten walls** tries it by itself |
+| Lens | Takes out the bulge of a lens, or adds one |
+
+## Resize
+
+Ctrl+Alt+I changes the size in pixels or percent, with or without the proportions, and the resolution for printing.
+The method can be chosen: nearest, bilinear, bicubic or Lanczos. To enlarge a photo,
+[Upscale](/pixelforge/ai-tools#enlarge) keeps more detail.
+
+Ctrl+Alt+C changes the canvas: more or less room around the picture, with the side it stays on and the color of the
+new area.
+
+All of these change every layer together.

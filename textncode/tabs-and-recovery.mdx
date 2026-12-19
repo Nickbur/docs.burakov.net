@@ -1,0 +1,53 @@
+---
+title: "Tabs & unsaved text"
+description: 'How text\ncode keeps what you type without touching your files, what comes back after a crash, and how several windows work together.'
+mode: "wide"
+---
+
+## Unsaved text
+
+Nothing is written to your files until you save. What you type is written down twice a second in text\ncode's own
+data folder, so quitting doesn't ask about it, and after a crash, `End task` or a power cut half a second of typing
+is lost at most.
+
+What comes back:
+
+- every window on its monitor, at its place and size, maximized or full screen as it was, with its folder, its tabs
+  and its split
+- the text of every tab, with the caret, the selection, the folded lines and the place you had scrolled to
+- tabs that never had a file
+
+Undo doesn't come back: after a restart the text is there, but the steps that led to it are gone.
+
+The setting **Bring back unsaved tabs** turns this off. Then closing a window asks about unsaved files first. An
+unfinished merge is always asked about, because nothing keeps it.
+
+## When a file changes on disk
+
+A file that another program changed is read again by itself, as long as you have nothing unsaved in it. With
+unsaved text a line above the text offers **Compare**, **Take the file** and **Keep mine**. text\ncode never
+overwrites either of them by itself.
+
+A deleted file keeps its tab and its text, and **Save as...** puts it back.
+
+## Several windows
+
+Any number of windows can be open, each with its own folder, tabs and git. Start text\ncode again and you get one
+more window. What you open from a terminal or from Explorer goes where it belongs:
+
+| What you open | Where it opens |
+| --- | --- |
+| Nothing | A new window |
+| A folder that is open already | Its window comes to the front |
+| Another folder | A window that has neither a folder nor tabs, else a new one |
+| A file inside an open folder | A tab in the window of that folder |
+| Any other file | A tab in the window you used last |
+
+**Quit** (Ctrl+Q) closes all windows, and they all come back the next time. Closing one of several closes it for
+good; with unsaved text in it text\ncode asks first. Closing the last one is the same as quitting.
+
+## Where it is kept
+
+The copies are in the `sessions` folder of the [data folder](/textncode/privacy#where-your-data-lives). They are
+plain text, not encrypted. **Kept between two runs** in Settings, Files shows their size and deletes them after a
+second press.

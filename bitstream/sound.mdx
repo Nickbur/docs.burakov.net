@@ -1,0 +1,50 @@
+---
+title: "Sound"
+description: "Bitstream's equalizer and presets, even loudness with ReplayGain, the output device, surround and bit-perfect output on Windows."
+mode: "wide"
+---
+
+## Equalizer
+
+**EQ** opens it. The ten bands stand at 60, 170, 310 and 600 Hz and 1, 3, 6, 12, 14 and 16 kHz, each from -12 to
++12 dB, with a preamp beside them. The curve above is what you hear: a band's value is the gain at its frequency. A
+double click sets a slider to zero. Raised bands never clip, a limiter holds them.
+
+**Presets** has Rock, Pop, Classical, Bass, Treble, Vocal, Headphones and Laptop speakers, and below them your own:
+save the curve under a name, rename or delete it.
+
+With **AUTO** on, Bitstream remembers the preset you choose for a track and uses it every time that track plays.
+
+## Even loudness
+
+Albums are mastered at different levels. **ReplayGain** in Settings, Playback evens them out with the values many
+files carry in their tags:
+
+- Track: every track at the same level. This is the default
+- Album: an album keeps its own quiet and loud tracks
+- Off
+
+A file without such values plays as it is. Bitstream uses them and doesn't measure them.
+
+## Output device
+
+With **System default**, the music follows the system: plug in headphones, and it moves to them without stopping. A
+device chosen in Settings stays until it's gone.
+
+A 5.1 or 7.1 file plays on every speaker of a surround setup and is mixed down only for a device with fewer
+channels.
+
+## No gaps
+
+Tracks that belong together play without a pause between them, exact to the sample, also those of an album kept as
+one file.
+
+## Bit-perfect output on Windows
+
+**WASAPI exclusive mode** in Settings, Playback sends the music to the device without the mixer of Windows, at the
+sample rate of each track. While it plays or is paused, no other program has sound; Stop lets the device go.
+
+The bits are those of the file when the volume is at 100%, the balance in the middle, the equalizer off or flat,
+and ReplayGain off or without a value.
+
+If the device refuses, Bitstream plays through the mixer and the title says why.

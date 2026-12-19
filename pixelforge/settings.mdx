@@ -1,0 +1,40 @@
+---
+title: "Settings & updates"
+description: "Every setting of Pixelforge with its default, and how updates work without downloading the AI models again."
+mode: "wide"
+---
+
+Ctrl+, opens the settings. Changes apply at once.
+
+| Setting | Default |
+| --- | --- |
+| Theme: System, Light or Dark | System |
+| A picture opens: Fitted, Actual size or As before | Fitted |
+| Mouse wheel: Zooms or Next picture | Zooms |
+| Pixel grid from 800% | On |
+| Slideshow: seconds for each picture | 4 |
+| Start again after the last | On |
+| Random order | Off |
+| Undo, Memory: how much the steps may take | 2048 MB |
+| Keep older steps on the disk | On |
+| Grid step | 64 px |
+| Filters show: Fast preview or Full size | Fast preview |
+| Cut out, Model: Precise or Fast | Precise |
+| Keyboard: a key for every command | see [Keyboard & mouse](/pixelforge/keyboard) |
+| Check for updates at start | Off |
+
+## Opening pictures with Pixelforge
+
+Four switches choose the pictures: JPEG, PNG and the other common ones, camera raw, the rest, and SVG, which is off
+at first. On Windows they list Pixelforge in **Open with**, and **Pick the default** opens the page of Windows
+where you choose it for each type. On macOS they make it what a double click in Finder opens.
+
+## Updates
+
+**Check now** asks GitHub for a newer version. The check at every start is off until you switch it on.
+
+- A copy from the Windows installer, which winget uses too, and the app on macOS show **Install and restart**. The
+  update is about 30 MB, because the AI models stay where they are. It's checked against the signing key built into
+  Pixelforge first. Save your picture before: with unsaved changes nothing is installed.
+- A portable copy, one from Scoop and one you built show **Download page**, and so does every copy when the new
+  version has other AI models. Update it the way you got it, with `scoop update` for example.

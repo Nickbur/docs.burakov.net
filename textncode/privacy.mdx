@@ -1,0 +1,45 @@
+---
+title: "Data & privacy"
+description: 'text\ncode has no account and no telemetry. When it goes online, what it keeps on your computer and how to remove it completely.'
+mode: "wide"
+---
+
+text\ncode has no account, no analytics and no crash reports. It has no server of mine to talk to.
+
+## When it goes online
+
+| When | Where to | Turned off by |
+| --- | --- | --- |
+| You fetch, pull, push or clone, and every 3 minutes for an automatic fetch | The server of your repository, through git | **Fetch by itself** in Settings, Git |
+| Once a day, or as often as you set it, and when you press **Check now** | GitHub, for the newest version. Only the version number of text\ncode is sent | **Look for a newer version** in Settings, Updates |
+| A Markdown page shows a picture from the web | The server of that picture | Not opening the page |
+
+Like any website, these servers see your IP address. Links open in your browser.
+
+## Where your data lives
+
+| What | Windows | macOS |
+| --- | --- | --- |
+| Data folder | `%APPDATA%\burakov\textncode\data` | `~/Library/Application Support/net.burakov.textncode` |
+| Settings and recent files | `settings.json` there | the same |
+| Open tabs and unsaved text of every window | `sessions` there | the same |
+| The place of the window used last | `window.json` there | the same |
+| Old searches and messages of commits nobody made | `folders.json` there | the same |
+| The log, with one previous file | `textncode.log` and `textncode.log.1` there | the same |
+| The program, from the installer | `%LOCALAPPDATA%\Programs\textncode` | `/Applications/textncode.app` |
+
+**Folder with your data** in About opens it. The log says what went wrong and has no names of your files in it.
+
+<Warning>
+    Unsaved text is kept there as plain text, so that it survives a crash. Anyone who can read your user files can
+    read it, passwords in an unsaved note included. Clear it with **Kept between two runs** in Settings, Files.
+</Warning>
+
+Passwords and tokens for your repositories are not among it: git's own helper keeps them.
+
+## Removing it completely
+
+On Windows, uninstall text\ncode in Settings > Apps and tick **Delete my settings and unsaved text as well**. The
+uninstaller takes away the program, its entries in Explorer and in **Open with**, and its folder in your `Path`.
+
+On macOS, or for a portable copy, quit text\ncode, delete the program, and then the data folder.

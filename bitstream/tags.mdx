@@ -1,0 +1,44 @@
+---
+title: "Tags & covers"
+description: "Read and edit the tags of one or many files in Bitstream, change covers, and find missing information online."
+mode: "wide"
+---
+
+**File info...** in the menu of a track, or Alt+3, opens its tags in a window of their own: title, artist, album,
+album artist, track and disc numbers, year, genre, BPM, comment, composer, publisher, lyrics and the cover. Beside
+them stand the path, the format, the bitrate and the length, for copying.
+
+Nothing reaches the file before you press **Save**.
+
+## Several files at once
+
+Select them first. A field they share shows its value; one that differs says so and stays as it is unless you type
+into it.
+
+## The cover
+
+Replace it with a picture from the disk or the clipboard, or remove it. It's stored inside the file.
+
+## Find info
+
+When tags are missing or wrong, **Find info** looks the track up online:
+
+- by its sound, even for a file with no tags at all. Bitstream listens to the first two minutes on your computer
+  and sends AcoustID only a fingerprint and the length, never the music
+- by artist and title, or by the file name, in MusicBrainz
+
+You get a list of matches, marked by sound or by name. Choosing one fills the empty fields. Where a field has
+another value already, **Found** shows the new one beside it, and only what you tick is used; **Use all found
+values** ticks everything. The cover of the release you chose comes from the Cover Art Archive. A track without a
+cover gets it at once; beside another cover it waits for your tick on **Found**.
+
+For many files, one table shows each track with its match, the cover and how sure it is. Sure ones are ticked, for
+the others you choose, and **Save ticked** writes those. It fills what is empty; **Also replace values and covers
+the tracks already have** replaces the rest, too.
+
+MusicBrainz is sometimes busy. Bitstream waits and tries again; **Search again** does it by hand. A cover that
+failed to load has **Try again** beside it, and the table has **Search failed rows again**.
+
+## What can't be edited
+
+Tracks of a CUE sheet, because their file holds the whole album, and radio stations.

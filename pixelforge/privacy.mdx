@@ -1,0 +1,35 @@
+---
+title: "Data & privacy"
+description: "Pixelforge has no account and no telemetry, and no picture leaves your computer. What it keeps, where, and how to remove it."
+mode: "wide"
+---
+
+Pixelforge has no account, no analytics and no crash reports. The AI models are files next to the program: they
+work without a network, and no picture leaves your computer.
+
+It goes online for one thing, to ask GitHub for a newer version, and only after you press **Check now** or switch
+on the check at start. Only the version number is sent; like any website, GitHub sees your IP address.
+
+## Where your data lives
+
+| What | Windows | macOS |
+| --- | --- | --- |
+| Data folder | `%APPDATA%\burakov\Pixelforge\data` | `~/Library/Application Support/net.burakov.Pixelforge` |
+| Settings | `settings.json` there | the same |
+| Steps of undo that don't fit into the memory, until you quit | `scratch` there | the same |
+| The log | `pixelforge.log` there | the same |
+| The program with the models, from the installer | `%LOCALAPPDATA%\Programs\Pixelforge` | `/Applications/Pixelforge.app` |
+
+Your pictures are only changed when you save.
+
+## What a picture tells about you
+
+A photo can carry the place and the time it was taken, the camera and your name. **Info** shows them, **Edit
+metadata...** changes them, and the switch **Keep EXIF, IPTC and XMP** in the save dialog leaves them out.
+
+Something you painted over is gone in a JPEG or a PNG. A PSD keeps the layer below it.
+
+## Removing it completely
+
+On Windows, uninstall Pixelforge in Settings > Apps and tick **Delete the application data**. On macOS, or for a
+portable copy, quit it, delete the program, and then the data folder.

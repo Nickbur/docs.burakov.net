@@ -1,0 +1,75 @@
+---
+title: "Troubleshooting"
+description: "Fixes for install warnings, git that isn't found, sign-in on push, wrong letters, missing colors and text that seems to be gone."
+mode: "wide"
+---
+
+## "Windows protected your PC" (SmartScreen)
+
+Windows shows it for an installer that isn't signed or that few people have downloaded yet. Compare the file with
+`SHA256SUMS.txt` on the release page, then click **More info** and **Run anyway**.
+
+## The command `textncode` isn't found
+
+The installer adds it for terminals you open afterwards, so close the terminal and open a new one. The portable
+version doesn't register the command: call `textncode.exe` with its path. On macOS the command comes with Homebrew;
+with the disk image, use `/Applications/textncode.app/Contents/MacOS/textncode`.
+
+## The Git section says that git is missing
+
+Install [git](https://git-scm.com/downloads) and start text\ncode again. If git works in a terminal and not here,
+its folder isn't in the `Path` that programs get: sign out of Windows and in again, or repair git's installation.
+
+## The Git section shows no repository
+
+text\ncode looks at the open folder and at the folders directly inside it. For a folder inside a repository, switch
+on **Look in the folders above** in Settings, Git. For a folder that isn't one yet, **Make it one** is there.
+
+## A push asks for a password, or fails
+
+text\ncode never asks for passwords itself. Run `git push` once in a terminal and sign in; git's helper keeps it,
+and text\ncode works from then on. For SSH, the key has to be in your agent.
+
+## The numbers of commits are old
+
+They come from the last fetch. Fetch in the menu of the repository, or look at **Fetch by itself** in Settings,
+Git: `Never` leaves them as they are.
+
+## Letters are wrong
+
+The file is in another encoding than text\ncode thought. Click the encoding in the status bar and open the file
+again in the right one. Don't save before: wrong letters would be written to the file.
+
+## A file has no colors
+
+- The status bar shows its language. Click it and choose the right one.
+- Files above 32 MB never have colors, and with **Simplify large files** those above 4 MB or with a very long line
+  don't either.
+
+## "This file changed on disk"
+
+Another program wrote to it while you had unsaved text. **Compare** shows both, **Take the file** drops your text,
+and **Keep mine** keeps it until you save.
+
+## Text seems to be gone
+
+- Ctrl+Shift+T opens the tabs you closed, with their text.
+- Changes you discarded come back with **Undo** in the notice, until the window closes.
+- A commit that is on no branch any more is under **Where HEAD was (reflog)** in the palette.
+- After a crash the text is there when you start text\ncode again. If **Bring back unsaved tabs** is off, nothing
+  is kept.
+
+## The update can't be installed
+
+The line in Settings, Updates says why. "Save your files first" means that something would be lost. A download that
+isn't signed with text\ncode's key is refused; try again later, and
+[tell me](https://github.com/Nickbur/textncode/issues/new/choose) if it stays.
+
+## Reporting a bug
+
+Use the [form](https://github.com/Nickbur/textncode/issues/new/choose). The log helps:
+
+- Windows: `%APPDATA%\burakov\textncode\data\textncode.log`
+- macOS: `~/Library/Application Support/net.burakov.textncode/textncode.log`
+
+Security issues go through the [private form](https://github.com/Nickbur/textncode/security/advisories/new).

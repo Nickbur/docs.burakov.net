@@ -1,0 +1,83 @@
+---
+title: "Editing"
+description: 'Several cursors, blocks of columns, commands for lines and comments, folding, indentation, encodings and line endings in text\ncode.'
+mode: "wide"
+---
+
+The keys here are those of Windows. On macOS, Cmd takes the place of Ctrl; [Keyboard](/textncode/keyboard) lists
+both.
+
+## Several cursors
+
+| To get | Press |
+| --- | --- |
+| A cursor where you click | Alt and a click |
+| The next place with the same word or selection | Ctrl+D |
+| The same, leaving this one out | Ctrl+K, then Ctrl+D |
+| Every place with it | Ctrl+Shift+L |
+| A cursor above or below | Ctrl+Alt+Up or Ctrl+Alt+Down |
+| A cursor on every selected line | Alt+Shift+I |
+
+Everything you do happens at all of them, and one Undo takes it back. Esc leaves one cursor.
+
+A block of columns is selected by dragging with Alt, or with Ctrl+Alt+Shift and the arrows. What you type goes into
+every line of the block.
+
+## Lines, words and comments
+
+With nothing selected these work on the line of the caret, otherwise on the whole selection. Ctrl+C and Ctrl+X
+without a selection take the line.
+
+| Does | Press |
+| --- | --- |
+| Move the line up or down | Alt+Up, Alt+Down |
+| Duplicate it | Ctrl+Shift+D |
+| Delete it | Ctrl+Shift+K |
+| Join it with the next one | Ctrl+J |
+| A new line below or above | Ctrl+Enter, Ctrl+Shift+Enter |
+| Comment it out and back | Ctrl+/ |
+| The same with a block comment | Ctrl+Shift+/ |
+| Upper or lower case | Ctrl+K, then Ctrl+U or Ctrl+L |
+| Paste with the indentation of this place | Ctrl+Shift+V |
+
+The palette (Ctrl+Shift+P) has more: sort lines, remove repeated lines, title case, trim trailing spaces, turn the
+indentation into spaces or tabs, and put the attributes of an HTML tag on lines of their own. **Copy with colors**
+takes the selection along with its highlighting, for a mail or a document.
+
+## While you type
+
+- Typing a bracket or a quote adds the other one; typing the closing one steps over it.
+- A change in an opening HTML tag changes the closing one.
+- Enter keeps the indentation and goes one level deeper after an opening bracket.
+- The brackets are colored by their depth, and a guide shows the pair around the caret.
+- The first letter of a color such as `#ff8800` or `rgb(255, 136, 0)` stands on that color.
+- Spaces at the end of a line, `TODO` and `FIXME` are marked, and control characters are shown by their names.
+
+Each of these is a switch in [Settings](/textncode/settings#editor).
+
+## Folding
+
+Ctrl+Shift+[ folds the block around the caret and Ctrl+Shift+] unfolds it; the arrow beside the line numbers does
+the same. Ctrl+K and then Ctrl+0 folds everything, Ctrl+K and then Ctrl+J unfolds it. Blocks come from the
+indentation, from brackets and from `#region` comments.
+
+## Indentation
+
+A file keeps the indentation it has. For a new one the settings decide, and `.editorconfig` goes before them:
+text\ncode follows its indentation, line endings, encoding, trimming and last line. The status bar shows what is in
+use and changes it, for this file or by converting the text.
+
+## Encoding and line endings
+
+The encoding is recognized when a file opens and kept when it is saved, a byte order mark included. Click it in the
+status bar to read the file again in another one, or to save it in another one. If a few bytes mean nothing in the
+encoding, a line above the text says so before you save.
+
+The line endings are kept as well. A file that mixes them shows `Mixed`, and saving uses the kind that is there
+most often, unless you choose one.
+
+## Saving
+
+Ctrl+S saves this file, Ctrl+Alt+S all of them. Spaces at the end of lines are trimmed and tabs become spaces, the
+latter only in files indented with spaces; both are switches, and Go files and Makefiles keep their tabs. A file
+that can't be written to offers **Make writable** and **Save as...**.

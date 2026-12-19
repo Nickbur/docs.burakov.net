@@ -373,6 +373,153 @@
                 ]
             },
             {
+                "product": "text\\ncode",
+                "icon": "file-code",
+                "description": "Text and code editor with git review",
+                "tabs": [
+                    {
+                        "tab": "Get started",
+                        "groups": [
+                            {
+                                "group": "Getting started",
+                                "pages": ["textncode", "textncode/quickstart", "textncode/tour"]
+                            }
+                        ]
+                    },
+                    {
+                        "tab": "Guides",
+                        "groups": [
+                            {
+                                "group": "Editing",
+                                "pages": [
+                                    "textncode/tabs-and-recovery",
+                                    "textncode/editing",
+                                    "textncode/search",
+                                    "textncode/markdown-and-scripts",
+                                    "textncode/large-files"
+                                ]
+                            },
+                            {
+                                "group": "git",
+                                "pages": [
+                                    "textncode/git-changes",
+                                    "textncode/git-branches",
+                                    "textncode/git-conflicts",
+                                    "textncode/git-history"
+                                ]
+                            },
+                            {
+                                "group": "Help",
+                                "pages": ["textncode/troubleshooting", "textncode/faq"]
+                            }
+                        ]
+                    },
+                    {
+                        "tab": "Reference",
+                        "groups": [
+                            {
+                                "group": "Reference",
+                                "pages": ["textncode/keyboard", "textncode/settings", "textncode/command-line"]
+                            },
+                            {
+                                "group": "Data",
+                                "pages": ["textncode/privacy"]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "product": "Bitstream",
+                "icon": "music",
+                "description": "Audio player for Windows and macOS",
+                "tabs": [
+                    {
+                        "tab": "Get started",
+                        "groups": [
+                            {
+                                "group": "Getting started",
+                                "pages": ["bitstream", "bitstream/quickstart", "bitstream/player"]
+                            }
+                        ]
+                    },
+                    {
+                        "tab": "Features",
+                        "groups": [
+                            {
+                                "group": "Listening",
+                                "pages": ["bitstream/playlist", "bitstream/sound"]
+                            },
+                            {
+                                "group": "Your files",
+                                "pages": ["bitstream/tags", "bitstream/formats"]
+                            },
+                            {
+                                "group": "Reference",
+                                "pages": ["bitstream/keyboard", "bitstream/settings"]
+                            }
+                        ]
+                    },
+                    {
+                        "tab": "Help",
+                        "groups": [
+                            {
+                                "group": "Help",
+                                "pages": ["bitstream/privacy", "bitstream/faq", "bitstream/troubleshooting"]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "product": "Pixelforge",
+                "icon": "image",
+                "description": "Image viewer with a built-in editor",
+                "tabs": [
+                    {
+                        "tab": "Get started",
+                        "groups": [
+                            {
+                                "group": "Getting started",
+                                "pages": ["pixelforge", "pixelforge/quickstart", "pixelforge/viewing"]
+                            }
+                        ]
+                    },
+                    {
+                        "tab": "Features",
+                        "groups": [
+                            {
+                                "group": "Editing",
+                                "pages": [
+                                    "pixelforge/geometry",
+                                    "pixelforge/layers",
+                                    "pixelforge/selecting-and-painting",
+                                    "pixelforge/adjustments",
+                                    "pixelforge/ai-tools"
+                                ]
+                            },
+                            {
+                                "group": "Files",
+                                "pages": ["pixelforge/formats"]
+                            },
+                            {
+                                "group": "Reference",
+                                "pages": ["pixelforge/keyboard", "pixelforge/settings"]
+                            }
+                        ]
+                    },
+                    {
+                        "tab": "Help",
+                        "groups": [
+                            {
+                                "group": "Help",
+                                "pages": ["pixelforge/privacy", "pixelforge/faq", "pixelforge/troubleshooting"]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
                 "product": "Lexiline",
                 "icon": "eye",
                 "description": "Calm AI topic watcher",

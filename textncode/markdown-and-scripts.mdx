@@ -1,0 +1,40 @@
+---
+title: "Markdown & npm scripts"
+description: 'Read Markdown files as a page beside the text, and start the scripts of package.json from text\ncode in your own terminal.'
+mode: "wide"
+---
+
+## Markdown preview
+
+Ctrl+Shift+V in a Markdown file opens it as a page in a tab, and once more brings the text back. Ctrl+K and then V
+opens the page beside the text: it follows what you type, saved or not, and the two scroll together. A double click
+in the page goes to that place in the text.
+
+The page shows headings, lists, tables, quotes, code in the colors of the editor, pictures of the folder and from
+the web, and the HTML that READMEs use. A box of a task list can be ticked in the page, which changes the text.
+Mermaid diagrams and formulas stay as they are written.
+
+Links to other Markdown files open their page, links to headings scroll there, and web links open your browser.
+
+<Warning>
+    A picture from the web is loaded when a page shows it, so the server it comes from sees your IP address.
+</Warning>
+
+## npm scripts
+
+A script of `package.json` starts
+
+- from the button in the margin beside it, with the file open
+- from the **npm** section of the sidebar (Ctrl+4), which lists every `package.json` of the folder
+- from the palette, with **Run an npm script...**
+
+It runs in your terminal, in the folder of its `package.json`. The terminal stays open afterwards, so you can read
+what came out; text\ncode doesn't know how a script ended.
+
+### Choosing the terminal
+
+Settings, npm, **Terminal** takes the system's terminal, one that was found on your computer, or **Custom**. For a
+custom one, enter the program and its arguments; `{folder}` and `{command}` are filled in. **Try it** opens the
+terminal and runs `npm --version` in it.
+
+**Open in terminal** in the menu of a folder or a repository opens the same terminal without a command.

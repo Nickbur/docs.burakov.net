@@ -20,20 +20,20 @@ hides it." On macOS it says the menu bar instead of the tray.
 
 The About block shows the version ("Cronch 1.0.0"), a **User guide** button that opens these docs in your browser,
 **Open-source licenses**, which opens the licenses of the third-party code inside this version of Cronch (the same
-file ships next to the app), **Quit Cronch**, the data folder with a copy button, and a "Made by burakov" link to burakov.net. Under the page
-title, a result line reports what your last action did. [Statuses, triggers & messages](/cronch/statuses) lists
-the lines.
+file ships next to the app), **Quit Cronch**, the data folder with a copy button, and a "Made by burakov" link to
+burakov.net. Under the page title, a result line reports what your last action did.
+[Statuses, triggers & messages](/cronch/statuses) lists the lines.
 
 ## Updates
 
 Under the switch, Settings shows the running version and **Check now**, which asks GitHub for the latest release
 right away. When a newer version is out:
 
-- A copy from the Windows installer, or `Cronch.app` on macOS, shows **Install and restart**. Cronch downloads the
-  new version, checks it against the signing key built into Cronch, quits the normal way and starts the new
-  version. A download that doesn't match the key is never installed.
-- A portable copy, a package manager's copy or one you built shows **Download**, which opens the release page:
-  update it the way you installed it (`winget upgrade`, `scoop update`, `brew upgrade`).
+- A copy from the Windows installer, which winget uses too, and `Cronch.app` on macOS show **Install and restart**.
+  Cronch downloads the new version, checks it against the signing key built into Cronch, quits the normal way and
+  starts the new version. A download that doesn't match the key is never installed.
+- A portable copy, one from Scoop and one you built show **Download**, which opens the release page: update it the
+  way you installed it, with `scoop update` for example.
 
 **What's new** opens the release notes. If the check fails, the line says why, such as "no connection to GitHub".
 Nothing goes online until you press **Check now** or switch the daily check on. See
@@ -49,15 +49,15 @@ mechanism:
   Cronch with `--minimized`.
 - macOS: a LaunchAgent at `~/Library/LaunchAgents/Cronch.plist`.
 
-The login item points at the place Cronch runs from when you switch it on. After you move the app, open it from
-the new place, switch **Launch at login** off and on again, and the current location is registered.
+The login item points at the place Cronch runs from when you switch it on. After you move the app, open it from the
+new place, switch **Launch at login** off and on again, and the current location is registered.
 
 On macOS, a Cronch opened straight from its disk image doesn't turn launch at login on, because the disk image is
 gone by the next login. Drag Cronch to Applications and open it from there: that first start turns it on and shows
 the notice.
 
-When launch at login starts Cronch, it starts hidden in the tray or menu bar. Open the window from the icon to
-see what's scheduled.
+When launch at login starts Cronch, it starts hidden in the tray or menu bar. Open the window from the icon to see
+what's scheduled.
 
 ## The icon menu
 
@@ -73,8 +73,9 @@ A red dot on the icon means a switched-on rule's last run failed, and the toolti
 failing". See [Notifications](/cronch/notifications#the-icon-in-the-tray-or-menu-bar).
 
 A left click on the icon opens the window too, and so does starting Cronch again while it's already running.
-Closing the window doesn't quit Cronch. It hides to the tray or menu bar and keeps running. If Cronch can't create the
-icon, closing the window quits it instead, because there would be no way back to a hidden window.
+Closing the window doesn't quit Cronch. It hides to the tray or menu bar and keeps running. If Cronch can't create
+the icon, closing the window quits it instead, because there would be no way back to a hidden window. After a
+restart the window opens on the monitor it was on, at the same place and size.
 
 ## Command-line options
 

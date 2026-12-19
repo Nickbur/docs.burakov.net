@@ -1,0 +1,60 @@
+---
+title: "Conflicts & rebase"
+description: 'Solve a merge conflict with both sides above and the result below, and reorder, join or drop commits with an interactive rebase.'
+mode: "wide"
+---
+
+## Conflicts
+
+When a merge, a rebase, a cherry-pick or a stash stops, the files in conflict stand in a group of their own in the
+Git section. **Ours** and **Theirs** in the row settle a whole file. A click opens the merge editor: your side and
+the other side above, the result below.
+
+- **Take ours**, **Take theirs** and **Take both** settle the conflict you are at and go to the next one. The
+  result can also be typed by hand.
+- The button **before** shows the text both sides began with.
+- **Mark as resolved** saves the result once no conflict is left.
+
+Then **Commit** finishes a merge, and **Continue** goes on with a rebase. **Abort** puts the files back to how they
+were before it. The status bar says `merge in progress` or `rebase 3 of 7` as long as one waits.
+
+The markers can also be solved in the editor as plain text.
+
+## Interactive rebase
+
+It rewrites the commits of a branch that you haven't shared yet. Start it from a commit in Git Graph with
+**Interactive rebase from here...**, from a branch, or from the palette.
+
+<Steps>
+    <Step title="Edit the list">
+        The commits open as a tab, one in a line. The buttons above give the chosen lines a command, and Alt+Up and
+        Alt+Down move them.
+    </Step>
+    <Step title="Start it">
+        **Start the rebase** sends the list to git. A list git would stumble over can't be sent, and closing the
+        tab calls everything off.
+    </Step>
+    <Step title="Write the messages">
+        For `reword` and `squash` the message opens as a tab. Closing it without a change keeps the message.
+    </Step>
+</Steps>
+
+| Command | Does with the commit |
+| --- | --- |
+| pick | Takes it as it is |
+| reword | Takes it with another message |
+| edit | Stops there, so that you can change it |
+| squash | Joins it with the one above and keeps both messages |
+| fixup | Joins it with the one above and drops its message |
+| drop | Leaves it out |
+
+The tab says how many of the commits are on the server already. Rewriting those means a forced push, and trouble
+for everyone who has them.
+
+After a stop, the menu in the status bar continues, leaves the commit out, opens the rest of the list or aborts.
+
+## If something went wrong
+
+Nothing that was committed is lost at once. **Where HEAD was (reflog)** in the palette lists every place your
+branch has stood at, and **Reset to here** goes back to it. See
+[Git Graph & history](/textncode/git-history#the-way-back).

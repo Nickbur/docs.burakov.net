@@ -1,0 +1,54 @@
+---
+title: "Branches, pull & push"
+description: 'Switch branches with unsaved changes, pull, push and sync, use the stash, tags and several remotes in text\ncode.'
+mode: "wide"
+---
+
+## Branches
+
+Click the branch in the status bar, or choose **Switch branch...** in the palette. The list has the local branches,
+those of the server and the tags with their hashes; typing narrows it. On top are **New branch...** and **New
+branch from...**.
+
+When changed files are in the way, text\ncode offers to bring the changes along, to leave them in the stash until
+you are back, or to stay where you are.
+
+Renaming, deleting and merging are in the `...` menu of the repository and in the menu of a branch in
+[Git Graph](/textncode/git-history). Deleting a branch with commits that are nowhere else says so.
+
+## Pull, push and sync
+
+| Command | Does |
+| --- | --- |
+| Fetch | Looks for new commits, changes no files |
+| Pull | Brings them in, by a merge, a rebase or only when nothing stands in between, as Settings says |
+| Push | Sends your commits. A new branch is published |
+| Sync | Pulls and then pushes |
+| Push (force)... | Replaces the branch on the server with yours. Lists the commits that disappear, and does nothing if somebody pushed since your last fetch |
+
+A push, a pull, a fetch and a clone show how far they are in the status bar, and **Stop** ends them.
+
+text\ncode fetches by itself every 3 minutes, so the numbers beside a branch are right. A fetch changes no files.
+The interval is in Settings, and `Never` turns it off.
+
+### Signing in
+
+text\ncode stores no password and no token. git asks its own helper: Git Credential Manager on Windows, the
+keychain on macOS, or your SSH agent. If a server wants a password and no helper is set up, the command fails with
+git's message. Sign in once with `git push` in a terminal, and text\ncode works from then on.
+
+## Stash
+
+**Stash changes...** puts your changes aside, with a note if you like, and **Pop the last stash** brings them back.
+The submenu Stash lists all of them: apply one and keep it, or drop it.
+
+## Tags and remotes
+
+**New tag here...** is in the menu of a commit in Git Graph; with a message it is an annotated tag. Tags are pushed
+one by one, all with **Push the tags**, or along with their commits when that is on in Settings.
+
+The submenu Remote adds and removes remotes, and **Fetch from** and **Push to** choose one for this time.
+
+## Cloning
+
+**Clone a repository...** asks for the address and the folder, and opens it when it is there.

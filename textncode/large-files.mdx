@@ -1,0 +1,41 @@
+---
+title: "Large files"
+description: 'What text\ncode does with files above 32 MB: what works, what is left out, how they are saved and what happens after a crash.'
+mode: "wide"
+---
+
+Files up to 32 MB open with everything on. If colors slow your computer down, **Simplify large files** in Settings
+leaves them out above 4 MB, and in files with a line of more than 20 000 characters.
+
+Larger files are read in parts: the text stays on the disk, and only what is on the screen is read. The size hardly
+matters then. A log of 2 GB is there in under a second and takes no more memory than an empty window. A file with
+very long lines in letters outside English, such as a minified script with Cyrillic text, is read this way at any
+size.
+
+| Works | Left out |
+| --- | --- |
+| Typing, several cursors, columns, undo | Colors |
+| Search with regular expressions, replacing | Folding and the minimap |
+| Every encoding and all line endings | Blame |
+| Comparing with git | Staging a part of the file: it is staged as a whole |
+
+The status bar says `large file`, and while the file is looked through it shows how far that is.
+
+## Saving
+
+A large file is saved in the background while you go on typing, with the progress and **Stop** in the status bar.
+The new file is written beside the old one and takes its place at the end, so the disk needs room for both. The
+window doesn't close before that is done. Spaces and tabs stay as they are, whatever the settings say.
+
+## Replacing everywhere
+
+Replacing all matches asks first, with the exact number of places. It is one step for Undo.
+
+## A log that grows
+
+When another program adds to the file, the new lines appear in its tab, also when you have changed something in it.
+
+## After a crash
+
+Unsaved changes are kept as changes and not as a copy of the file, so they need the file. When another program has
+overwritten it in the meantime, you get the file as it is now, and what you typed in a tab of its own.

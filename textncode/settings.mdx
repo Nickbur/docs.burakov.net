@@ -1,0 +1,124 @@
+---
+title: "Settings & updates"
+description: 'Every setting of text\ncode with its default, and how updates work.'
+mode: "wide"
+---
+
+Ctrl+, opens the settings in a window of their own. The field on top filters them. A change applies at once, and
+**Reset** beside a heading puts that section back to the defaults after a second press.
+
+## Appearance
+
+| Setting | Default |
+| --- | --- |
+| Theme: System, Dark or Light | Dark |
+| Interface scale, 90% to 175%: everything but the text of files | 100% |
+| Window title, put together from `${folderName}`, `${activeEditorShort}`, `${activeEditorMedium}`, `${activeEditorLong}` and `${appName}` | Folder, file, path and the name of the app |
+| Tabs in several rows: off means one row that scrolls | On |
+
+## Editor
+
+| Setting | Default |
+| --- | --- |
+| Font: a list, the first one your computer has is taken | Consolas on Windows, SF Mono or Menlo on macOS |
+| Text size, 9 to 32 px | 18 px |
+| Line height | 26 px |
+| Zoom with the wheel: Ctrl and the wheel change the text size | On |
+| Word wrap | On |
+| Minimap | On |
+| Indent guides | On |
+| Colored brackets | On |
+| Rulers: lines at these columns | 80, 120 |
+| Show whitespace | On |
+| Show control characters | On |
+| Mark spaces at the end of a line | On |
+| Show colors: the first letter of `#ff8800` stands on its color | On |
+| Mark TODO and FIXME | On |
+| Author of the line | On |
+| Smooth scrolling and caret: off as well when the system asks for less motion | On |
+| Close brackets and quotes | On |
+| Edit both HTML tags | On |
+| Indent with spaces: a file's own indentation goes first | On |
+| Indent width for files that don't show one: 2, 3, 4 or 8 | 4 |
+| Respect .editorconfig | On |
+| Simplify large files: no colors above 4 MB or with a line of more than 20 000 characters | Off |
+
+## Files
+
+| Setting | Default |
+| --- | --- |
+| Bring back unsaved tabs | On |
+| Kept between two runs: the size of it, and a button that deletes it | none |
+| Start with an empty tab | On |
+| Trim trailing spaces on save | On |
+| Tabs to spaces on save, in files that are indented with spaces | On |
+| Files that keep their tabs | `*.go`, `Makefile`, `*.mk` |
+| Language by name: a pattern and a language | `*.tpl = HTML` |
+| Nest related files, and what is nested | On |
+| Sort the tree by name, type or last change | Name |
+| List of open files | On |
+| Show ignored files | On |
+| Line endings of new files | LF |
+| Encoding when in doubt | UTF-8 |
+| Ask before deleting: deleted files go to the trash either way | Off |
+| Ask before moving | Off |
+
+## Search
+
+| Setting | Default |
+| --- | --- |
+| Leave out | `node_modules`, `vendor` |
+| Match case: a capital letter in the query does it too | Off |
+| Regular expressions | Off |
+| Search unsaved text | On |
+| Stop after 5 000, 20 000, 50 000 or 200 000 matches | 50 000 |
+
+## Git
+
+| Setting | Default |
+| --- | --- |
+| Commit everything when nothing is staged | On |
+| Pull: merge, rebase or only fast-forward | Merge |
+| Merge: as git is set up, always a merge commit, or only fast-forward | As git is set up |
+| Push tags along, those with a message | Off |
+| Ask before syncing | Off |
+| Fetch by itself: never, every 1, 3, 10 or 30 minutes | Every 3 minutes |
+| Prune on fetch: remote branches that are gone from the server go here too | On |
+| Prune tags as well: deletes every tag the server doesn't have, your own unsent ones too | Off |
+| Look in the folders above for a repository | Off |
+| Go to the next conflict after one is solved | On |
+| Delete unmerged branches: how the question about a branch starts | On |
+| Ask before discarding | On |
+| Type the branch for a hard reset that would leave commits behind | On |
+
+## npm
+
+| Setting | Default |
+| --- | --- |
+| Terminal: where scripts run | The system's |
+| Custom program and its arguments, with `{folder}` and `{command}` | none |
+
+## Keyboard
+
+Every command with its key. [Keyboard](/textncode/keyboard) has the table and how to change it.
+
+## Updates
+
+| Setting | Default |
+| --- | --- |
+| Look for a newer version: asks GitHub, and tells you when there is one | On |
+| How often: every day, week or month | Every day |
+
+**Check now** asks at once. When a newer version is out, a notice in the window says so.
+
+- A copy from the Windows installer, which winget uses too, and the app on macOS show **Install and restart**. The
+  download is checked against the signing key built into text\ncode, the windows close, and the new version opens
+  them again with everything in them. A download that doesn't match the key is never installed. If something
+  unsaved would be lost, it asks you to save first.
+- A portable copy, one from Scoop and one you built show **Download page**. Update it the way you got it, with
+  `scoop update` for example.
+
+## About
+
+The version, the version of git that was found, this documentation, the source code, the folder with your data, and
+the licenses of what others made.

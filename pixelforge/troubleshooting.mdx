@@ -1,0 +1,62 @@
+---
+title: "Troubleshooting"
+description: "Fixes for install warnings, AI tools that are slow or fail, pictures that don't open, colors that look different and saving."
+mode: "wide"
+---
+
+## "Windows protected your PC" (SmartScreen)
+
+Windows shows it for an installer that isn't signed or that few people have downloaded yet. Compare the file with
+`SHA256SUMS.txt` on the release page, then click **More info** and **Run anyway**.
+
+## An AI tool is slow
+
+It runs on the processor. On a Mac every tool but **Upscale** does, and on Windows removing objects and coloring.
+The others use the graphics card when it has DirectX 12 and enough memory. Close other programs that use the card,
+take the **Fast** model for cutting out, or work on a smaller copy. The task can be stopped in the status bar.
+
+## An AI tool fails
+
+The status bar says why. On a large picture the memory may not be enough: close other programs or make the picture
+smaller first.
+
+## A picture doesn't open
+
+The message says what is wrong. The file can be damaged, or have another format than its name says. More than 200
+megapixels is too much. If another program opens it,
+[tell me](https://github.com/Nickbur/pixelforge/issues/new/choose) about its format, with the file if you may share
+it.
+
+## Colors look different than in another program
+
+Pixelforge shows a picture through its color profile; some programs don't. A CMYK picture is converted for the
+screen, so bright colors look duller, as they will in print.
+
+## My layers are gone after saving
+
+Only PSD keeps them. The save dialog says so for the other formats. As long as Pixelforge is open, Ctrl+Z brings
+them back.
+
+## A drawn crop isn't exactly where I put it
+
+On a JPEG the frame snaps to blocks of 8 or 16 pixels, so that the rest isn't encoded again. Switch off **Lossless
+for JPEG (8 or 16 px steps)** in the **Crop** tool, or type the margins.
+
+## Nobody told me about a new version
+
+The check at start is off until you switch it on in Settings. **Check now** asks at once.
+
+## The update leads to a web page
+
+That version has other AI models, or your copy didn't come from the installer or the disk image. Update it the way
+you got it.
+
+## Reporting a bug
+
+Use the [form](https://github.com/Nickbur/pixelforge/issues/new/choose). The log helps; look it over first, it can
+contain names of your files:
+
+- Windows: `%APPDATA%\burakov\Pixelforge\data\pixelforge.log`
+- macOS: `~/Library/Application Support/net.burakov.Pixelforge/pixelforge.log`
+
+Security issues go through the [private form](https://github.com/Nickbur/pixelforge/security/advisories/new).

@@ -1,0 +1,47 @@
+---
+title: "Search & replace"
+description: 'Search a file or the whole folder in text\ncode, narrow it to folders, replace in many files and take it back.'
+mode: "wide"
+---
+
+## In a file
+
+Ctrl+F opens the search above the text, with the selected word in it. Enter and Shift+Enter, or F3 and Shift+F3, go
+from match to match. The buttons beside the field:
+
+- match case; a capital letter in the query does it too
+- whole words
+- regular expression
+- only in the selected text
+
+Alt+Enter puts a cursor on every match. Ctrl+H (Cmd+Option+F on macOS) adds the field for replacing. In a regular
+expression `$1` stands for what the first pair of parentheses found. Look-ahead, look-behind and back-references
+are not supported.
+
+## In the whole folder
+
+Ctrl+Shift+F opens the search in the sidebar. Results come while you type, grouped by file, and a click opens the
+place.
+
+- Tabs with unsaved text are searched as they are now, not as they were saved.
+- Files that git ignores are left out, and so is what **Leave out** in Settings names, `node_modules` and `vendor`
+  at first.
+- **Only in** and **Not in** narrow it: `src`, `*.rs`, `vendor, *.min.js`.
+- The last 20 searches of a folder stand below the empty field. Up and Down go through them.
+
+A search stops after 50 000 matches and says so; the number is in [Settings](/textncode/settings#search).
+
+## Replace in many files
+
+Open the replace field with the arrow beside the query, or with Ctrl+Alt+F (Cmd+Option+Shift+F on macOS). **Replace
+all...** lists the files and the number of places in each before anything changes. Files that are open change in
+their tab and stay unsaved there; the others are written to the disk.
+
+The notice afterwards has **Undo**, which puts every file back, as long as the window is open.
+
+## Find a name
+
+- Ctrl+P finds a file by any letters of its name in their order: `edvw` finds `editor_view.rs`.
+- Ctrl+R lists the functions, classes and headings of the file.
+- Ctrl+T finds a function or a class anywhere in the folder.
+- Ctrl+G goes to a line.

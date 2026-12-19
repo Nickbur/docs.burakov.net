@@ -1,0 +1,49 @@
+---
+title: "Playlist & radio"
+description: "Add, sort, search and queue tracks in Bitstream, save playlists, delete files and listen to internet radio."
+mode: "wide"
+---
+
+Bitstream has one playlist. It's saved by itself and is there the next time.
+
+## Adding
+
+Drop files or folders on the list, or use **Add** below it. A folder brings everything inside it that Bitstream
+plays, folders within it included. Dropped on a row, they go before that row; dropped on the player itself, they go
+to the end and play.
+
+A file that is in the list already isn't added again: it's selected, or played. Adding the same folder later brings
+only what is new.
+
+## Moving around
+
+| To | Do |
+| --- | --- |
+| Find a track | Press J or Ctrl+F and type. Every word has to be in the title or the file name. Enter plays the first match, Esc shows the whole list |
+| Change the order | Drag the rows, or use **Sort**: by title, file name or path, shuffled or reversed |
+| Play something next | Select it and press Q. The number in brackets is its place in the queue; Q again takes it out |
+| Select | Click with Ctrl or Shift, or use **Select** |
+| Take it out of the list | Del, or **Remove**. Missing files can be removed all at once |
+
+With a search open, selecting and removing only touch the rows you see.
+
+## The menu of a track
+
+A right click has File info, Queue, the path and the name for the clipboard, **Show in Explorer** (**Show in
+Finder**), **Remove from playlist** and **Delete from disk**. Deleting asks first and moves the file to the Recycle
+Bin or the Trash. A track of a CUE sheet can't be deleted, because its file holds the whole album.
+
+## Saving a playlist
+
+**List** saves and opens M3U, M3U8 and PLS files. Opening one replaces the playlist. Paths below the folder of the
+file are written relative to it, so a playlist can move along with its music.
+
+## Internet radio
+
+Press Ctrl+L and paste the address of a stream. `http`, `https` and HLS work. The title shows the song the station
+names. When the connection drops, Bitstream tries again several times by itself, and Play tries once more.
+
+## When a track can't play
+
+A track that fails is shown in red with the reason in the title. One that came up by itself is passed over; one you
+chose stays, so you can read what's wrong.

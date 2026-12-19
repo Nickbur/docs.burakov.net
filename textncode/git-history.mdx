@@ -1,0 +1,52 @@
+---
+title: "Git Graph & history"
+description: 'Read the graph of all branches, the history of a file, a folder or a line, see who changed a line, and find a lost commit.'
+mode: "wide"
+---
+
+## Git Graph
+
+Ctrl+Shift+H or **Git Graph** in the status bar opens the commits of all branches with their lanes, branches, tags,
+authors and dates. It loads the newest ones first and the rest while you scroll, so a long history opens at once.
+
+A click on a commit shows its message and its files; a click on a file compares it with the version before. Ctrl
+(Cmd on macOS) and a click on a second commit compares the two.
+
+The list on top chooses one branch, and the field beside it looks for words of the message or an author. **Filter**
+narrows the graph to an author, to some days or to a file or folder, where `*` stands for anything. Each of these
+stands beside the button while it is on and goes away with a click.
+
+The menu of a commit:
+
+- check it out, start a branch or a tag here
+- cherry-pick or revert it
+- reset the branch to it: **Soft** keeps the files and the index, **Mixed** keeps the files, **Hard** loses the
+  changes and asks for the name of the branch when commits would be left behind
+- start an interactive rebase from it
+- copy its hash or its message
+
+## The history of a file, a folder or lines
+
+**History of this file** (Alt+Shift+H) shows the commits that touched it on the left, with the lines they added and
+removed, and on the right what the chosen one did. Renames are followed. Up and Down leaf through the versions.
+
+**History of this line** (Alt+H) does the same for the line of the caret or the selected lines, and shows only
+those lines.
+
+In both you compare any two versions, or one with your text as it is now. A version opens as a tab that can't be
+changed, and **Go back to this version** puts it in place of the file after a question. The menu of a folder in the
+tree has the history of the folder.
+
+## Who changed this line
+
+Pale text behind the current line names the author, the date and the commit. Rest the pointer on it for the whole
+message, with buttons for the changes, the history of the line, Git Graph and the hash. **Author of the line** in
+Settings turns it off.
+
+**Toggle blame** (Ctrl+Alt+B) shows author and date for every line at once.
+
+## The way back
+
+**Where HEAD was (reflog)** in the palette lists where your branch stood after every commit, merge, reset and
+rebase, the newest first. A commit that is on no branch any more is found here. **Reset to here** takes the branch
+back to it.

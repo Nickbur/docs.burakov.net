@@ -1,0 +1,34 @@
+---
+title: "Formats"
+description: "The 168 file extensions Bitstream plays, CUE sheets, files with several songs, and what it can't play."
+mode: "wide"
+---
+
+| Kind | Formats |
+| --- | --- |
+| Common | MP3, AAC and M4A, FLAC, ALAC, Vorbis, Opus, WMA (Pro and Lossless too), APE, WavPack, Musepack, TTA, WAV, AIFF, DSD (DSF and DFF) |
+| Surround and video | AC3, E-AC3, DTS and DTS-HD MA, TrueHD, the sound of video files |
+| Trackers | MOD, XM, S3M, IT, MPTM, MO3, 669, MED, OKT and the other tracker formats |
+| Game consoles | NSF, NSFE, SPC, SP2, GBS, VGM, VGZ, GYM, HES, KSS, AY, SAP |
+| Game audio | ADX, HCA, BRSTM, BCSTM, BFSTM, FSB, Wwise, XWB, AWB and the others vgmstream reads |
+| MIDI | MID, MIDI, KAR and RMI, played with the GeneralUser GS SoundFont that comes along |
+| Playlists | M3U, M3U8, PLS, CUE sheets; internet radio |
+
+Settings, File types has the same list.
+
+## An album in one file
+
+A FLAC or APE with a `.cue` beside it shows as separate tracks with their titles, and they play on into each other
+without a gap. Add the folder or the `.cue`.
+
+## Files with several songs
+
+The soundtrack of a game, a tracker module with subsongs or a bank of sounds gets one row for each song, named from
+the file when it says so.
+
+Game music loops forever. Bitstream plays the loop twice and fades out over 10 seconds. A song whose file gives no
+length plays for 2:30 before the fade.
+
+## What it can't play
+
+SID files, audio CDs, and files with DRM, such as those of music services.

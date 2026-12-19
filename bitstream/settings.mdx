@@ -1,0 +1,71 @@
+---
+title: "Settings & updates"
+description: "Every setting of Bitstream with its default, updates, the menu in Explorer and the command line."
+mode: "wide"
+---
+
+**Settings...** is in the menu at the upper left of the window. Changes apply at once.
+
+## General
+
+| Setting | Default |
+| --- | --- |
+| Always on top | Off |
+| Scale: 75, 85, 100, 125, 150 or 200% | 100% |
+| Track-change card: Always, When the player is hidden, Off | Always |
+| Animated tray icon: the spectrum in the tray or the menu bar | On |
+| Launch at login: starts hidden in the tray | Off |
+
+## Playback
+
+| Setting | Default |
+| --- | --- |
+| Output device | System default |
+| WASAPI exclusive mode (Windows): see [Sound](/bitstream/sound#bit-perfect-output-on-windows) | Off |
+| ReplayGain: Off, Track or Album | Track |
+| Resume after restart: opens the last track where it was, paused | On |
+
+## Visualization
+
+| Setting | Default |
+| --- | --- |
+| Mode: Spectrum, Oscilloscope or Off | Spectrum |
+| Spectrum style: Normal, Fire or Line | Fire |
+| Bands: Thick or Thin | Thick |
+| Peaks | On |
+| Bar falloff and Peak falloff, from Slowest to Fastest | Faster, Medium |
+| Oscilloscope style: Dots, Lines or Solid | Lines |
+
+## Keyboard
+
+The global hotkeys, and the keys of the window to look up. See [Keyboard](/bitstream/keyboard).
+
+## File types
+
+- **Make default player** opens Bitstream's page of Default apps in Windows Settings. Windows lets only you choose,
+  for each type. On a Mac it explains Finder's **Get Info** and **Change All**.
+- **Explorer context menu** adds **Play in Bitstream** and **Add to Bitstream** to audio files. On Windows 11
+  they're under **Show more options**, and Explorer leaves them out when more than 15 files are selected.
+
+A double click on a file in Explorer or Finder adds it to the end of the playlist and plays it. It never clears
+your list.
+
+## Updates
+
+**Check now** in About asks GitHub for a newer version. **Check for updates at launch** does it every time
+Bitstream starts; it's off until you switch it on.
+
+- A copy from the Windows installer, which winget uses too, and the app on macOS show **Install and restart**. The
+  download is checked against the signing key built into Bitstream first.
+- A portable copy, one from Scoop and one you built show **Download**. Update it the way you got it, with
+  `scoop update` for example.
+
+## Command line
+
+| Command | Does |
+| --- | --- |
+| `bitstream file.mp3` | Adds the file and plays it, like a double click |
+| `bitstream --add file.mp3` | Adds it without playing |
+| `bitstream --quit` | Asks a running Bitstream to quit, and waits up to 20 seconds for it |
+
+Bitstream runs once. Starting it again brings up its window.

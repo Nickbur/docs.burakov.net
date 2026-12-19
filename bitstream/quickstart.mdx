@@ -1,0 +1,67 @@
+---
+title: "Quickstart"
+description: "Install Bitstream on Windows or macOS, or build it from source, then add music and make it your default player."
+mode: "wide"
+---
+
+Each release on the [Releases page](https://github.com/Nickbur/bitstream/releases) has an installer for Windows and
+a disk image for each kind of Mac. Until the first release is published, build Bitstream from source (below).
+
+## Install on Windows
+
+Download `Bitstream-win-x64.exe`, about 20 MB, and run it. It installs Bitstream for your account in
+`%LOCALAPPDATA%\Programs\Bitstream`, without administrator rights, adds it to the Start menu and lists it in **Open
+with** for the files it plays. It never takes a type from the player you use now.
+
+The same release is in winget and Scoop:
+
+```powershell
+winget install burakov.Bitstream
+```
+
+```powershell
+scoop bucket add burakov https://github.com/Nickbur/scoop-bucket
+scoop install bitstream
+```
+
+`Bitstream-win-x64-portable.zip` holds the same files without an installer: unpack the folder anywhere and run
+`bitstream.exe`. It registers nothing in Windows.
+
+To remove Bitstream, uninstall it in Settings > Apps. Your playlist and settings stay unless you tick **Delete the
+application data**.
+
+## Install on macOS
+
+Download `Bitstream-mac-arm64.dmg` for a Mac with Apple Silicon, or `Bitstream-mac-x64.dmg` for an Intel Mac, open
+it and drag Bitstream to Applications. Both are signed and notarized. With Homebrew:
+
+```bash
+brew install --cask nickbur/tap/bitstream
+```
+
+## Build from source
+
+Bitstream needs its decoders before it compiles: FFmpeg, libopenmpt, Game_Music_Emu, vgmstream and FluidSynth.
+`BUILD.md` in the [repository](https://github.com/Nickbur/bitstream) has the scripts that fetch or build them, and
+the toolchain for both systems.
+
+## First steps
+
+<Steps>
+    <Step title="Add music">
+        Drop files or a folder on the playlist, or press **Add** below it. The rows are there at once; titles and
+        lengths follow while you listen.
+    </Step>
+    <Step title="Play">
+        Double click a track, or press X. Closing the window hides Bitstream in the tray (the menu bar on a Mac)
+        and the music goes on. **Quit** is in the menu of its icon.
+    </Step>
+    <Step title="Change the display">
+        A click on the spectrum switches to the oscilloscope and off. A right click has its styles.
+    </Step>
+    <Step title="Make it your player">
+        In Settings, File types, press **Make default player**. Windows opens its page for Bitstream, where you
+        choose the types. On a Mac, select an audio file in Finder, open **Get Info**, choose Bitstream under
+        **Open with** and press **Change All**.
+    </Step>
+</Steps>

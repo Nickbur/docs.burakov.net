@@ -1,0 +1,39 @@
+---
+title: "Layers"
+description: "Work with layers in Pixelforge: where they come from, blend modes, order, merging, layers that keep their original, and PSD files."
+mode: "wide"
+---
+
+The lower part of the left panel lists the layers, the top one first. F7 shows and hides it. Brushes, corrections
+and AI tools work on the active layer, whose name is bold.
+
+## Where layers come from
+
+Text, shapes, a watermark or a frame, something you paste, an object you cut out, and **Duplicate layer** (Ctrl+J),
+which takes only the selection when there is one. Ctrl+Shift+N adds an empty one.
+
+## What you can do with them
+
+- Drag a row to change the order, or press Ctrl+] and Ctrl+[.
+- The eye hides a layer, a double click renames it.
+- Opacity and 16 blend modes stand above the list: Normal, Darken, Multiply, Color burn, Lighten, Screen, Color
+  dodge, Add, Overlay, Soft light, Hard light, Difference, Hue, Saturation, Color, Luminosity.
+- Ctrl and a click, or Shift and a click, selects several. **Merge selected layers** (Ctrl+Shift+E) makes them one;
+  with one selected, it merges it with the layer below.
+
+## Layers stay sharp
+
+The **Move** tool (V) moves, scales and turns a layer. The layer remembers its original: make it small and large
+again, and it's as sharp as before, and what went over the edge comes back. Painting on it or applying a filter
+ends that.
+
+Text can be typed over later: click it with the **Text** tool. Once something else was painted on that layer, it's
+a picture.
+
+## PSD files
+
+PSD and PSB files open with their layers, and PSD saves them with names, opacity, blend modes and visibility. Text
+is saved as pixels. A file with adjustment layers or effects, which Pixelforge doesn't have, opens as one picture,
+and the status bar says so. Saving over a file that holds more than you see asks first.
+
+Other formats get the picture as it looks, and the save dialog says so.
