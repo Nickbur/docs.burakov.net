@@ -1,53 +1,53 @@
 ---
 title: "Set up your evening reminder"
-description: "Choose when Proofday reminds you to close the day and how insistent it is, allow notifications, and what to know on the web."
+description: "How Proofday offers the evening reminder, how to set its time and intensity, and what to do when notifications are blocked."
 mode: "wide"
 ---
 
-Proofday reminds you in the evening to close the day. Set it up under **Settings → Evening reminder**.
+## The offer
+
+Proofday asks for the reminder once, on a phone, right after the first day you close there. The question is *Remind you
+in the evening?* with **Remind me** and **Not now**. **Remind me** triggers the system's own request for permission to
+show notifications. **Not now** switches the reminder off, and you can turn it back on in Settings. The question
+doesn't come again on that device.
 
 ## Time and intensity
 
-| Setting | Options | Default |
+Open **Settings > Evening reminder**. The switch **Remind me to close the day** is on by default.
+
+- **Time** is 21:00 by default.
+- **Intensity** sets how many reminders come if the day is still open:
+
+| Intensity | Reminders, in minutes after your time | Count |
 | --- | --- | --- |
-| **Daily reminder** | On / Off | On |
-| **Time** | Any time | 21:00 |
-| **Intensity** | Gentle, Firm, Relentless | Gentle |
+| **Gentle** (default) | 0 | 1 |
+| **Firm** | 0, 45, 90 | 3 |
+| **Relentless** | 0, 30, 60, 90, 120, 150 | 6 |
 
-The intensity decides how many reminders you get if the day is still open:
+A reminder that would fall at midnight or later is skipped. The first one says *Close your day* and *What did you get
+done today?* The follow-ups say *The day is still open. One line before midnight wins it.* Tapping one opens Today.
 
-| Intensity | Reminders (minutes after your time) |
-| --- | --- |
-| **Gentle** | 0 — one reminder |
-| **Firm** | 0, 45, 90 |
-| **Relentless** | 0, 30, 60, 90, 120, 150 |
+No reminder comes on a day that is already won or planned as a rest day. Closing the day cancels the rest of that
+evening's reminders on the phone you closed it on.
 
-Reminders that would fall after midnight are skipped. The first one says *Take 60 seconds — what did
-you get done today?*; follow-ups say *Still open — log today's win before midnight.* Tapping one opens
-**Today**.
+## If notifications are off
 
-## Allow notifications
+When notifications are blocked, Settings says *Notifications are off for Proofday, so the reminder can't be shown.* If
+the system still lets the app ask, an **Allow** button appears next to it. Once the system has refused, allow
+notifications for Proofday in your phone's or browser's settings.
 
-Proofday asks for permission to send notifications right after you first sign in. If you declined, you'll
-see *Notifications are off — enable them to get your evening nudge.* when you change a reminder setting —
-allow notifications for Proofday in your phone's or browser's settings.
+## On a phone
 
-## How reminders are scheduled
+The reminders are scheduled on the device itself, for the coming 7 days, and they come with the app closed. Opening the
+app, closing a day and changing a setting or the language schedule them again. If you don't open Proofday on that phone
+for more than a week, they run out until you do. On Android they use their own **Evening reminder** notification
+channel.
 
-- On iPhone and Android, reminders are scheduled **on your phone** for the next 7 days and refreshed every
-    time you open the app. If you don't open Proofday on that phone for more than a week, they run out until
-    you do.
-- **Closing the day** stops the rest of that evening's reminders. Web reminders stop wherever you closed the
-    day; a phone keeps its own reminders until you open the app on it.
-- On Android, reminders use their own **Daily reminder** notification channel.
+Android 14 and later hold an app's reminders back for up to an hour to save the battery, and several can then come at
+once. Settings says so under the time: *Android may show the reminder up to an hour late.* Tap **Show on time** next to
+it and allow alarms and reminders for Proofday.
 
 ## On the web
 
-In the browser, reminders arrive as notifications even when Proofday isn't open in a tab, as long as your
-browser allows notifications for proofday.burakov.net. They use the same time and intensity, and stop once
-the day is closed.
-
-<Note>
-    Proofday never sends reminders by email. If you never allow notifications, everything still works — you
-    just close the day when you open the app.
-</Note>
+In a browser the reminder comes only while Proofday is open in a tab. Nothing arrives once the tab is closed. Use the
+phone app if you want the reminder with the app closed.

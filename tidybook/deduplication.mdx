@@ -4,44 +4,52 @@ description: "How Tidybook finds duplicate contacts, what a merge keeps, and how
 mode: "wide"
 ---
 
-Tidybook looks for duplicates all the time and lists them in the **Duplicates** tab. It never merges anything on its
-own — you review every group.
+Tidybook looks for duplicates all the time and lists them in the **Duplicates** tab. Nothing is merged until you press
+**Merge**.
 
-## How duplicates are found
+Seeing the groups is free. Merging comes with the [one-time purchase](/tidybook/pricing).
 
-Two contacts belong to the same group when they share:
+## What counts as a duplicate
 
-- the **same phone number** — compared in international format, so `050 123 45 67` and `+380 50 123 4567` match; or
-- the **same email address**, ignoring capital letters.
+Contacts belong to one group when they share
 
-Matches chain together: if A shares a number with B, and B shares an email with C, all three form one group.
+- a phone number, compared in international format, so `050 123 45 67` and `+380 50 123 4567` match, or
+- an email address, with capital letters ignored.
 
-**Names alone never count.** Two different people called "Alex Smith" stay separate — that's the mistake that loses
-contacts, and Tidybook won't make it.
+Short numbers, such as an office extension or `112`, are left out: many people can share one.
+
+Groups chain together: if A shares a number with B, and B shares an email with C, all three are in one group.
+
+A name alone never counts. Two people called Alex Smith stay separate.
 
 ## Review a group
 
-The **Contacts** tab shows a banner when duplicates are waiting. In **Duplicates**, each group shows how many contacts
-it holds, what they share, and each one's name, phone and email. The largest groups come first.
+Each group says what its contacts share and shows what tells them apart: every number and address, the job, the
+birthday, and where each contact came from.
 
-- **Merge** — combine the group into one contact.
-- **Not duplicates** — dismiss the group; the contacts stay as they are.
+- **Merge** makes one contact of the group.
+- **Not duplicates** tells Tidybook these are different people. It doesn't suggest them again, on any of your devices.
+    **Undo** in the notice takes that back.
+- **Merge all**, shown when there are several groups, merges every group in the list after you confirm.
 
 ## What a merge keeps
 
-| Part of the contact | Result |
+| Part | Result |
 | --- | --- |
-| Phones, emails, addresses, websites | **All** of them, from every contact, without repeats |
+| Phones, emails, addresses, websites | All of them, from every contact, without repeats |
 | Name | The fullest version |
 | Nickname, company, birthday, photo | The first one found |
-| Notes | Combined |
-| Sources | All of them, so push-back still knows where the contact came from |
+| Notes | Put together |
+| Fields Tidybook keeps but doesn't show | All of them |
+| Sources | All of them, so a push back replaces the copies there instead of adding one more |
 
-## Undo
+## Undo a merge
 
-Merged by mistake? Tap **Undo** on the confirmation that appears right after merging, and the original contacts come
-back as they were.
+**Undo** in the notice right after merging brings the originals back. Later, open the merged contact: it says
+**Merged from 3 contacts** and has **Undo the merge**. There's no time limit. Edits you made to the contact after the
+merge are lost when it's split, and Tidybook says so before it does it.
 
-<Note>
-    Duplicate matching runs on your device. With Sync on, your other devices receive only the merged result.
-</Note>
+If one device merged contacts while another, offline, edited one of them, the edit ends up in the merged contact.
+
+Undoing one merge takes you back one step. If you merge a contact that was merged before, the earlier originals are no
+longer kept.

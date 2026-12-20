@@ -1,75 +1,96 @@
 ---
 title: "Sync & encryption"
-description: "How Tidybook keeps one address book on all your devices, how edits from different devices combine, and the two levels of encryption — default and the zero-knowledge passphrase lock."
+description: "How Tidybook keeps one address book on all your devices, how edits combine, backups, and who holds the key."
 mode: "wide"
 ---
 
-With the [Sync plan](/tidybook/pricing), your book stays the same on your phone, tablet and the web. Each device keeps
-its own full copy, so Tidybook works offline and syncs whenever it's online.
+With the [Sync plan](/tidybook/pricing) your book is the same on your phone, tablet and the web. Each device keeps its
+own full copy, so Tidybook works offline and catches up when there's a connection.
 
 ## Turn it on
 
-Sign in from the menu with the same account on each device, and subscribe to **Sync**. If you built a book before
-signing in, it's kept and added to your account — anything that matches contacts already there shows up in
-**Duplicates**.
+Sign in with the same account on each device and choose **Sync** on the **Plans** screen. A book you built before
+signing in is kept and added to the account. What matches contacts already there shows up in **Duplicates**.
 
-## When it syncs
-
-Automatically — shortly after every change, when you open the app, and when your connection comes back. A spinner in
-the **Contacts** header shows that a sync is running. There's nothing to press.
+Sync runs by itself: a moment after a change, when the app opens, when the connection comes back, and once a minute
+while the app is open. A large first sync shows how far it got: *Synced 120 of 500*.
 
 ## How edits combine
 
-Tidybook merges changes **field by field**, so edits from two devices don't overwrite each other:
+Tidybook keeps a contact as separate fields, so edits made on two devices don't overwrite each other.
 
 | What changed | Result |
 | --- | --- |
-| Different fields of the same contact | Both changes are kept. |
-| The same single field (name, company, birthday, note, photo) | The most recent edit wins. |
-| Lists — phones, emails, addresses, websites | Additions from every device are kept. If one device adds a number while another removes it, the number **stays**. |
-| A contact deleted on one device | It's deleted everywhere, even if another device edited it meanwhile. |
+| Different fields of one contact | Both edits stay. |
+| The same field: name, company, birthday, note, photo | The later edit wins. |
+| Phones, emails, addresses, websites | Whatever was added on any device stays. If one device adds a number while another removes it, the number stays. |
+| A contact was deleted on one device | It's deleted everywhere, even if another device edited it meanwhile. |
 
-You never see a "which version wins?" dialog.
+Tidybook never asks which version should win.
 
 ## Encryption
 
-Every contact is encrypted on your device with **AES-256-GCM** before it's uploaded. Tidybook's server stores and
-relays these sealed records to your other devices.
+Each contact is encrypted on your device with AES-256-GCM before it's uploaded. The server stores and passes on the
+encrypted records. It also sees how many contacts you have and when each one changed.
 
-You choose between two levels of protection on the **Encryption** screen:
+The copy on your device is encrypted as well. Its key is held by the phone's own key store, or by the browser on the
+web.
 
-| | Default | Passphrase lock |
+Who can open the synced book depends on who has the key. The **Encryption** screen offers two ways.
+
+| | The account holds the key | Passphrase lock |
 | --- | --- | --- |
-| **Who holds the key** | Your account keeps it, so a new device gets it when you sign in | Only you — it's derived from your passphrase |
-| **New device** | Just sign in | Sign in, then enter your passphrase |
-| **Forgot your passphrase?** | — | Your synced book **can't be decrypted** by anyone |
-| **Zero-knowledge** | No — the key is recoverable through your account | Yes |
+| **New device** | Opens the book after you sign in | Asks for the passphrase once |
+| **Forgot the passphrase** | There is none | The recovery code sets a new one |
+| **Can I, the developer, read the book?** | Technically yes: the key is on my server | No |
 
-### Passphrase lock
+### The passphrase lock
 
 <Steps>
-    <Step title="Make a backup first">
-        Export your book as a [vCard file](/tidybook/export-and-share). It's your safety net if you ever lose the
-        passphrase.
+    <Step title="Keep a copy">
+        Export the book as a [vCard file](/tidybook/export-and-share). It's your way out if you lose both the
+        passphrase and the code.
     </Step>
     <Step title="Set the passphrase">
-        On **Encryption**, tap **Set passphrase lock** and enter a passphrase of at least 8 characters, twice.
+        On **Encryption**, enter a passphrase of at least 8 characters, twice, and turn on the lock.
     </Step>
-    <Step title="Unlock on each device">
-        Each device asks for the passphrase before it syncs. Until you unlock, the device keeps working with its own
-        copy and syncs once unlocked.
+    <Step title="Save the recovery code">
+        Tidybook shows the code once. Write it down or put it in a password manager.
+    </Step>
+    <Step title="Enter the passphrase on your other devices">
+        Each device asks once and then keeps the book open until you log out. Until then it works with its own copy
+        and doesn't sync.
     </Step>
 </Steps>
 
-To remove the lock, unlock first, then tap **Remove passphrase lock**.
+Turning on the lock makes a new key, and all contacts are encrypted again with it. The key the server saw before opens
+nothing that's stored from then on, and earlier backups are deleted, because they were made with the old key.
+
+Forgot the passphrase? Tap **Forgot the passphrase?**, enter the recovery code and choose a new passphrase. You get a
+new code with it, and the old one stops working. On an unlocked device you can change the passphrase or turn the lock
+off at any time.
 
 <Warning>
-    With the passphrase lock on, nobody — including Tidybook — can recover your synced book without the passphrase.
-    Keep a vCard export somewhere safe.
+    Without the passphrase and without the recovery code nobody can open the synced book, me included. What's left
+    then is the copy on a device that's still unlocked, or your vCard file.
 </Warning>
+
+## Backups
+
+With Sync the server keeps the encrypted state of your book at the end of each day on which it changed, for 30 days.
+
+Open **Import**, then **Backups**, and tap a day. Tidybook compares it with the book of today and shows which deleted
+contacts would come back and which changed ones would get the content they had. Uncheck what you don't want and
+restore the rest. Contacts you added after that day stay.
+
+## When Sync ends
+
+If the plan runs out, each device keeps its book and goes on working. The last synced book can still be downloaded to
+your devices, also to a new one, but new changes aren't uploaded. Backups can be opened, restoring them needs the
+plan. Connected accounts and push-back wait until you subscribe again.
 
 ## Logging out
 
-**Log out** asks you to confirm, then tries to sync your latest changes first. If some still can't be saved — usually
-because you're offline — it tells you how many would be lost, and you can stay or choose **Log out anyway**. Logging
-out removes your book from that device; everything that had synced comes back when you sign in again.
+**Log out** asks first and tries to upload your latest changes. If some contacts exist only on this device, it says
+how many, and you can stay. Logging out removes the book, **My card** and the CardDAV passwords from the device. Sign
+in again and the synced book comes back.

@@ -1,48 +1,49 @@
 ---
 title: "FAQ"
-description: "Common questions about Tidybook — platforms, accounts, your phone's contacts, importing from other services, privacy, backups and pricing."
+description: "Common questions about Tidybook: your phone's contacts, other services, privacy, backups and price."
 mode: "wide"
 ---
 
 <AccordionGroup>
-    <Accordion title="Which platforms does it run on?">
-        iPhone, Android and the web ([tidybook.burakov.net](https://tidybook.burakov.net)). With Sync, your book is the
-        same on all of them.
-    </Accordion>
-    <Accordion title="Do I need an account?">
-        No — everything on one device works without one. You need an account for Sync, connected accounts and
-        push-back. See [Account & privacy](/tidybook/accounts-and-privacy).
-    </Accordion>
     <Accordion title="Does Tidybook change my phone's contacts?">
-        Only when you [push changes back](/tidybook/push-back), after a preview you confirm. Importing only reads them.
+        Only when you [push to the phone](/tidybook/push-back) and confirm the preview. Importing reads them and
+        nothing else.
     </Accordion>
     <Accordion title="Can I bring in contacts from Google, iCloud or Outlook?">
-        Google: connect your account directly. iCloud and other CardDAV services: connect them with an app-specific
-        password — see [Connect Google & CardDAV](/tidybook/connected-accounts). Outlook and anything else: export a
-        vCard (`.vcf`) and import the file.
+        Google: connect the account. iCloud, Fastmail, Nextcloud and other CardDAV services: connect them with an app
+        password. Both are in [Connect Google & CardDAV](/tidybook/connected-accounts). Outlook: export a CSV or vCard
+        file from it and import the file.
+    </Accordion>
+    <Accordion title="What happens if I import the same file twice?">
+        Nothing is doubled. Tidybook recognizes the contacts, adds what's new and takes over what changed in the file.
+        Your own edits stay. See [Importing again](/tidybook/importing#importing-again).
     </Accordion>
     <Accordion title="Will it merge two different people with the same name?">
-        No. Contacts are matched only by the same phone number or email address, and you confirm every merge. See
-        [Find and merge duplicates](/tidybook/deduplication).
+        No. Contacts are grouped by a shared phone number or email, and you confirm every merge.
     </Accordion>
     <Accordion title="Why did my phone numbers change format?">
-        Tidybook stores every number in international format (for example `+380501234567`), using your region for
-        local numbers. That's what lets the same number match across sources.
+        Tidybook keeps numbers in international format, such as `+380501234567`, and reads numbers without a country
+        code as numbers of the country most of your contacts are in. That's how one number matches wherever it came
+        from.
     </Accordion>
-    <Accordion title="Can Tidybook read my contacts?">
-        Synced contacts are encrypted on your device. In default mode your account holds the key so you can recover the
-        book on a new device; turn on the **passphrase lock** and only you can decrypt it. See
-        [Sync & encryption](/tidybook/sync-and-encryption#encryption).
+    <Accordion title="Can you read my contacts?">
+        Without Sync they never leave your device. With Sync they're encrypted on the device, and by default the key
+        is on my server, so technically I could. Turn on the
+        [passphrase lock](/tidybook/sync-and-encryption#the-passphrase-lock) and I can't.
     </Accordion>
-    <Accordion title="What if I forget my passphrase?">
-        Your synced book can't be decrypted — that's what zero-knowledge means. The copies on your devices and any vCard
-        exports are unaffected, so keep an export somewhere safe.
+    <Accordion title="I forgot my passphrase. Now what?">
+        Use the recovery code you got when you set it. Without the code, the synced book can't be opened. A device
+        that's still unlocked can set a new passphrase, and a vCard file can be imported into a new book.
     </Accordion>
-    <Accordion title="How do I back up my contacts?">
-        Export them as **vCard** — a plain file that belongs to you and opens anywhere. See
-        [Export & share](/tidybook/export-and-share).
+    <Accordion title="I lost the recovery code, but I know the passphrase">
+        Change the passphrase on the **Encryption** screen. You get a new recovery code, and the old one stops working.
     </Accordion>
-    <Accordion title="What does it cost?">
-        **$9.99** once for every on-device feature, and **$7.99 / year** for Sync. See [Pricing](/tidybook/pricing).
+    <Accordion title="I deleted a contact by mistake">
+        With Sync, open **Import > Backups**, choose a day when the contact was there and restore it alone. Without
+        Sync, import the source it came from as a vCard file, or add it again by hand.
+    </Accordion>
+    <Accordion title="Is it a subscription?">
+        Not unless you want sync. Importing, editing and finding duplicates are free, merging and export cost $9.99
+        once, and only the [Sync plan](/tidybook/pricing) is yearly.
     </Accordion>
 </AccordionGroup>

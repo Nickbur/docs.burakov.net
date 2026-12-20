@@ -1,60 +1,56 @@
 ---
 title: "Account & privacy"
-description: "How you sign in to Tidybook, using it without an account, what's stored on your device and on the server, permissions, the app lock, and exporting or deleting your data."
+description: "Using Tidybook without an account, what is stored on your device and on the server, permissions, the app lock, and exporting or deleting your data."
 mode: "wide"
 ---
 
-## Using Tidybook without an account
+## Without an account
 
-Importing, merging duplicates, editing, exporting and your QR card all work **without an account**, on one device.
-Your book stays on that device. An account is needed for [Sync](/tidybook/sync-and-encryption) and the features that
-come with it.
+Importing, editing, searching and finding duplicates work on one device with no account, and the book stays on that
+device. On iPhone and Android you can also buy the one-time plan without an account.
+[Sync](/tidybook/sync-and-encryption), connected accounts and purchases on the web need one.
 
 ## Your account
 
-Sign in with your **email and a one-time code** — no password. On iPhone you can also use **Sign in with Apple**, and
-you can sign in with Google. It's one account across the apps at [burakov.net](https://burakov.net), but each app's
-data is kept separate.
+Sign in with your email and a one-time code, with Google, or on iPhone with Apple. There's no password. It's one
+account across the apps at [burakov.net](https://burakov.net), and each app's data is kept apart.
 
-When you sign in for the first time, the book you built without an account is added to your account.
+The book you built before signing in is added to your account at the first sign-in.
 
 ## What's stored where
 
-| On your device | On the server (with Sync) |
+| On your device | On the server, with Sync |
 | --- | --- |
-| Your full address book | Each contact, **encrypted on your device** (AES-256-GCM) |
-| My card | Your encryption key — held for you in default mode, or sealed by your passphrase with the lock on |
-| Settings | Your account (email, name) and this app's language |
+| The whole address book, encrypted | Each contact, encrypted on your device |
+| **My card** | Earlier states of your contacts for 30 days, encrypted the same way |
+| CardDAV addresses, user names and passwords, in protected storage | The key to the book, or with the [passphrase lock](/tidybook/sync-and-encryption#the-passphrase-lock) a locked copy only you can open |
+| Settings | For a connected Google account: its address and Google's permission, encrypted |
+| | Your account (email, name) and this app's language |
 
-Contacts are encrypted before they leave your device. In default mode your account can recover the key, so this
-isn't zero-knowledge; with the **passphrase lock**, only you can decrypt them. See
-[Sync & encryption](/tidybook/sync-and-encryption#encryption).
-
-Your data isn't sold or used for ads.
+Contacts from Google and CardDAV go straight to your device and don't pass through the server unencrypted. Your data
+isn't sold or used for ads. The full text is in the [Privacy Policy](https://burakov.net/projects/tidybook/privacy).
 
 ## Permissions
 
-| Permission | Why |
+| Permission | When it's asked for |
 | --- | --- |
-| **Contacts — read** | To import your phone's address book. |
-| **Contacts — change** | Only when you [push changes back](/tidybook/push-back) to your phone. |
-| **Face ID / fingerprint** | Only if you turn on the app lock. |
+| **Contacts**, reading | At the first import from the phone |
+| **Contacts**, changing | At the first [push back](/tidybook/push-back) to the phone |
+| **Face ID / fingerprint** | When you turn on the app lock |
+| **NFC** | When you write **My card** to a tag |
 
 ## Lock the app
 
-On iPhone and Android, turn on **Settings → Privacy & security → Lock with Face ID / fingerprint**. Tidybook then
-asks for your face or fingerprint when it opens and after 5 minutes in the background (on iPhone your device passcode
-works too). The check is done by your phone itself — nothing about your face or fingerprint reaches the app or our
-servers.
+On iPhone and Android, turn on **Settings > Privacy & security > Lock with Face ID / fingerprint**. Tidybook then asks
+for your face or fingerprint when it opens and after 5 minutes in the background. On iPhone the device passcode works
+too. The check is done by the phone, and nothing about your face or fingerprint reaches the app.
 
 ## Export or delete your data
 
-- **Your contacts:** export them as vCard or CSV at any time — see [Export & share](/tidybook/export-and-share).
-- **Account data:** in the app, **Account → Account settings → Export my data** gives you one file with your account
-    and your Tidybook data; in your account on burakov.net, **Account → Data & deletion → Download my data** gives you
-    one file with your data from every app. Tidybook contacts in either file are still encrypted — use the vCard
-    export for a readable copy.
-- **Delete account** in the app (same screen), or **Delete my account** on burakov.net, removes your data from
-    **every** app on the account. You can restore it within
-    **30 days** by signing in again; after that it's gone for good. Your local book and any exports stay on your
-    devices until you remove them.
+- The contacts: export them as vCard or CSV. See [Export & share](/tidybook/export-and-share).
+- The account: **Account > Account settings > Export my data** in the app gives you one file with your account and
+    your Tidybook data. On burakov.net, **Account > Data & deletion > Download my data** gives you the data of every
+    app. Contacts in these files are still encrypted, so use the vCard export for a copy you can read.
+- **Delete account** in the app, or **Delete my account** on burakov.net, deletes your data from every app on the
+    account. For 30 days you can bring it back by signing in. After that it's gone, and the permission of a connected
+    Google account is withdrawn at Google. Files you exported stay where you saved them.

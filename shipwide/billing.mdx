@@ -43,7 +43,7 @@ in the future. There is **no consumable/credit ledger** — deliberately out of 
 | `VITE_REVENUECAT_WEB_KEY` | RevenueCat Web public key — used on web **and** Tauri desktop (the engine behind it — Web Billing/Stripe or Paddle — is a dashboard choice) |
 | `VITE_REVENUECAT_ENTITLEMENT_ID` | The entitlement premium features gate on (default `pro`) |
 | `VITE_REVENUECAT_MOCK` | `true` = fake billing provider (see Mock mode) |
-| `VITE_BILLING_MANAGE_URL` | Where web-billing subscribers manage their plan — your engine's customer portal or your site's account page; the subscription screen's "Manage billing" button opens it. Optional — unset shows a plain hint. The button follows the store the plan was bought in: an App Store or Google Play plan opens that store's own settings on any device, a promotional grant shows no button |
+| `VITE_BILLING_MANAGE_URL` | Where web-billing subscribers manage their plan when the billing service names no page of its own. "Manage billing" opens the page the billing service gives for the very subscription first (RevenueCat's `managementURL`: the Paddle customer portal, where the plan can be cancelled), this one otherwise. Optional — unset with no such page shows a plain hint. The button follows the store the plan was bought in: an App Store or Google Play plan opens that store's own settings on any device, a promotional grant shows no button |
 
 **API (`shipwide_api`, `.env`)**
 
@@ -51,6 +51,7 @@ in the future. There is **no consumable/credit ledger** — deliberately out of 
 |---|---|
 | `REVENUECAT_WEBHOOK_AUTH` | Shared secret the webhook must present in its `Authorization` header |
 | `REVENUECAT_SECRET_KEY` | *(optional)* enables `POST /sync` and granting or revoking a free period from the admin panel |
+| `PADDLE_API_KEY`, `PADDLE_ENVIRONMENT` | *(optional, web sales through Paddle)* a deleted account's Paddle subscription stops renewing; see [When an account is deleted](#when-an-account-is-deleted) |
 
 Product ids never appear in code — the paywall lists whatever packages your current RevenueCat
 offering holds. The entitlement id is `pro` on both sides: `VITE_REVENUECAT_ENTITLEMENT_ID` in the
@@ -116,7 +117,10 @@ On the client (paths under `shipwide_app/src/`):
     The store's last known plan is persisted (encrypted, `services/localStorage/subscription.ts`), so
     an offline start applies it too; sign-out forgets it. When billing is configured it also configures
     the SDK and mirrors auth (`logIn`/`logOut` with the immutable `user.id`); the SDK only buys and
-    restores. The latest auth change wins: a sign-out cancels a load still in flight, so a previous
+    restores. `getOfferings()`, `purchase()` and `restore()` throw when the store fails or doesn't answer, so the
+    paywall says so and never claims there are no plans or nothing to restore. Whom a purchase belongs to is
+    `subscriptionStore.buyerId` (the signed-in user; nobody on a self-hosted instance), and the paywall waits for
+    billing to start before it asks for the plans, so a link or a reload straight to it still lists them. The latest auth change wins: a sign-out cancels a load still in flight, so a previous
     account's entitlements never land after it.
 - Reference UI — `views/pages/subscription/Subscription.vue` (paywall + manage in one, opened from
     Settings) and `PremiumExample.vue` at `/subscription/premium-example` (client + server gating).
@@ -148,6 +152,19 @@ save into a silent no-op.
     no last known plan kept on the device, every user passes, so a paying user is never blocked on a
     cold start. It gates the UI only; enforce paid limits on the server with `requireEntitlement`.
 </Note>
+
+## When an account is deleted
+
+A subscription bought on the web through Paddle stops renewing when its account is deleted, and runs to the end of the
+period already paid: nothing is refunded. RevenueCat can't cancel a Paddle subscription, so the API asks Paddle itself
+(`modules/subscriptions/subscriptions.webCancel.ts`), with a server-side Paddle key that may read transactions and
+subscriptions and write subscriptions (`PADDLE_API_KEY`, `PADDLE_ENVIRONMENT`). A cancel Paddle didn't answer is tried
+again on every purge run, and the account isn't erased until it goes through. Restoring the account doesn't resume the
+subscription: the user decides that on the plan's billing page.
+
+App Store and Google Play subscriptions are cancelled by the user in the store, and the deletion screens say so.
+RevenueCat's own Web Billing and Stripe aren't cancelled automatically: if you sell through them, cancel by hand or
+extend `subscriptions.webCancel.ts`, and adjust `account.settings.deleteWarning` in the app.
 
 ## Granting a free period
 

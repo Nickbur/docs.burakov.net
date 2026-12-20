@@ -1,47 +1,38 @@
 ---
 title: "Keep your streak"
-description: "Exactly how Proofday counts your streak, momentum and wins — and how rest days and filled-in days affect them."
+description: "How Proofday counts the streak, momentum and wins, and how rest days and filled-in days affect them."
 mode: "wide"
 ---
 
-The **Today** screen shows three numbers: **Streak**, **Momentum** and **Wins**. Here's exactly how
-each is counted.
+**Today** shows three numbers under the entry: **Streak**, **Momentum** and **Wins**.
 
 ## Streak
 
-Your **streak** counts back from today:
+The streak counts back from today:
 
-- every **won** day adds one;
-- **rest** days — and today, while it's still open — are skipped: they neither add to it nor break it;
-- the first **missed** day ends the count.
+- each won day adds one;
+- rest days are skipped: they add nothing and break nothing;
+- today is skipped while it is still open, so an unfinished today never costs you yesterday's streak;
+- the first missed day ends the count, and so does the day your diary starts.
 
-So a rest day is a pause, not a reset, and an unfinished today never costs you yesterday's streak.
+A day filled in later counts as won, so it can bring a streak back. See [Fill in or fix a past day](/proofday/past-days).
 
 ## Momentum
 
-**Momentum** is the share of your last 30 days that you won:
+Momentum is the share of won days among the days decided in the last 30:
 
-> Momentum = won days ÷ (won days + missed days), over the last 30 days
+```text
+momentum = won days / (won days + missed days)
+```
 
-Rest days and an open today don't count either way, and days before you started using Proofday are
-ignored. It shows 0% until at least one day has been decided. Unlike a streak, one missed day only dips
-it a little — it's the honest picture of your consistency without the all-or-nothing anxiety.
+Rest days, an open today and days before your first entry count on neither side. It reads 0% until at least one day is
+decided, and someone who has only won today starts at 100%. One missed day lowers it a little instead of resetting it.
 
 ## Wins
 
-**Wins** is every day you've ever won — all-time, including days older than the free plan's 30-day
-window.
+Wins is the number of days you have won, all of them: older days locked on the free plan are counted too.
 
-## Staying whole
+## Rest days
 
-<CardGroup cols={2}>
-    <Card title="Fill in a missed day" icon="rotate-left">
-        Forgot to close yesterday? Open it from the **Calendar** and save it — it counts as won, for your
-        streak too. See [Fill in or fix a past day](/proofday/past-days).
-    </Card>
-    <Card title="Take a rest day" icon="mug-hot">
-        On a day off, tap **Take a rest day instead** on Today, or plan it ahead from the **Calendar**. Your
-        streak pauses instead of breaking. See
-        [Close your day](/proofday/close-the-day#take-a-rest-day).
-    </Card>
-</CardGroup>
+A rest day keeps the streak whole. Take one on Today or plan it from the Calendar, see
+[Close your day](/proofday/close-the-day#take-a-rest-day).

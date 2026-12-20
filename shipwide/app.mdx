@@ -115,7 +115,8 @@ single entry point:
     `accountStore` reads every sign-in answer, so a reply without a session is a failed sign-in,
     never a signed-in screen without tokens.
 4. With `VITE_ENABLE_ONBOARDING='true'`, a fresh sign-in goes through onboarding. It holds only
-    real steps: an offer to allow notifications (left out when they already are), then the
+    real steps: an offer to allow notifications (left out when they already are, or when the build has no
+    push), then the
     username (live availability check; the API enforces a 30-day cooldown between changes).
     Without it, the auto-generated username from the email stays.
 
@@ -442,6 +443,10 @@ error, it just reads `undefined`.
     deliberately leaves `webContentsDebuggingEnabled` unset: debug builds (Run from Android Studio /
     Xcode) are inspectable via `chrome://inspect` / Safari Web Inspector, release builds (signed
     bundle / Archive) are not.
+
+    Keep `loggingBehavior` at `'debug'` in all three places of that file too. Capacitor logs every plugin call with its
+    data, session tokens and stored keys included, and its `'production'` value writes that log in release builds as
+    well. `src/build/platformConfig.test.ts` fails the build if it changes.
 </Warning>
 
 ## Environment

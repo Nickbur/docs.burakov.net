@@ -1,63 +1,57 @@
 ---
-title: "Account & privacy"
-description: "How you sign in to Proofday, what it stores and who can read it, which services see what, locking the app, and how to export or delete your data."
+title: "Account and privacy"
+description: "How you sign in to Proofday, what it stores and who can read it, which services receive what, locking the app, and exporting or deleting your data."
 mode: "wide"
 ---
 
 ## Sign in
 
-You sign in with your **email and a 6-digit code** (valid for 10 minutes) — no password. You can also sign
-in with Google, or with **Sign in with Apple** on iPhone. After five wrong codes, the app makes you wait five minutes. It's one
-account across the apps at [burakov.net](https://burakov.net).
+You sign in with your email and a 6-digit code that is valid for 10 minutes. There is no password. You can also sign in
+with Google, or with Sign in with Apple on iPhone. After five wrong codes the code stops working and you request a new
+one. It's one account across the apps at [burakov.net](https://burakov.net).
 
 ## What Proofday stores
 
-Your **entries** — each day's text, mood and status — are saved on your device first, then synced to the
-server and tied to your account. That's what lets your journal follow you across devices, and what the
-AI reads when you generate a report. Generated **reports** are kept on the server too.
+Your entries, meaning each day's text, mood and status, are saved on your device first, then synced to the server and
+tied to your account. That is how the diary follows you between devices, and it is what the AI reads when you ask for a
+report. The reports you write are kept on the server too.
 
-<Note>
-    Proofday is **not** end-to-end encrypted. Your entries are stored readable on the server so they can
-    sync and be used for your AI reports, and the service's operator can access them when needed to run
-    the service or answer a support request. They're never shared, sold or used for advertising.
-</Note>
+Proofday is not end-to-end encrypted. Entries are stored readable on the server so they can sync and feed the reports,
+and I can access them when that is needed to run the service or answer a support request. They are never shared, sold or
+used for advertising.
 
-## Which services see what
+## Which services receive what
 
 | Service | What it receives | When |
 | --- | --- | --- |
-| **An AI provider** | The entries of the week, month or year you're generating a report for | Only when you tap **Generate** (Pro) |
-| **A crash-reporting service** | Error details with an account identifier (not your name or email), your time zone, and occasionally a recording of the app screen with all text masked | Only if **Send crash reports** is on — turn it off in Settings |
-| **A push-notification service** | A device push token linked to your account, so reminders reach this phone or browser | Once you allow notifications |
-| **Google or Apple** | Your sign-in request | Only if you sign in with them |
-| **The App Store, Google Play or the web payment provider** | Your purchase | When you subscribe |
+| An AI provider | The entries of the week, month or year you ask a report for | Only when you tap **Write the report** or **Write again** |
+| A crash-reporting service | Error details with an account identifier (not your name or email), your time zone, and occasionally a recording of the app screen with all text masked | Only while **Send crash reports** is on |
+| A push-notification service | A device token linked to your account | When push notifications are allowed on the device |
+| Google or Apple | Your sign-in request | Only if you sign in with them |
+| The App Store, Google Play or the web payment provider | Your purchase | When you subscribe |
 
-There's no advertising profile and no engagement scoring.
+The evening reminder is made by the app on your device and doesn't go through any of these services.
 
 ## Lock the app
 
-On iPhone and Android you can turn on **Settings → Privacy & security → Lock with Face ID /
-fingerprint**. Proofday then asks for your face or fingerprint when it opens and after 5 minutes in the
-background (on iPhone your device passcode works too; on Android, your fingerprint or face). Turning the
-lock on or off needs a successful check too. The check is done by your phone itself — nothing about your
-face or fingerprint ever reaches the app or our servers.
+On iPhone and Android, **Settings > Privacy & security > Lock with Face ID / fingerprint** asks for it when the app opens
+and after 5 minutes in the background. Turning the lock on or off needs a successful check too. Your phone does the
+check, and the app only learns whether it passed.
 
 ## Export or delete your data
 
-Both are in the app — **Account → Account settings** — and in your account on burakov.net —
-**Account → Data & deletion**:
+Both are in the app under **Account > Account settings**, and on your account at burakov.net under **Account > Data &
+deletion**.
 
-- **Export my data** in the app gives you one file with your account and your Proofday days and
-    reports. On burakov.net, **Export your data → Download my data** gives you one file with your data
-    from every app.
-- **Delete account** (in the app) or **Delete my account** (on burakov.net) signs you out at once and
-    removes your data from **every** app on the account. You can restore it within **30 days** by
-    signing in again; after that it's erased for good.
+- **Export my data** in the app gives you one file with your account and your Proofday days and reports. On burakov.net,
+  **Download my data** gives you one file with your data from every app.
+- **Delete account** in the app, or **Delete my account** on burakov.net, signs you out at once and removes your data
+  from every app on the account. Sign in again within 30 days to restore it. After that it is erased for good.
 
-Sign other devices out in the app under **Account → Active sessions**, or on burakov.net under
-**Account → Security**.
+To sign other devices out, use **Account > Active sessions** in the app, or **Account > Security** on burakov.net.
 
 <Warning>
-    Deleting your account doesn't cancel a subscription bought through the App Store or Google Play.
-    Cancel it there first.
+    Deleting your account doesn't cancel a subscription bought through the App Store or Google Play. Cancel it there
+    first. A subscription bought on the web stops renewing when you delete the account, and runs to the end of the
+    period already paid.
 </Warning>

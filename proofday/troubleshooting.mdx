@@ -1,80 +1,83 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common Proofday problems — missing reminders, days after midnight, sync between devices, locked history, AI reports, sign-in and purchases."
+description: "Fixes for missing reminders, days after midnight, sync between devices, locked history, AI reports, logging out, sign-in messages and purchases."
 mode: "wide"
 ---
 
-## I'm not getting the evening reminder
+## The evening reminder doesn't come
 
-- **Notifications are off** for Proofday in your phone's or browser's settings (for example, you declined the
-    prompt after signing in), or **Daily reminder** is switched off.
-- **On iPhone or Android, you haven't opened the app for over a week.** Reminders are scheduled a week ahead;
-    open Proofday to top them up.
-- **On the web**, notifications are blocked for proofday.burakov.net in your browser, or the browser isn't
-    running.
-- **You closed the day on another device.** A phone keeps its own reminders until you open the app on it.
+- Notifications are off for Proofday in the phone's or browser's settings, or **Remind me to close the day** is off.
+  Tapping **Not now** on the first offer switches the reminder off, so turn it on in **Settings > Evening reminder**.
+- On a phone you haven't opened Proofday for more than a week. The reminders are scheduled a week ahead, and opening the
+  app schedules them again.
+- You use the web and the tab is closed. In a browser the reminder comes only while Proofday is open in a tab.
+- It is late rather than missing. Android 14 and later can hold it back for up to an hour. Tap **Show on time** in
+  **Settings > Evening reminder** to get it at its minute.
+- The day is already won or planned as a rest day, so no reminder is due.
+- You closed the day on another device. A phone keeps its own reminders until you open the app on it.
 
-## I'm writing after midnight and Today shows the wrong day
+## It's after midnight and I wrote about yesterday
 
-The day ends at midnight on your device's clock. To write about yesterday, open yesterday from the
-**Calendar**. If the app was left open overnight, close and reopen it so Today moves to the new date.
+The day ends at midnight on your device's clock. Text you started before midnight and save after it goes to the day you
+started it on, and the page says so. Yesterday's missed entry can be written for 7 days from the **Calendar**.
 
-## An edit didn't show up on my other device
+## A change didn't reach my other device
 
-Both devices need to be online for a moment to sync. If the same day was edited on two devices while one
-was offline, the most recent save wins.
+Both devices must be online for a moment to sync. If you changed the same day on two devices, the later action wins, and
+a device holding unsaved text offers **Keep mine** or **Show the other**. More in [Use it offline and on several devices](/proofday/devices-and-offline).
+
+## The web says Proofday is open in another tab
+
+Only one tab can work at a time. Close the other one, or tap **Use it here** in this tab.
 
 ## My older days are locked
 
-On the free plan you can open the last 30 days. If you have Pro and still see locks, go online and tap
-**Restore purchases** on the subscription screen. See [Pricing](/proofday/pricing).
+The free plan opens the last 30 days. If you have Pro and still see locks, go online and tap **Restore purchases** on the
+Subscription screen. See [Pricing](/proofday/pricing).
 
 ## AI reports
 
 | Message | What to do |
 | --- | --- |
-| *Not enough entries yet for this report — keep logging.* | Week and Month need 1 day with an entry, Brag-doc 3 and Trends 5 in the current year. |
-| *The AI service is unavailable right now. Try again later.* | Try again later. |
-| *Couldn't generate the report. Try again.* | Check your connection. If you've generated a lot today, you may have reached the daily AI allowance — try again tomorrow. |
+| *Too few entries in this period for a report.* | Week and month need 1 day with an entry, the brag-doc 3 and trends 5. |
+| *Today's report limit is used up. Try again tomorrow.* | Wait for tomorrow. The limit is set by the server. |
+| *The AI service doesn't answer. Try again later.* | Try again later. |
+| *Couldn't write the report. Check the connection and try again.* | Check the connection and tap **Write the report** again. |
+| *Couldn't load the report. Check the connection and try again.* | Check the connection and retry. |
+| *Couldn't save the changes. The text is still here, try again.* | Tap **Save** again once you're online. |
 
-Earlier weeks and months stay available in **Proof**; to use your brag-doc outside Proofday, export it. See
-[AI proof](/proofday/ai-proof).
+To keep a report outside Proofday, use **Copy** or **Save as a file**. See [AI proof](/proofday/ai-proof).
 
-## Logging out says changes aren't saved yet
+## Logging out says changes are not saved yet
 
-**Log out** asks you to confirm, then Proofday tries to save your latest entries to your account. *Changes
-not saved yet* means some couldn't reach your account — usually because you're offline. Cancel, go online
-for a moment so Proofday can sync, then log out. **Log out anyway** discards them. Logging out removes
-Proofday's data and scheduled reminders from that device.
+**Log out** asks you to confirm and tries to save your latest entries first. *Changes not saved yet* means some couldn't
+reach your account, usually because you're offline. Cancel, go online for a moment so Proofday can sync, then log out.
+**Log out anyway** discards them.
 
 ## Sign-in messages
 
 | Message | What to do |
 | --- | --- |
-| *Enter your email* | Type the email address you sign in with. |
-| *Invalid email format* | Check the address for typos. |
-| *Couldn't send the code. Please try again.* | Check your connection and tap **Send code** again. |
+| *Enter your email* or *Enter an email like name@example.com.* | Type the address you sign in with. |
+| *Couldn't send the code. Try again.* | Check the connection and tap **Send code** again. |
 | *Enter the 6-digit code from the email.* | Type all six digits of the latest code. |
-| *Incorrect validation code. Please try again.* | Check the latest code in your inbox, or ask for a new one (after 90 seconds). |
-| *That code isn't right. Check it and try again.* | Same — use the most recent code. |
-| *That code has expired. Request a new one.* | Tap **Resend code** and use the new one. |
-| *Too many wrong codes — that code no longer works. Request a new one.* | Tap **Resend code** and type the new code carefully. |
-| *Too many attempts. Please wait N min.* | Wait the time shown, then try again. |
-| *Too many requests. Please wait a moment and try again.* | Wait a moment, then try again. |
-| *We couldn't finish signing you in. Request a new code.* | Tap **Resend code** and sign in with the new one. |
-| *Google sign-in failed. Please try again.* | Try again, or sign in with your email and a code. |
-| *Apple sign-in failed. Please try again.* | Same — or use your email and a code. |
-| *An account with this email already exists. Sign in with the email code.* | Sign in with your email and a code instead. |
-| *This account was deleted. Signing in now restores it…* | Tap **Restore my account** to bring it and your data back, or leave it to be erased. |
-| *Left as it is. The account is still scheduled for deletion.* | Nothing to do. Sign in again within 30 days of the deletion if you change your mind. |
-| *The offer to restore the account has expired. Sign in again.* | Sign in again to get a fresh offer to restore. |
-| *This account no longer exists.* | The account was deleted. Signing in again offers to restore it within 30 days of the deletion; after that, a new, empty account is created. |
-| *You were signed out on another device. Sign in again to continue.* | This device was signed out from **Active sessions** on another one. Sign in again. |
-| *Your session has expired.* / *Your session has ended.* | Sign in again. |
-| *Unable to connect. Please try again later.* | Check your internet connection. |
-| *Internal server error. Please try again later.* | Our server had a problem — try again in a few minutes. |
-| *This app isn't allowed to sign in to this server.* | Update Proofday to the latest version; if it persists, write to support. |
+| *That code isn't right. Check it and try again.* | Use the most recent code in your inbox. A new one can be requested after 90 seconds. |
+| *That code has expired. Request a new one.* | Tap **Resend code**. A code is valid for 10 minutes. |
+| *Too many wrong codes: that code no longer works. Request a new one.* | Tap **Resend code** and type the new code carefully. |
+| *Too many attempts. Wait N min.* or *Too many requests. Wait a moment and try again.* | Wait, then try again. |
+| *Sign-in didn't finish. Request a new code.* | Tap **Resend code** and sign in with it. |
+| *Google sign-in failed. Try again.* or *Apple sign-in failed. Try again.* | Try again, or sign in with email and a code. |
+| *An account with this email already exists. Sign in with the email code.* | Use the email code instead of Google or Apple. |
+| *This account was deleted. Signing in now restores it and cancels the deletion, and your data comes back.* | Tap **Restore my account**. Otherwise the account stays scheduled for deletion. |
+| *The offer to restore the account has expired. Sign in again.* | Sign in again to get a new offer. |
+| *This account no longer exists.* | It was deleted. Signing in within 30 days offers to restore it, and later it starts a new, empty account. |
+| *You were signed out on another device. Sign in again to continue.* | This device was signed out from **Active sessions** elsewhere. Sign in again. |
+| *Your session has expired.* or *Your session has ended.* | Sign in again. |
+| *Unable to connect. Try again later.* | Check your internet connection. |
+| *Internal server error. Try again later.* | The server had a problem. Try again in a few minutes. |
+| *This app isn't allowed to sign in to this server.* | Update Proofday. If it persists, write to support. |
 
-## Still stuck?
+## Still stuck
 
-Write to support from your account on burakov.net — **Account → Support**.
+Open **Support** in the app menu and send a ticket, or write from your account on burakov.net under **Account >
+Support**.

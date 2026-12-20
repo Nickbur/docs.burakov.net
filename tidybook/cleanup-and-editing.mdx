@@ -1,47 +1,44 @@
 ---
 title: "Add, edit and find contacts"
-description: "Search your Tidybook address book, view and share a contact, edit every field, and how Tidybook tidies contacts as you save."
+description: "Search your address book, open and share a contact, edit every field, and what Tidybook tidies when it saves."
 mode: "wide"
 ---
 
 ## Find a contact
 
-**Contacts** lists everyone A–Z. The search bar (*Search name, phone or email*) matches any part of a name, a phone
-number or an email address, and shows how many contacts match.
+**Contacts** lists everyone by name. The search looks through the whole book: names, nicknames, companies, phone
+numbers (digits are enough) and emails. A contact without a name is listed by its company, email or phone.
 
-A contact without a name is listed by its company, then email, then phone number.
+## Open a contact
 
-## View a contact
-
-Tap a contact to see its phones, emails, addresses, websites, birthday and notes, and which sources it came from.
-
-- Tap a **phone number** to call it, or an **email address** to write to it.
-- **Share as vCard** sends the contact to someone through your phone's share sheet, or copies it on the web.
-- **Edit** opens the editor.
+You see every field and where the contact came from. Tap a phone number to call it, an email to write, a website to
+open it. **Share as vCard** sends the contact through your phone's share sheet, or copies it on the web.
 
 ## Add or edit
 
-Tap **+** in **Contacts** for a new contact, or **Edit** on an existing one.
+Tap **+** in **Contacts**, or **Edit** on a contact.
 
 | Section | Fields |
 | --- | --- |
 | **Name** | Name and nickname |
-| **Organization** | Company, title and department |
-| **Phones, Emails, Websites** | As many as you need, each with a label — *mobile*, *home*, *work* or your own |
-| **Addresses** | Street, city, region, postal code and country, with a label |
-| **Birthday** | A date |
+| **Work** | Company, title and department |
+| **Phones, Emails, Websites** | As many as you need, each with a label: *Mobile*, *Home*, *Work*, or your own |
+| **Addresses** | Street, city, region, postal code, country and a label |
+| **Birthday** | Day and month. The year is optional |
 | **Note** | Free text |
 
-Tap **Save**. To remove a contact, tap **Delete contact** in the editor — with Sync on, it's removed from your other
-devices too.
+A contact needs at least a name, a company, a phone or an email. If you leave with unsaved changes, Tidybook asks
+first.
 
-## Tidying on save
+**Delete contact** removes it from the book, with Sync on all your devices. It stays in your phone, Google or CardDAV
+until you [push](/tidybook/push-back) to them. A deleted contact can be brought back from a
+[backup](/tidybook/sync-and-encryption#backups).
 
-Every time a contact is saved — by you, or by an import — Tidybook tidies it:
+## What's tidied on save
 
-- **Phone numbers** are stored in international format (E.164), using your region for numbers written without a
-    country code. The same number then always looks — and matches — the same way.
-- **Emails** are trimmed and lower-cased.
-- **Empty rows** are dropped, and repeated values within the contact are merged.
+- Phone numbers get the international format. A number without a country code is read as a number of the country most
+    of your contacts are in. What isn't a full phone number, such as `112` or `*100#`, stays as you typed it.
+- Emails are trimmed and become lowercase.
+- Empty rows and repeated values are dropped.
 
-Fields that came from a source but don't appear in the editor are left untouched, so editing never loses data.
+Fields that came from a source and aren't in the form stay with the contact.

@@ -1,45 +1,54 @@
 ---
 title: "Import contacts"
-description: "Bring contacts into Tidybook from your phone, vCard and CSV files, or pasted text — what each source brings in, and how nothing gets lost."
+description: "Bring contacts into Tidybook from your phone, vCard and CSV files or pasted text, as often as you like."
 mode: "wide"
 ---
 
-Everything you import lands in **one address book** inside Tidybook. You can import without an account, and as many
-times and from as many sources as you like. All imports are in the **Import** tab.
+Importing is free and needs no account. Everything lands in one address book. All imports are in the **Import** tab.
 
-| Source | Where | Notes |
-| --- | --- | --- |
-| **Your phone's contacts** | **Import phone contacts** *(iPhone and Android)* | Asks for access to your contacts the first time. |
-| **A file** | **Import vCard / CSV** | `.vcf`, `.vcard` or `.csv`. |
-| **Pasted text** | **Paste vCard / CSV text** | Paste a vCard or CSV straight from another app. |
-| **Google** | Connected accounts | Stays connected — see [Connect Google & CardDAV](/tidybook/connected-accounts). |
-| **CardDAV** | Connected accounts | Nextcloud, Fastmail, iCloud and other CardDAV servers — same page. |
+| Source | Notes |
+| --- | --- |
+| **Phone contacts** (iPhone and Android) | Asks for access to your contacts the first time. |
+| **File (vCard, CSV)** | `.vcf`, `.vcard` or `.csv`, also files exported from Google Contacts and Outlook. |
+| **Pasted text** | The text of a vCard or CSV file, pasted from another app. |
+| **Google, CardDAV** | Accounts that stay connected. See [Connect Google & CardDAV](/tidybook/connected-accounts). |
+
+## Importing again
+
+Tidybook remembers every contact a source gave it. Import the same phone or the same file again, and you get:
+
+- new contacts added;
+- contacts that changed at the source updated with what changed there;
+- everything you edited in Tidybook left as you wrote it;
+- contacts you deleted in Tidybook left deleted.
+
+After an import you see the numbers: how many were added, how many updated, how many were in the book already.
+
+For a file this works when its contacts carry an id, as vCards from phones, Google and iCloud do. A contact from a
+file without ids is recognized when nothing in it changed. If something did change, it comes in as a new contact, and
+if the two share a number or an email, you find them in **Duplicates**.
+
+The same goes for a second source. If your phone and your Google account hold exactly the same contact, it's in the
+book once and belongs to both. If they differ, both come in and you decide in **Duplicates**.
 
 ## From your phone
 
-Tidybook reads your phone's address book — names, company and job title, phones, emails, addresses, websites,
-birthdays, notes and photos — and adds them to your book. Importing **doesn't change** your phone's contacts. To put
-the cleaned-up book back on the phone, use [Push changes back](/tidybook/push-back).
+Tidybook reads names, company and job title, phones, emails, addresses, websites, birthdays, notes and photos. Your
+phone's contacts don't change. To put the tidy book back on the phone, use [Push changes back](/tidybook/push-back).
+
+An iPhone doesn't show notes to apps, so notes aren't imported there. On iOS 18 and later you can give an app access
+to some contacts only: then Tidybook sees just those.
 
 ## From files
 
-- **vCard** (`.vcf`) is the best choice: every phone, email app and address book can export it, and it carries every
-    field. vCard 3.0 and 4.0 are supported.
-- **CSV** works for spreadsheets and simple exports — Google Contacts CSV columns are recognised. CSV carries less
-    detail, so prefer vCard when you can.
+A vCard file carries every field, so choose it when you can. Versions 2.1, 3.0 and 4.0 are read. CSV works for tables:
+Tidybook knows the columns of Google Contacts and Outlook, and simple tables with a name, a phone and an email column,
+separated by commas, semicolons or tabs.
 
-To move contacts from a service that isn't connected, export a vCard from it and import the file.
+## What's kept
 
-## Nothing gets lost
+What a vCard holds and Tidybook has no field for, such as a line another app added, is kept with the contact and
+written out again on export and push-back. Photos are scaled down to 512 pixels.
 
-Tidybook stores contacts in a detailed format close to vCard 4.0, and remembers **where each field came from**.
-Anything a source provides that Tidybook doesn't show — an unusual field, a custom label — is **kept alongside** the
-contact and written back out on export and push-back. Contacts make the round trip intact.
-
-## After importing
-
-- New contacts appear in **Contacts**, and any that share a phone number or email with an existing contact show up
-    in **Duplicates** for review.
-- Phone numbers are stored in one international format, using your region for local numbers.
-- Importing a file again adds its contacts again — the copies show up in **Duplicates**, ready to merge.
-- With **Sync** on, the new contacts are encrypted and synced to your other devices.
+Some values change on the way in: phone numbers get the international format, emails become lowercase, and blank or
+repeated values are dropped.

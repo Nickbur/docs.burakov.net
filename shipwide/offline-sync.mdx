@@ -37,6 +37,7 @@ All paths are under `shipwide_app/src/`.
 |------|------|
 | `services/offline/types.ts` | `BaseEntity`, `OfflineEntitySpec`, `OfflineApiClient`, `PendingChange`, `NewEntity` / `EntityPatch`. |
 | `services/offline/sqlite.ts` | Opens the one database on first use and migrates it. `getDb()`, `persist()`. |
+| `services/offline/databaseTab.ts` | On the web, one browser tab at a time has the database. `takeDatabase()` takes it from the tab that had it, `assertDatabaseHere()` refuses a save in a tab that gave it up. |
 | `services/offline/migrations.ts` | Runs each registered migration step once, in ascending order, tracked by `PRAGMA user_version`. A step and its version bump commit as one transaction. |
 | `services/offline/registry.ts` | `registerOfflineEntity(spec, clearAll)` collects each entity's migrations and its sign-out teardown. `registerTeardown(clearAll)` adds a wipe for account data kept outside SQLite (for example an encrypted key-value cache), so it goes with the account too. `main.ts` hands it a loader for `register.ts` (`provideEntityLoader`), which runs before the database opens, before a wipe and before pending changes are counted. |
 | `services/offline/createOfflineRepo.ts` | `createOfflineRepo(spec)`: CRUD, `countPending()`, the sync primitives (`markSynced`, `hardDelete`, `applyServerSnapshot`, `commitSync`, `discardChange`), `clearAll()`. |
@@ -55,6 +56,7 @@ All paths are under `shipwide_app/src/`.
 | `helpers/security/logoutHooks.ts` | `registerLogoutHook(key, hook)`: a feature's own work when a session ends. |
 | `composables/useLogout.ts` | The user's Log out: confirm, push what it can, warn about unsynced changes, then `/out`. |
 | `views/core/SyncRejections.vue` | The toast and review sheet for refused changes (mounted once in `App.vue`). |
+| `views/core/OpenElsewhere.vue` | Covers a tab whose database another tab has taken, with a button to take it back (mounted once in `App.vue`). |
 | `composables/useSyncedForm.ts` | A form over one synced record that a background pull may change while it is open. |
 | `features/notes/` | The worked example: entity, API client, sync, store, page. |
 
@@ -226,7 +228,9 @@ Copy `features/notes/` and rename it:
 
         An editor over one record fills its form with `useSyncedForm(() => key, () => record)`: a
         background pull then updates an untouched form silently, while an edited one keeps the user's
-        text and offers the newer value (`incoming` → `keepMine()` / `loadTheirs()`). Pair it with
+        text and offers the newer value (`incoming` → `keepMine()` / `loadTheirs()`). Call its `refresh()` on page
+        entry: it refills an untouched form and keeps an edited one, so coming back from a page a link opened
+        over the editor loses nothing. Pair it with
         `useUnsavedChangesGuard({ dirty, save, discard })` so leaving over unsaved edits asks
         Save / Discard / Keep editing.
     </Step>
@@ -322,8 +326,9 @@ Log out warns that they will be lost — the tab itself keeps working locally.
     `clearAllLocalData()` calls on Log out and sign-in do nothing, and Log out finds no pending
     changes. Removing the layer touches every place that imports `@/services/offline`:
     `views/pages/_base/Logout.vue` (`endSyncSession`, `clearAllLocalData`), `Login.vue`
-    (`claimLocalData`, `syncAll`), `views/core/App.vue` (`syncAll` on resume, `<SyncRejections />`),
-    `views/core/SyncRejections.vue`, `composables/useLogout.ts` (`syncAll`, `countPendingChanges`),
+    (`claimLocalData`, `syncAll`), `views/core/App.vue` (`syncAll` on resume, `<SyncRejections />`,
+    `<OpenElsewhere />`), `views/core/SyncRejections.vue`, `views/core/OpenElsewhere.vue` (with
+    `openElsewhere` in `app.json`), `composables/useLogout.ts` (`syncAll`, `countPendingChanges`),
     `helpers/security/forceSignOut.ts` (`interruptSyncs`), `helpers/selfHost.ts` and `main.ts`
     (`provideEntityLoader`). Then delete `src/services/offline/`, `localDataOwnerId` in
     `src/stores/core/systemStore.ts` (its ref, `$reset` line, return entry and persist path),
@@ -373,6 +378,11 @@ Log out warns that they will be lost — the tab itself keeps working locally.
     (`src/test/services-sqlite.ts`, sql.js). Copy the Notes tests when you add an entity: they show the pattern, and
     `build`'s coverage gate (90% for `services` and the TypeScript in `src/features/`) expects the new entity to be tested
     too.
+9. **One browser tab at a time:** on the web each tab would hold its own copy of the database in memory and save it
+    whole, so two open tabs would erase each other's changes. The tab that opens the database last takes it
+    (`databaseTab.ts`, a Web Lock plus a `BroadcastChannel`): the other one finishes the write it is in, stops syncing,
+    and shows `OpenElsewhere.vue`. After that `persist()` throws in the old tab, so save through it and never call
+    `saveToStore()` yourself. A browser without Web Locks keeps the old behavior: the tab that saves last wins.
 
 ## Gate it behind Pro
 

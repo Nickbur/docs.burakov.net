@@ -1,84 +1,91 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common Tidybook problems — importing, connected accounts, duplicates, sync and the passphrase lock."
+description: "What to do when importing, a connected account, push-back, sync or signing in to Tidybook does not work."
 mode: "wide"
 ---
 
-## "Could not read device contacts"
+## Tidybook can't read the phone's contacts
 
-Tidybook isn't allowed to read your contacts. Turn on **Contacts** access for Tidybook in your phone's settings
-(iPhone: **Settings → Tidybook → Contacts**), then import again. On the web, importing from the phone isn't available —
-import a vCard file instead.
+Turn on access to contacts for Tidybook in the phone's settings. On iPhone it's
+**Settings > Apps > Tidybook > Contacts** (before iOS 18 **Settings > Tidybook**). If only some contacts come in, you
+gave access to selected contacts: choose full access there.
 
-## A file imported nothing, or only names
+On the web there's no import from the phone. Use a vCard file.
 
-- Prefer **vCard** (`.vcf`) — it carries every field.
-- For CSV, make sure the file is **comma-separated** and saved as **UTF-8**. Spreadsheets in some regions save with
-    semicolons; export again as "CSV UTF-8".
-- Contacts with no name, phone or email are skipped.
+## A file brings in nothing, or strange characters
+
+- Choose vCard when the other app offers it.
+- A CSV file needs a first row with column names. Files from Google Contacts and Outlook have one.
+- Contacts without a name, a phone and an email are skipped, and Tidybook says how many.
+- If letters look wrong, save the file as "CSV UTF-8" and import it again.
 
 ## A CardDAV account won't connect
 
-- Check the **Server URL** — use your service's CardDAV address.
-- Services with two-step sign-in (iCloud, Fastmail, Google Workspace) need an **app-specific password**.
-- In a browser, some servers block connections from other websites; connect from the iPhone or Android app instead.
+- Enter the address of the service itself first. If no address book is found, enter the full CardDAV address from the
+    service's help.
+- Use an app password if you sign in to the service with two steps.
+- In a browser many servers refuse the connection. Connect from the iPhone or Android app.
+- The address has to start with `https://`. Tidybook doesn't send a password over an unencrypted connection.
 
-## Contacts appear twice after importing again
+## Google shows as disconnected
 
-Importing the same file again adds its contacts again. Open **Duplicates** and merge the copies.
+Google withdrew the permission: you removed it in your Google account, or Tidybook didn't use it for half a year. Tap
+**Connect again**. The contacts in your book stay.
 
-## Two contacts I know are the same aren't listed as duplicates
+## A push back left some contacts out
 
-Tidybook matches only identical phone numbers or email addresses. If they share neither, merge them by hand: copy the
-details into one contact and delete the other.
+The result names them. A contact that changed in the source after the preview is left alone on purpose: push again,
+and the preview includes that change. For the others the reason is next to the name.
+
+## Two contacts of one person aren't listed as duplicates
+
+They share neither a number nor an email. Add the number of one to the other, and they show up as a group.
+
+## "Tidybook is open in another tab"
+
+On the web one browser tab at a time works with your book, so that two tabs can't overwrite each other. The tab you
+opened last has it. Tap **Use it here** to go on in this one.
 
 ## Changes don't reach my other devices
 
-1. Are you **signed in** with the same account on both, with an active **Sync** plan?
-2. Is the device **online**? Sync runs automatically once it is.
-3. Is the **passphrase lock** on? Each device syncs only after you unlock it on the **Encryption** screen.
-4. A very large first sync can take a while — keep the app open on **Contacts** until the spinner stops.
+1. Are both devices signed in to the same account, with an active **Sync** plan?
+2. Is there a connection? Sync starts by itself when it's back.
+3. Does **Contacts** ask for the passphrase? Enter it on the **Encryption** screen.
+4. A row about changes that couldn't be saved lists contacts the server refused, for example one that's too large.
+    Retry or discard them there.
 
-## "Wrong passphrase — try again"
+## "Wrong passphrase"
 
-Passphrases are case-sensitive. If you've forgotten it, your synced book can't be decrypted. The copy on any device
-that's still unlocked, and your vCard exports, are unaffected — export from there and start over.
+Capital letters count. If you've forgotten it, use **Forgot the passphrase?** and your recovery code. See
+[The passphrase lock](/tidybook/sync-and-encryption#the-passphrase-lock).
 
-## My contacts are gone after logging out
+## The contacts are gone after logging out
 
-**Log out** asks you to confirm and tries to sync your latest changes first; if some still can't be saved —
-usually because you're offline — it tells you how many would be lost, and you can stay or choose **Log out
-anyway**. Logging out removes the book, your CardDAV connection and **My card** from the device. Sign in again
-to get back everything that had synced; reconnect CardDAV and fill in **My card** again.
+Logging out removes the book from the device. Sign in again and everything that had synced comes back. Without Sync
+the book was on that device only, and Tidybook says so before it logs out.
 
-## Sign-in messages
+## A bought plan isn't there
+
+- On a phone, tap **Restore purchases** on the **Plans** screen while signed in to the store account you bought it
+    with.
+- On the web, sign in to the account you bought it with.
+
+## Signing in
 
 | Message | What to do |
 | --- | --- |
-| *Enter your email* | Type the email address you sign in with. |
-| *Invalid email format* | Check the address for typos. |
-| *Couldn't send the code. Please try again.* | Check your connection and tap **Send code** again. |
-| *Enter the 6-digit code from the email.* | Type all six digits of the latest code. |
-| *Incorrect validation code. Please try again.* | Check the latest code in your inbox, or ask for a new one (after 90 seconds). |
-| *That code isn't right. Check it and try again.* | Same — use the most recent code. |
-| *That code has expired. Request a new one.* | Tap **Resend code** and use the new one. |
-| *Too many wrong codes — that code no longer works. Request a new one.* | Tap **Resend code** and type the new code carefully. |
-| *Too many attempts. Please wait N min.* | Wait the time shown, then try again. |
-| *Too many requests. Please wait a moment and try again.* | Wait a moment, then try again. |
-| *We couldn't finish signing you in. Request a new code.* | Tap **Resend code** and sign in with the new one. |
-| *Google sign-in failed. Please try again.* | Try again, or sign in with your email and a code. |
-| *Apple sign-in failed. Please try again.* | Same — or use your email and a code. |
-| *An account with this email already exists. Sign in with the email code.* | Sign in with your email and a code instead. |
-| *This account was deleted. Signing in now restores it…* | Tap **Restore my account** to bring it and your data back, or leave it to be erased. |
-| *Left as it is. The account is still scheduled for deletion.* | Nothing to do. Sign in again within 30 days of the deletion if you change your mind. |
-| *The offer to restore the account has expired. Sign in again.* | Sign in again to get a fresh offer to restore. |
-| *This account no longer exists.* | The account was deleted. Signing in again offers to restore it within 30 days of the deletion; after that, a new, empty account is created. |
-| *You were signed out on another device. Sign in again to continue.* | This device was signed out from **Active sessions** on another one. Sign in again. |
-| *Your session has expired.* / *Your session has ended.* | Sign in again. |
-| *Unable to connect. Please try again later.* | Check your internet connection. |
-| *Internal server error. Please try again later.* | Our server had a problem — try again in a few minutes. |
-| *This app isn't allowed to sign in to this server.* | Update Tidybook to the latest version; if it persists, write to support. |
+| *Enter an email like name@example.com.* | Check the address for typos. |
+| *Couldn't send the code. Try again.* | Check the connection and tap **Send code** again. |
+| *That code isn't right. Check it and try again.* | Use the code from the latest email. |
+| *That code has expired. Request a new one.* | Tap **Resend code**. |
+| *Too many wrong codes: that code no longer works. Request a new one.* | Tap **Resend code** and type the new code carefully. |
+| *Too many attempts. Wait N min.* | Wait the time shown. |
+| *Google sign-in failed. Try again.* / *Apple sign-in failed. Try again.* | Try again, or sign in with your email and a code. |
+| *An account with this email already exists. Sign in with the email code.* | Sign in with your email and a code. |
+| *This account was deleted. Signing in now restores it...* | Tap **Restore my account** to bring the account and its data back, or leave it to be erased. |
+| *You were signed out on another device. Sign in again to continue.* | This device was signed out from **Active sessions** on another one. |
+| *This app isn't allowed to sign in to this server.* | Update Tidybook. If it doesn't help, write to support. |
 
 ## "Update required"
 
-Your version is too old to keep working. Tap **Update now**, or update Tidybook from your app store.
+This version is too old for the server. Tap **Update now**, or update Tidybook in your app store.

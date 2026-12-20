@@ -1,43 +1,52 @@
 ---
 title: "Push changes back"
-description: "Send your tidy Tidybook address book back to your phone, Google or a CardDAV server — with a preview of every change before anything is written."
+description: "Write your tidy address book back to your phone, Google or a CardDAV server, after a preview of every change."
 mode: "wide"
 ---
 
-Tidybook keeps its own book as the master copy and **never writes to your sources on its own**. When you're happy
-with your tidy book, you push it back — to your phone's address book, a Google account or a CardDAV server — by
-choice, one source at a time. Push-back is part of the [Sync plan](/tidybook/pricing).
+Your Tidybook book is the main copy, and Tidybook never writes to a source on its own. When you want the tidy result
+in your phone, a Google account or a CardDAV server, you push it there, one source at a time. Push-back is part of the
+[Sync plan](/tidybook/pricing).
 
 ## Push to a source
 
 <Steps>
-    <Step title="Pick the destination">
-        In **Import**, choose to push changes back and pick a destination: your phone's contacts, or a
-        [connected account](/tidybook/connected-accounts).
+    <Step title="Choose where to">
+        In **Import**, tap **Push back** next to a [connected account](/tidybook/connected-accounts), or
+        **Push back to this phone**.
     </Step>
-    <Step title="Check the preview">
-        Before anything is written, Tidybook shows a **preview** of what will happen in that source: contacts that will
-        be **added**, **updated** and **removed** — for example, the duplicates you merged.
+    <Step title="Look at the preview">
+        Tidybook reads the source first, so changes made there come into your book before anything goes back. Then it
+        shows which contacts would be added, changed and removed. A changed contact shows each field before and after.
     </Step>
-    <Step title="Confirm">
-        Confirm to apply the changes. Cancel, and nothing in the source changes.
+    <Step title="Write the changes">
+        Tap **Write changes**. When something is to be removed, Tidybook asks once more.
     </Step>
 </Steps>
 
+At the end you see how many contacts were written and removed, and which ones weren't and why. You can stop in the
+middle and start again later: what's done isn't done twice.
+
 ## What's written
 
-- Contacts are written back **in full**, including fields Tidybook kept but doesn't show — so a contact makes the
-    round trip without losing anything.
-- Tidybook knows which contacts came from which source, so merged duplicates replace their originals instead of
-    adding more copies.
-- Only the source you picked changes. Your other sources stay as they are until you push to them too.
+- Only the fields that differ. The rest of the entry stays untouched, fields Tidybook doesn't know included.
+- Merged duplicates become one entry, and the extra copies are removed.
+- Contacts you deleted in Tidybook are removed, if they came from this source.
+- Contacts that are in the source but not tied to your book are never removed.
+- An entry that changed in the source after the preview is left alone and listed at the end.
+- A photo the source already has isn't replaced. A missing one is added.
 
-<Tip>
-    Before your first push to a source you rely on, export it — or your Tidybook book — as a **vCard** file. See
-    [Export & share](/tidybook/export-and-share).
-</Tip>
+<Warning>
+    What's removed from a source is gone there. Google Contacts can go back to the state of the last 30 days, a phone
+    or a CardDAV server usually can't. Export the source, or your book, as a vCard file before the first push.
+</Warning>
 
 ## Your phone's contacts
 
-On iPhone and Android, pushing to the phone asks for permission to **change** your contacts — reading them for
-import doesn't need it. You can turn this permission off again in your phone's settings afterwards.
+Pushing to the phone needs permission to change contacts. Reading for an import doesn't.
+
+An iPhone doesn't show notes to apps, so Tidybook can't read or write them there. When a push removes a merged copy on
+an iPhone, a note that copy had goes with it. The preview says so.
+
+On Android, new contacts go to the account that already holds most of the phone's contacts, for example your Google
+account.
