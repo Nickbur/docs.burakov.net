@@ -10,12 +10,14 @@ apply as they do in a terminal.
 ## The Git section
 
 Ctrl+3 opens it. The repositories are the open folder itself, or those directly inside it. With several, a list on
-top shows each one with its branch, `*` when something changed, and how many commits wait to be pulled and pushed.
-Click one to see its changes, or several with Ctrl and Shift.
+top shows each one with its branch, `*` when something changed, and how many commits wait: the number at the arrow
+down is to be pulled, the one at the arrow up to be pushed. Click one to see its changes, or several with Ctrl and
+Shift.
 
-Below, every chosen repository has its message field, its **Commit** button and its files in groups: merge, staged,
-changes and untracked. A row has buttons to stage the file, to take it back out, and to discard what changed. Files
-show as folders or as a list. The `...` menu has every other command of git that text\ncode knows.
+Below, every chosen repository with changes has its message field, its **Commit** button and its files in groups:
+merge, staged, changes and untracked. One without changes is a single row. A row has buttons to stage the file, to
+take it back out, and to discard what changed. Files show as folders or as a list. The `...` menu has every other
+command of git that text\ncode knows.
 
 **Look in the folders above** in Settings shows the repository when you have opened a folder inside one.
 
@@ -24,6 +26,8 @@ show as folders or as a list. The `...` menu has every other command of git that
 A click on a file opens it with its last version on the left and yours on the right. The right side is your text as
 it is now, saved or not.
 
+- The map at the right shows the whole file small: red where something was removed, green where something was added,
+  and the part you see. Click it or drag along it to go there. **Minimap** in Settings switches it off.
 - Alt+F5 and Alt+Shift+F5 go from change to change.
 - **Stage change** and **Revert change** act on the change you are at, or on the lines you selected.
 - The two buttons beside them switch to one column, and show the unchanged lines as well.
@@ -33,6 +37,11 @@ Ctrl+K and then D compares the file you are editing. In the editor a colored bar
 changed lines.
 
 **Discard** asks first, and the notice afterwards has **Undo** until the window closes.
+
+## A whole folder
+
+The right mouse button on a folder stages, unstages or discards everything in it. Untracked folders can also be deleted
+or added to `.gitignore`. During a merge the menu takes your version or the other one for all files of the folder.
 
 ## Committing
 
@@ -49,8 +58,8 @@ The arrow beside the button has the other ways:
 | Commit and sync | Commits, pulls and pushes |
 | Undo last commit | Takes the commit back, with its files staged and its message in the field. Asks first when it was pushed already or is a merge |
 
-With nothing to commit the button becomes **Sync changes** with the numbers of commits, or **Publish branch** for a
-branch the server doesn't know.
+With nothing to commit, the field goes away and the button becomes **Sync changes** with the numbers of commits, or
+**Publish branch** for a branch the server doesn't know.
 
 ## When git says no
 

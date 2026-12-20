@@ -26,7 +26,10 @@ place.
 - Tabs with unsaved text are searched as they are now, not as they were saved.
 - Files that git ignores are left out, and so is what **Leave out** in Settings names, `node_modules` and `vendor`
   at first.
-- **Only in** and **Not in** narrow it: `src`, `*.rs`, `vendor, *.min.js`.
+- **Only in** and **Not in** narrow it: `src`, `*.rs`, `vendor, *.min.js`. `src` is a folder of that name anywhere,
+  `./src` only the one at the top.
+- **Search in this folder**, in the menu of a folder, fills **Only in** for you. The folders inside it are searched as
+  well.
 - The last 20 searches of a folder stand below the empty field. Up and Down go through them.
 
 A search stops after 50 000 matches and says so; the number is in [Settings](/textncode/settings#search).
