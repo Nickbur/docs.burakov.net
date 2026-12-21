@@ -395,6 +395,7 @@
                                     "textncode/tabs-and-recovery",
                                     "textncode/editing",
                                     "textncode/search",
+                                    "textncode/compare",
                                     "textncode/markdown-and-scripts",
                                     "textncode/large-files"
                                 ]

@@ -1,6 +1,6 @@
 ---
 title: "Command line & Explorer"
-description: 'Open files and folders in text\ncode from a terminal, from Explorer and from Finder.'
+description: 'Open and compare files and folders in text\ncode from a terminal, from git, from Explorer and from Finder.'
 mode: "wide"
 ---
 
@@ -12,10 +12,27 @@ mode: "wide"
 | `textncode notes.md src` | Opens a file and a folder |
 | `textncode --new-window .` | Always opens a new window |
 | `textncode` | Opens one more empty window |
+| `textncode --diff left right` | Compares two files or two folders; a third path is the base |
+| `textncode --merge left right base result` | Opens three files in the merge editor and saves into `result` |
 
 Which window a file goes to is in [Tabs & unsaved text](/textncode/tabs-and-recovery#several-windows). The command
 returns at once and doesn't wait until you close the file, so text\ncode can't be the editor git opens for a
-message.
+message. With `--wait`, `--diff` and `--merge` return only when the tab of the comparison is closed.
+
+## From git
+
+**Use for git difftool and mergetool** in Settings, Git shows these lines and writes them on a second press:
+
+```bash
+git config --global diff.tool textncode
+git config --global difftool.textncode.cmd '"<path of text\ncode>" --diff --wait "$LOCAL" "$REMOTE"'
+git config --global merge.tool textncode
+git config --global mergetool.textncode.cmd '"<path of text\ncode>" --merge --wait "$LOCAL" "$REMOTE" "$BASE" "$MERGED"'
+git config --global mergetool.textncode.trustExitCode false
+```
+
+Then `git difftool` opens each changed file side by side, and `git mergetool` opens each file in conflict with its
+base. git goes on when you close the tab. After a merge, git asks whether it worked, since text\ncode doesn't say.
 
 On Windows the installer adds its folder to the `Path` of your account. A terminal that was open before doesn't
 know it yet. With Homebrew the command is there after the installation. For the portable version, call
@@ -30,6 +47,9 @@ The installer adds, for your account only:
 
 - **Open in text\ncode** in the menu of files, folders, disks and of the empty space in a folder (under **Show more
   options** on Windows 11)
+- **Compare with text\ncode** on two or three files or folders, **Choose for comparing** on one, and **Compare with
+  the chosen** on another, also in another folder. Chosen alone, **Compare with text\ncode** does what **Choose for
+  comparing** does.
 - text\ncode in **Open with** for the text files it knows
 - a page in Settings > Apps > Default apps, where you can make it the program for a type
 

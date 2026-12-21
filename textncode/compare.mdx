@@ -1,0 +1,85 @@
+---
+title: "Compare files & folders"
+description: 'Compare two folders as two trees, edit two files side by side and carry changes across, merge three sides, and save a difference as a patch.'
+mode: "wide"
+---
+
+The **Compare** section on the rail, Ctrl+5 (Cmd+5), takes the paths of a left and a right side. Type them, pick them
+with the buttons beside a field, or drop a file or a folder from Explorer or Finder onto a field. Two or three dropped
+onto the section are compared at once. **Swap** turns the sides, and the + beside the heading adds a base as a
+third side. The comparisons you made last are listed under **Recent**, and the cross beside one forgets it.
+
+Two folders open as two trees, two files as two editors. A file on one side and a folder on the other compares the
+file with the one of the same name in that folder.
+
+In the tree of files, choose two or three files or folders and press **Compare 2 files** in the menu. For things that
+are far apart, **Choose for comparing** on one and **Compare with** on the other; the choice is shared by all
+windows.
+
+## Two folders
+
+The left folder and the right one stand side by side, one row for each name. Different files are colored, and a
+name that only one side has stands on that side alone. The line above counts what differs, and the chips there show
+or hide the rows that are the same, different, or on one side only.
+
+- Files are compared by their content: the switches of [two files](#two-files) apply, so a file that only differs
+  in its line endings counts as the same. **size and date** compares without reading the files, which is faster on a
+  large folder.
+- What `.gitignore` leaves out stays out, and so does the list in Settings, Compare: `node_modules`, `target`,
+  `dist`, `build` and `.DS_Store` at first. **left out** shows those rows, faded.
+- The comparison follows the disk. When another program changes a file, the row changes a moment later.
+- A double click on a file opens the two files side by side; on a file only one side has, it opens that file.
+
+Alt+Right copies the chosen rows to the right, and Alt+Left to the left (Ctrl+Option+Right and Ctrl+Option+Left on
+macOS). **Right like left** and **Left like right** make the whole side the same as the other one. Both ask first and
+list every file that is copied or deleted. A file that is replaced or deleted goes to the Recycle Bin or the Trash
+first, so nothing is lost for good. The menu of a row does the same for the chosen rows only, deletes a row on one
+side and shows it in Explorer or Finder.
+
+Alt+F5 and Alt+Shift+F5 go to the next and the previous difference and open the folders on the way.
+
+## Two files
+
+Both sides are editors: type on either one, and the comparison follows as you type. The band between them joins
+every change to its place on the other side, and its arrows carry the change over. Alt+Right and Alt+Left carry the
+change the caret is in. **All to the right** and **All to the left** make one side the same as the other, and
+**Save both** saves what changed on both sides. The two sides scroll together.
+
+The changed words inside a line are marked. The chips above say what is no difference:
+
+| Chip | Leaves out |
+| --- | --- |
+| line endings | CRLF or LF, and a byte order mark |
+| spaces | how many spaces and tabs there are |
+| blank lines | empty lines |
+| case | `Hello` and `hello` are the same |
+| patterns | lines that match a regular expression of Settings, Compare |
+| moved | not a rule: a block that only moved gets a color of its own |
+
+Settings, Compare sets which chips are on at first. A file that is open in a tab with unsaved text starts its side
+with that text. Unsaved text on both sides comes back after a restart, as in any tab.
+
+Files that aren't text are only said to be the same or different. A file too large to open whole is compared the
+way git's changes are, and can't be edited there.
+
+## Three sides
+
+With a base, three files open in the merge editor: what one side changed is taken, and what both sides changed in
+different ways is a conflict with the base shown. It works as in [Conflicts](/textncode/git-conflicts). **Save and
+close** writes the result into the left file, or into the file `--merge` names.
+
+Three folders are compared against the base. The side that changed a file is colored, and the column **Against base**
+says what happened: left changed, right changed, both changed, added, deleted, or conflict when both sides changed the
+same lines in different ways. Changes to different lines merge, so they are both changed.
+
+## Save as patch
+
+**Save as patch** writes the difference as a unified diff that `git apply` and `patch` read: of the two files, or of
+every file of the two folders. Files that aren't text are named in it as different.
+
+## From outside
+
+`textncode --diff left right` opens a comparison in the running program, and `--merge` three sides with a result.
+**Use for git difftool and mergetool** in Settings, Git makes `git difftool` and `git mergetool` open text\ncode. On
+Windows, Explorer has **Compare with text\ncode** in the menu of files and folders.
+[Command line & Explorer](/textncode/command-line) has the details.

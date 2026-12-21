@@ -14,6 +14,7 @@ The rail on the left switches the sidebar. The same key shows a section and hide
 | Files | Ctrl+1 | The tree of the open folder, and below it the list of open files |
 | Git | Ctrl+3 | The repositories of the folder and their changes. A badge counts the changed files |
 | npm | Ctrl+4 | The scripts of every `package.json`. The section is there when the folder has one |
+| Compare | Ctrl+5 | Two or three files or folders side by side: [Compare](/textncode/compare) |
 
 **Settings** and **About** at the bottom of the rail open the settings window. Ctrl+B hides the sidebar, and its
 edge can be dragged.
@@ -22,12 +23,24 @@ edge can be dragged.
 
 - A click opens a file in a preview tab with a slanted title; the next file you click takes the same tab. A double
   click, typing or Ctrl+S makes it a tab of its own.
-- `package-lock.json` sits under `package.json`, and compiled files under their source. Files that git ignores are
-  faded. The menu in the header of the tree hides them, sorts the tree and collapses it.
+- `package-lock.json` sits under `package.json`, and compiled files under their source. The arrow in front of a file
+  shows them. A test sits under the file it is about when both are in one folder: `app.test.ts`, `app_test.go`,
+  `test_app.py`. **Nest tests** in Settings turns that off.
+- Files that git ignores are faded. The menu in the header of the tree hides them, sorts the tree and collapses it.
 - The letters and colors are those of git: `M` changed, `U` untracked, `A` added, `D` deleted, `R` renamed.
-- The right mouse button has new file, new folder, rename, delete, copy path and history. A folder also has **Search
-  in this folder** and **Open terminal in this folder**. Deleted files go to the Recycle Bin or the Trash.
-- Files and folders move by dragging.
+- The right mouse button has new file, new folder, cut, copy, paste, duplicate, rename, delete, copy path and history.
+  A folder also has **Search in this folder** and **Open terminal in this folder**. Deleted files go to the Recycle Bin
+  or the Trash. With two or three files or folders chosen, **Compare 2 files** puts them side by side.
+- Files and folders move by dragging. Files dragged from Explorer or Finder onto a folder are copied into it.
+- Ctrl+click (Cmd+click on macOS) chooses several files and folders, also in different folders, and Shift+click chooses
+  all rows in between. The right mouse button on one of them opens, deletes or searches all of them and copies their
+  paths. Dragging one moves all. Escape or a plain click ends the choice.
+- Ctrl+X, Ctrl+C and Ctrl+V cut, copy and paste files after a click on a folder or a choice with Ctrl. A frame marks the
+  row they are about; on a file, the paste goes to its folder. Files go both ways between the tree and Explorer or
+  Finder. A copy never writes over anything: a taken name becomes `store copy.rs`. Cut files stay faded until they are
+  pasted.
+- The tree works from the keyboard as well: arrows, Enter, Delete, F2, Ctrl+A, and Ctrl+Z, which takes back the last
+  move, rename, paste or drop. The [keyboard page](/textncode/keyboard) lists them.
 
 ## Tabs
 
