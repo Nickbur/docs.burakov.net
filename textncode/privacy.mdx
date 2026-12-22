@@ -24,15 +24,19 @@ Like any website, these servers see your IP address. Links open in your browser.
 | Settings and recent files | `settings.json` there | the same |
 | Open tabs and unsaved text of every window | `sessions` there | the same |
 | The place of the window used last | `window.json` there | the same |
-| Old searches and messages of commits nobody made | `folders.json` there | the same |
+| Copies of files that are not committed yet, for two weeks | `versions` there | the same |
+| Notes on lines, until two weeks after they were closed | `notes.json` there | the same |
+| Old searches, messages of commits nobody made, and which changed files you viewed | `folders.json` there | the same |
 | The log, with one previous file | `textncode.log` and `textncode.log.1` there | the same |
 | The program, from the installer | `%LOCALAPPDATA%\Programs\textncode` | `/Applications/textncode.app` |
 
 **Folder with your data** in About opens it. The log says what went wrong and has no names of your files in it.
 
 <Warning>
-    Unsaved text is kept there as plain text, so that it survives a crash. Anyone who can read your user files can
-    read it, passwords in an unsaved note included. Clear it with **Kept between two runs** in Settings, Files.
+    Unsaved text, notes and the copies of files are kept there as plain text. Anyone who can read your user files can
+    read them, passwords in an unsaved text included. Files that `.gitignore` names, such as `.env`, are never copied
+    from your repositories. **Kept between two runs** in Settings, Files clears all of it but the notes on lines, and
+    **Keep earlier versions** turns the copies off.
 </Warning>
 
 Passwords and tokens for your repositories are not among it: git's own helper keeps them.

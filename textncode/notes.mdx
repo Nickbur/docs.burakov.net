@@ -1,0 +1,52 @@
+---
+title: "Notes on lines"
+description: 'Write down what should change at a line, in a comparison or in the editor. The note moves with the line and stays out of the project.'
+mode: "wide"
+---
+
+A note says what should change at a line. It belongs to the file and not to the project: nothing is written into the
+file, and git never sees it.
+
+## Writing one
+
+In a comparison, rest the pointer on a line and press the **+** between its number and its text. Select several lines
+first, and the **+** stays at the last of them; the note is about all of them. Lines that have notes are marked in the
+same place. It works for your changes, for commits, for branches and for the history of a file.
+
+In the editor, **Add a note...** is in the menu of the right mouse button, or press Ctrl+Alt+N (Cmd+Option+N on macOS).
+The note is about the line of the caret or the selected lines. The two sides of [Compare](/textncode/compare) are
+editors, too.
+
+Ctrl+Enter (Cmd+Enter) keeps it. Esc closes the field, and what you typed is there again when you open it at the same
+place, as long as the window is open. A window you close keeps what is in the field as a note.
+
+## Where it shows
+
+The same note shows in both places. In a comparison it stands below its line. In the editor a mark stands beside the
+line number, and a click on it opens the note.
+
+It follows its line:
+
+- Lines added or removed above it move it along, also when another program writes to the file.
+- When the line itself was rewritten, the note stays where it was, says so, and shows the old text.
+- When the line is gone, it says that too. If nothing around it is left either, it is only in the list.
+
+Files read in parts, which are those above 32 MB, have no notes.
+
+## The list
+
+**Notes** on the rail (Ctrl+6) lists the notes of the folder by file. It is there as soon as there is one. A click goes to
+the line: in the comparison when the file has changes, otherwise in the editor.
+
+**Answer** adds a line below a note, and **Close** puts it away. **Undo** in the notice brings it back, and so does
+**closed** above the list, for two weeks.
+
+## Agents
+
+Notes are made to be taken by an AI agent, which answers below them and marks them as fixed. This version has no way in
+for an agent yet, so for now they are for you.
+
+## Where they are kept
+
+In `notes.json` in the [data folder](/textncode/privacy#where-your-data-lives), as plain text. A file you rename or move
+in text\ncode keeps its notes.

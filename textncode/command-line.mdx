@@ -14,14 +14,27 @@ mode: "wide"
 | `textncode` | Opens one more empty window |
 | `textncode --diff left right` | Compares two files or two folders; a third path is the base |
 | `textncode --merge left right base result` | Opens three files in the merge editor and saves into `result` |
+| `textncode --wait notes.md` | Opens the file and returns when its tab is closed |
 
-Which window a file goes to is in [Tabs & unsaved text](/textncode/tabs-and-recovery#several-windows). The command
-returns at once and doesn't wait until you close the file, so text\ncode can't be the editor git opens for a
-message. With `--wait`, `--diff` and `--merge` return only when the tab of the comparison is closed.
+Which window a file goes to is in [Tabs & unsaved text](/textncode/tabs-and-recovery#several-windows).
+
+The command returns at once. With `--wait` it returns when the tabs of its files are closed, or the tab of the
+comparison with `--diff` and `--merge`. PowerShell and cmd never wait for a program with a window, so there use
+`Start-Process -Wait textncode "--wait notes.md"` or `start /wait textncode --wait notes.md`. git waits by itself.
 
 ## From git
 
-**Use for git difftool and mergetool** in Settings, Git shows these lines and writes them on a second press:
+**Edit messages of git here** in Settings, Git makes text\ncode the editor git opens from a terminal: for the message of
+a commit, and for the list of an interactive rebase. It shows this line and writes it on a second press:
+
+```bash
+git config --global core.editor '"<path of text\ncode>" --wait'
+```
+
+Write the message, save, and close the tab: git goes on. Closing it without saving leaves the message empty, and git
+stops the commit.
+
+**Use for git difftool and mergetool** does the same with these lines:
 
 ```bash
 git config --global diff.tool textncode

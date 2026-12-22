@@ -30,6 +30,8 @@ place.
   `./src` only the one at the top.
 - **Search in this folder**, in the menu of a folder, fills **Only in** for you. The folders inside it are searched as
   well.
+- Rest the pointer on a match, and a card shows it with two lines above and two below. **lines** beside the query puts
+  those lines into the results. A click on any of them goes there.
 - The last 20 searches of a folder stand below the empty field. Up and Down go through them.
 
 A search stops after 50 000 matches and says so; the number is in [Settings](/textncode/settings#search).
@@ -48,3 +50,17 @@ The notice afterwards has **Undo**, which puts every file back, as long as the w
 - Ctrl+R lists the functions, classes and headings of the file.
 - Ctrl+T finds a function or a class anywhere in the folder.
 - Ctrl+G goes to a line.
+
+## From a name to its definition
+
+Ctrl and a click (Cmd on macOS) on a name, or F12 with the caret in it, goes to where the name is defined. When there
+are several places, you choose from a list. Shift+F12 lists every use of the name in the folder.
+
+This works by names, in every language with symbols and with nothing to set up. Two classes with a method of the same
+name are two entries in the list.
+
+## Back and forward
+
+Alt+Left goes back to where the caret was before the last jump, over files and tabs, and Alt+Right forward again
+(Ctrl+- and Ctrl+Shift+- on macOS). The side buttons of a mouse do the same. In a [comparison](/textncode/compare)
+the two keys carry changes across, so only the mouse buttons go back there.

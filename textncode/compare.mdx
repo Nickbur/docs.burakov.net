@@ -57,10 +57,21 @@ The changed words inside a line are marked. The chips above say what is no diffe
 | moved | not a rule: a block that only moved gets a color of its own |
 
 Settings, Compare sets which chips are on at first. A file that is open in a tab with unsaved text starts its side
-with that text. Unsaved text on both sides comes back after a restart, as in any tab.
+with that text. Unsaved text on both sides comes back after a restart, as in any tab. When another program changes one
+of the files, its side follows, or asks if you have typed there.
 
-Files that aren't text are only said to be the same or different. A file too large to open whole is compared the
-way git's changes are, and can't be edited there.
+Two pictures are shown beside each other with their sizes. Other files that aren't text are only said to be the same or
+different. A file too large to open whole is compared the way git's changes are, and can't be edited there.
+
+## Text without a file
+
+**Compare with the clipboard**, in the menu of the text or of its tab, puts what you copied on the left and your tab on
+the right. A tab you never saved can be a side, too: choose **Choose for comparing** in its menu, and then **Compare
+with** and its name in the menu of another tab or file. In the section, the `...` beside a field lists the clipboard and
+the tabs without a file.
+
+Such a side is a copy. Its arrows carry changes into the file, and closing the tab asks nothing unless you typed into
+the copy.
 
 ## Three sides
 

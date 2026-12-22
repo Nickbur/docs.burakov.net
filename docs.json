@@ -406,7 +406,8 @@
                                     "textncode/git-changes",
                                     "textncode/git-branches",
                                     "textncode/git-conflicts",
-                                    "textncode/git-history"
+                                    "textncode/git-history",
+                                    "textncode/notes"
                                 ]
                             },
                             {

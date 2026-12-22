@@ -27,7 +27,7 @@ test alone, so it is staged by itself or with its folder.
 ## Comparing side by side
 
 A click on a file opens it with its last version on the left and yours on the right. The right side is your text as
-it is now, saved or not.
+it is now, saved or not, and `unsaved` above it says when it isn't.
 
 - The map at the right shows the whole file small: red where something was removed, green where something was added,
   and the part you see. Click it or drag along it to go there. **Minimap** in Settings switches it off.
@@ -35,11 +35,30 @@ it is now, saved or not.
 - **Stage change** and **Revert change** act on the change you are at, or on the lines you selected.
 - The two buttons beside them switch to one column, and show the unchanged lines as well.
 - **Open file** goes to that line in the editor.
+- **spaces** and **blank lines** leave out changes that are nothing else, and the bar says how many lines are hidden
+  that way. **moved** gives a block that only changed its place a color of its own. All three are off at first;
+  Settings, Git says how a comparison starts.
+- A changed picture stands beside its last version, with the size of both. For an SVG, **picture** shows what it looks
+  like.
+- A submodule is a single entry. The comparison shows the commit it stood at and the one it stands at now.
+
+The **+** beside a line writes a [note](/textncode/notes) about it.
 
 Ctrl+K and then D compares the file you are editing. In the editor a colored bar beside the line numbers marks
 changed lines.
 
 **Discard** asks first, and the notice afterwards has **Undo** until the window closes.
+
+## Going through many files
+
+Alt+F5 after the last change of a file opens the next changed file, so one key leads through everything.
+
+**viewed** above the comparison marks a file you are done with, and F8 marks it and opens the next one that isn't.
+Viewed files are pale with a check in front, and a line counts them: `3 of 12 viewed`. The mark goes as soon as the
+file changes again, so what comes back is what you haven't seen. It stays after a restart and when you stage the file.
+
+The same works between [two branches](/textncode/git-branches#comparing-two-branches) and between
+[two folders](/textncode/compare#two-folders).
 
 ## A whole folder
 
@@ -66,5 +85,8 @@ With nothing to commit, the field goes away and the button becomes **Sync change
 
 ## When git says no
 
-A command that failed shows the exact command, its exit code and the words of git, with **Copy**. **Show git
-output** in the `...` menu lists everything text\ncode has run.
+A command that failed shows the exact command, its exit code and the words of git, with **Copy**. When the server didn't
+know who you are, **Set up credentials** leads to [Signing in](/textncode/git-branches#signing-in). A commit that can't
+be signed keeps its message in the field.
+
+**Show git output** in the `...` menu lists everything text\ncode has run.

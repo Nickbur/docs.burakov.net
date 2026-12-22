@@ -20,6 +20,11 @@ with the disk image, use `/Applications/textncode.app/Contents/MacOS/textncode`.
 Install [git](https://git-scm.com/downloads) and start text\ncode again. If git works in a terminal and not here,
 its folder isn't in the `Path` that programs get: sign out of Windows and in again, or repair git's installation.
 
+## The Git section says that git is too old
+
+text\ncode needs git 2.35 or newer. **Download git** opens the page with the current one. Install it and start
+text\ncode again.
+
 ## The Git section shows no repository
 
 text\ncode looks at the open folder and at the folders directly inside it. For a folder inside a repository, switch
@@ -27,8 +32,8 @@ on **Look in the folders above** in Settings, Git. For a folder that isn't one y
 
 ## A push asks for a password, or fails
 
-text\ncode never asks for passwords itself. Run `git push` once in a terminal and sign in; git's helper keeps it,
-and text\ncode works from then on. For SSH, the key has to be in your agent.
+text\ncode never asks for passwords itself, git's own helper does. [Signing in](/textncode/git-branches#signing-in) has
+the commands that set it up, for `https://` and for SSH.
 
 ## The numbers of commits are old
 
@@ -55,12 +60,14 @@ which works in most of these cases but can't be undone.
 ## "This file changed on disk"
 
 Another program wrote to it while you had unsaved text. **Compare** shows both, **Take the file** drops your text,
-and **Keep mine** keeps it until you save.
+and **Keep mine** keeps it until you save. Until you choose, saving writes nothing.
 
 ## Text seems to be gone
 
 - Ctrl+Shift+T opens the tabs you closed, with their text.
 - Changes you discarded come back with **Undo** in the notice, until the window closes.
+- What a file held before somebody wrote over it is in **History of this file** (Alt+Shift+H) as **Kept copy**, for two
+  weeks.
 - A commit that is on no branch any more is under **Where HEAD was (reflog)** in the palette.
 - After a crash the text is there when you start text\ncode again. If **Bring back unsaved tabs** is off, nothing
   is kept.
@@ -70,6 +77,11 @@ and **Keep mine** keeps it until you save.
 The line in Settings, Updates says why. "Save your files first" means that something would be lost. A download that
 isn't signed with text\ncode's key is refused; try again later, and
 [tell me](https://github.com/Nickbur/textncode/issues/new/choose) if it stays.
+
+## "This version doesn't know some settings"
+
+The settings file came from another version of text\ncode, or was changed by hand. The notice names what was left out.
+Everything else is as it was, and the notice comes once.
 
 ## Reporting a bug
 

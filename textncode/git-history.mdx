@@ -29,6 +29,9 @@ The menu of a commit:
 - start an interactive rebase from it
 - copy its hash or its message
 
+**Cherry-pick a commit...** in the palette works without the graph. It lists the commits of other branches that yours
+doesn't have, and the one you choose is made on your branch as well.
+
 ## The history of a file, a folder or lines
 
 **History of this file** (Alt+Shift+H) shows the commits that touched it on the left, with the lines they added and
@@ -40,6 +43,20 @@ those lines.
 In both you compare any two versions, or one with your text as it is now. A version opens as a tab that can't be
 changed, and **Go back to this version** puts it in place of the file after a question. The menu of a folder in the
 tree has the history of the folder.
+
+## What you haven't committed
+
+git knows only what was committed. For the rest, text\ncode keeps a copy of a file each time it is written, by you or by
+another program, as long as text\ncode is open. The copies stand among the commits in the history of the file as **Kept
+copy**. Compare them with each other, with a commit or with the file as it is, open one, or go back to it.
+
+- Files that `.gitignore` names are never copied.
+- A file in no repository has a history as well: copies from each time you saved it, or another program changed it while
+  it was open.
+- Copies are kept for two weeks, at most 50 of one file and 200 MB together. Files above 2 MB are left out.
+
+They stay on your computer. **Keep earlier versions** in Settings, Files turns this off, and
+[Data & privacy](/textncode/privacy#where-your-data-lives) says where they are.
 
 ## Who changed this line
 

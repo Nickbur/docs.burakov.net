@@ -12,9 +12,10 @@ mode: "wide"
         `\n` is how programmers write a line break, the thing between the text and the code. Where a name can't
         have a backslash, such as a command or a file, it's `textncode`.
     </Accordion>
-    <Accordion title="Can I install plugins or get completion?">
-        No. text\ncode is an editor and not an IDE: it has no plugins, no completion, no debugger and no terminal
-        of its own. What it can do is built in.
+    <Accordion title="Can I install plugins, or get completion as in an IDE?">
+        No. text\ncode is an editor and not an IDE: it has no plugins, no language servers, no debugger and no
+        terminal of its own. It offers words of your open files and finds where a name is defined, both by names
+        and without knowing types.
     </Accordion>
     <Accordion title="Which languages does it color?">
         53 languages and file types, from C, Go, Java, JavaScript, Python, Rust and TypeScript to Dockerfile, YAML
@@ -26,16 +27,16 @@ mode: "wide"
         [Tabs & unsaved text](/textncode/tabs-and-recovery).
     </Accordion>
     <Accordion title="Does it need git?">
-        Only for repositories. Without git the editor, the search and everything else work, and the Git section has
-        a link to download it.
+        Only for repositories, version 2.35 or newer. Without git the editor, the search and everything else work, and
+        the Git section has a link to download it.
     </Accordion>
     <Accordion title="Can it open several folders in one window?">
         A window has one folder. Open the folder above them, and the repositories directly inside it all show in
         the Git section, or give each folder a window of its own.
     </Accordion>
     <Accordion title="Can I use it as git's editor?">
-        Not from a terminal: the command returns at once instead of waiting for you. Commits, messages and
-        interactive rebases started in text\ncode open in it.
+        Yes. Press **Edit messages of git here** in Settings, Git: git in a terminal then opens text\ncode and goes on
+        when you close the tab. [Command line](/textncode/command-line#from-git) has the details.
     </Accordion>
     <Accordion title="How do I update it?">
         It asks GitHub once a day, or as often as you set it, and tells you. **Install and restart** does the rest,
