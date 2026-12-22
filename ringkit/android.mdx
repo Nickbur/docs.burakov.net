@@ -1,47 +1,64 @@
 ---
 title: "Android setup"
-description: "Deliver the wake push and request the runtime permissions — RingKit's opt-in FCM service, or your own push handler."
+description: "Deliver the wake push and request the runtime permissions, with RingKit's opt-in FCM service or your own push handler."
 mode: "wide"
 ---
 
-RingKit's permissions and components merge into your app automatically. You provide an FCM
-project (`google-services.json`) and a way to deliver a **high-priority data message** that
-wakes the device.
+RingKit's permissions and components merge into your app. You provide an FCM project
+(`google-services.json`) and a way to deliver a **high-priority data message** that wakes the
+device.
 
-## Minimum SDK
+## How a call rings
 
-RingKit's Android library requires **API 26** (Android 8.0). Capacitor 8 projects start at
-`minSdkVersion = 24`, so raise it in your app's `android/variables.gradle`:
+Android has no system call screen for a VoIP app, so RingKit rings with its own: a call
+notification with Answer and Decline whose full-screen intent opens RingKit's call screen over the
+lock screen. RingKit plays the ringtone (your `ringtoneName` resource or the system ringtone) and
+vibrates. While the phone is unlocked and in use, Android shows the notification as a banner.
 
-```gradle
-ext {
-    minSdkVersion = 26
-    // …
-}
-```
+The call is also registered with Telecom as a self-managed call, so Bluetooth headsets, car kits,
+Wear OS and the phone's other calls see it. A headset can answer or hang up, and a cellular call
+can put it on hold. If Telecom refuses the call, or accepts it and has not brought it up within
+about 2.5 seconds, the same screen rings without Telecom. `androidForceFullScreen: true` always
+rings without Telecom. With `androidFullScreenFallback: false`, a call that Telecom can't take
+ends as `callEnded` without ringing.
 
-Without it, the Android build stops at the manifest merge with a `minSdkVersion` error.
+- The ringing screen shows over the lock screen without unlocking. Answering asks the user to
+    unlock so the app can open.
+- Several calls can ring at once, each with its own notification. A call that arrives during an
+    active call vibrates without a ringtone.
+- An unanswered ring ends after 45 seconds as `callEnded`.
+- After an answer from a headset or car while your app is in the background, Android may not bring
+    the app to the front. The `callAnswered` event is still delivered.
 
-## What merges in automatically
+## Versions
 
-From the plugin manifest: the Telecom `ConnectionService`, the foreground ring service, the
-full-screen call Activity, the notification action receiver, and the permissions
-`MANAGE_OWN_CALLS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_PHONE_CALL`, `POST_NOTIFICATIONS`,
+RingKit builds with Capacitor 8's default `minSdkVersion = 24`, so your app keeps its value. Calls
+run on Android 8.0+ (API 26). Below that `isAvailable()` is `false` and the call methods do
+nothing, so keep your in-app ringing there.
+
+## What merges in
+
+From the plugin manifest: the Telecom `ConnectionService`, the foreground ring service, the call
+screen and answer activities, the decline receiver, and the permissions `MANAGE_OWN_CALLS`,
+`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_PHONE_CALL`, `POST_NOTIFICATIONS`,
 `USE_FULL_SCREEN_INTENT`, `VIBRATE`, `WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS`.
 
 ## Runtime permissions
 
-- **Android 13+** — request `POST_NOTIFICATIONS` before calls arrive. The full-screen fallback
-    is a notification; without the permission it cannot show. (The Telecom path does not need it.)
-- **Android 14+** — `USE_FULL_SCREEN_INTENT` is auto-granted to apps whose notifications use
-    `CATEGORY_CALL` (RingKit's do). No manual grant needed for a calling app.
-- **Bluetooth selection** — enumerating/selecting a specific Bluetooth device on Android 12+
-    needs the runtime `BLUETOOTH_CONNECT` permission. Without it, RingKit still routes to
-    earpiece/speaker.
+- **Android 13+**: request `POST_NOTIFICATIONS` before calls arrive. The call screen is opened by
+    a notification, so without the permission a call rings with nothing to answer on.
+- **Android 14+**: Google Play grants `USE_FULL_SCREEN_INTENT` only to apps whose core function is
+    calling or alarms (the full-screen intent declaration in Play Console), and the user can revoke
+    it. Without it a call rings as a heads-up notification instead of the full screen on the lock
+    screen. `getReliabilityInfo().fullScreenIntentAllowed` reports it, and
+    `openFullScreenIntentSettings()` opens the switch for your app.
+- **Bluetooth selection**: listing or selecting a specific Bluetooth device on Android 12+ needs
+    the `BLUETOOTH_CONNECT` permission, declared in your manifest and requested at runtime. Without
+    it, RingKit still routes to earpiece and speaker.
 
 ## Delivering the wake push
 
-### Option A — RingKit owns the FCM service
+### Option A: RingKit owns the FCM service
 
 If your app has no other FCM service, declare the opt-in service in your app manifest:
 
@@ -70,10 +87,10 @@ Send a **high-priority `data` message** (at minimum `callId`):
 `RingKitMessagingService` treats any data message carrying `callId` as a call; override
 `onNonCallMessage(message)` in a subclass to handle your other pushes.
 
-### Option B — you already have a push service
+### Option B: you already have a push service
 
 If you already run a push service (OneSignal, your own `FirebaseMessagingService`, SIP), do
-**not** declare RingKit's service — it would collide. From your existing handler, call:
+**not** declare RingKit's service, because the two would collide. From your existing handler, call:
 
 ```kotlin
 val config = RingKitConfig.load(context)
@@ -82,7 +99,7 @@ RingKitIncomingCall.present(context, info, config)
 ```
 
 For a **cancel** push (`type == cancelType`), call `RingKitIncomingCall.dismiss(context, callId)`
-instead — branch on `RingKitPayload.isCancel(dataMap, config)`. For OneSignal, set
+instead, branching on `RingKitPayload.isCancel(dataMap, config)`. For OneSignal, set
 `payloadPreset: "onesignal"` and hand OneSignal's data map to `RingKitPayload.extract`.
 
 <Warning>
@@ -90,36 +107,28 @@ instead — branch on `RingKitPayload.isCancel(dataMap, config)`. For OneSignal,
     the OS won't grant the background wake window and the call may never ring.
 </Warning>
 
-## Hybrid presentation
+## Localizing the call screen
 
-`present()` first tries a self-managed Telecom `ConnectionService` — the true native call
-screen. If Telecom is unavailable or the OEM rejects it, RingKit falls back to a
-full-screen-intent Activity backed by a foreground ring service, so the call still rings from a
-killed app. Control it with `androidFullScreenFallback` / `androidForceFullScreen`. The
-strict-OEM story is on the [Reliability](/ringkit/reliability) page.
-
-## Localizing the full-screen call UI
-
-The fallback screen ships English strings. App resources override library resources, so define
-the same names in your app's `res/values-<lang>/strings.xml`:
+The call screen, the notification and its channel description ship English strings. App resources
+override library resources, so define the same names in your app's
+`res/values-<lang>/strings.xml`:
 
 ```xml
 <string name="ringkit_incoming_call">Appel entrant</string>
 <string name="ringkit_incoming_video_call">Appel vidéo entrant</string>
 <string name="ringkit_answer">Répondre</string>
 <string name="ringkit_decline">Refuser</string>
+<string name="ringkit_channel_description">Sonne pour les appels entrants</string>
 ```
 
-The native Telecom call screen is localized by the OS and needs nothing.
+The channel name comes from the `androidChannelName` config key.
 
 ## Testing the wake path
 
-Swipe the app away, then send a real high-priority data message with the ready-made
-`example/scripts/send-fcm-android.mjs` sender — commands and the device matrix are on the
+Swipe the app away, then send a high-priority data message with the
+`example/scripts/send-fcm-android.mjs` sender. Commands and the device list are on the
 [Testing](/ringkit/testing) page.
 
-<Note>
-    Huawei / non-GMS devices can't receive FCM. RingKit is push-agnostic — deliver the wake
-    message with HMS Push and call the same `present(...)` entry point. Full wiring:
-    [Huawei / non-GMS](/ringkit/hms).
-</Note>
+Huawei devices without Google services can't receive FCM. Deliver the wake message with HMS Push
+and call the same `present(...)` entry point, as described in
+[Huawei / non-GMS](/ringkit/hms).

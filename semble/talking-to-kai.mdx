@@ -9,12 +9,16 @@ nothing is transcribed and nothing is sent to an AI provider.
 
 ## Turn Kai on
 
-The host opens the **Kai** tab and taps **Enable** (*Costs 3 credits per 15 min of AI time.*). Kai's tile
-changes to *Kai is listening* for everyone. The host taps **Turn off** to stop it. See [Credits](/semble/credits).
+The host opens the **Kai** tab and taps **Turn on** (*Costs 3 credits per 15 min of AI time.*). Kai's tile says
+*Kai is joining...* for everyone until Kai is in the room, then Kai appears as a participant. The host taps **Turn
+off** to stop it. See [Credits](/semble/credits).
+
+If Kai can't join within a minute, it turns off again and the host gets the credits back. If it drops out of a
+meeting that still has people in it, the credits for the current 15 minutes come back too.
 
 <Warning>
-    **Leaving the call doesn't turn Kai off.** As the host, tap **Turn off** before you leave, or Kai keeps
-    using credits.
+    **Leaving the call doesn't turn Kai off** while others are still in the meeting. As the host, tap **Turn off**
+    before you leave, or Kai keeps using credits. Once everyone has left, Kai turns off on its own.
 </Warning>
 
 ## Ask by voice
@@ -25,11 +29,12 @@ Start what you say with Kai's name — and keep going in the same breath:
 > "Hey Kai, which option has the lowest risk?"
 > "Кай, кто отвечает за ревью безопасности?"
 
-- The name must come **first** — "Kai" or "Кай", optionally after *hey*, *hi*, *ok* (or *эй*, *ок*).
-- A bare "Kai?" on its own is ignored — ask your question right after the name.
+- The name must come **first**: "Kai" or "Кай", optionally after *hey*, *hi*, *ok* (or *эй*, *ок*).
+- You can pause after the name, or in the middle of the question: Kai waits until you have finished. A bare
+    "Kai?" with nothing after it is ignored.
 - Kai answers **out loud** for everyone, and the answer appears in text in everyone's Kai tab, with who
     asked.
-- Kai stops speaking as soon as someone starts talking.
+- Kai answers out loud once nobody is talking, and stops speaking as soon as someone starts.
 - Say "Kai, recap so far" to hear a recap of the recent conversation — out loud and in text.
 
 ## Ask in text
@@ -56,8 +61,8 @@ minutes, **Recap so far** covers the recent conversation — for the whole meeti
 ## Citations
 
 When an answer draws on the documents, it shows numbered chips like `[1] Budget & Timeline.md`, matching
-the numbers in the answer, so everyone can see where a claim came from. The chips list every passage Kai
-looked at, so the same document can appear more than once.
+the numbers in the answer, so everyone can see where a claim came from. A chip stands for one cited passage, so
+the same document can appear more than once.
 
 ## Good to know
 
@@ -65,7 +70,8 @@ looked at, so the same document can appear more than once.
 - To keep things fair, each person can ask up to 6 questions and 3 recaps a minute — more shows *A little
     too fast — try again in a moment.*
 - Speech is transcribed for up to 6 people talking at the same moment.
-- Fair-use limits, such as a daily limit on questions to Kai, may apply.
+- Kai gives up to 20 answers per meeting in each 15 minutes; after that it asks you to wait a few minutes
+    (*Kai has answered a lot in the last 15 minutes. Ask again in a few minutes.*).
 
 <Warning>
     Kai's answers are generated automatically and can be incomplete or wrong. They aren't legal, financial or

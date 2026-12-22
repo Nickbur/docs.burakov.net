@@ -8,17 +8,16 @@ mode: "wide"
 
 <AccordionGroup>
     <Accordion title="What does a subscription cover?">
-        RingKit is **closed source**, and the subscription is what gives you the code: read access to
-        the private repository, plus the right to ship the plugin in **one application** — $99/yr per
-        app. An application is one published product (its store listing / bundle id + Android
+        RingKit is **closed source**, and the subscription gives you the code: read access to the private
+        repository, plus the right to ship the plugin in **one application**, at $99/yr per app. An application is one published product (its store listing / bundle id + Android
         application-id family; build flavours and platform variants of the *same* product count as
         one). Full terms: [License](/ringkit/license). Buy at [ringkit.dev](https://ringkit.dev).
     </Accordion>
     <Accordion title="Can I evaluate it before buying?">
-        Not by reading the source — the repository is private. These docs are written to be the
+        Not by reading the source, since the repository is private. These docs are written to be the
         evaluation instead: the [API reference](/ringkit/api), both platform setups, the
-        [reliability deep-dive](/ringkit/reliability), the [audio contract](/ringkit/audio) and an
-        [honest comparison](/ringkit/comparison) that says when a free plugin is the better buy. If
+        [reliability page](/ringkit/reliability), the [audio contract](/ringkit/audio) and a
+        [comparison](/ringkit/comparison) that says when a free plugin is the better buy. If
         something you need in order to decide isn't covered, ask at `support@burakov.net`.
     </Accordion>
     <Accordion title="How do I get the code after buying?">
@@ -29,11 +28,11 @@ mode: "wide"
         [Installing and updating](/ringkit/quickstart#installing-and-updating).
     </Accordion>
     <Accordion title="What support is included?">
-        Support is via the **private repository's issue tracker** (best-effort, no SLA) — the
+        Support goes through the **private repository's issue tracker** (best-effort, no SLA). The
         repository's `CONTRIBUTING.md` lists what to include in a report. Need a contractual
         response time? Write to `support@burakov.net` to arrange it. **Never** file a security
         problem as an issue: even in a private repository, issues are visible to every licensee.
-        Email `security@burakov.net` instead — see the plugin's `SECURITY.md`.
+        Email `security@burakov.net` instead, as described in the plugin's `SECURITY.md`.
     </Accordion>
 </AccordionGroup>
 
@@ -41,17 +40,18 @@ mode: "wide"
 
 <AccordionGroup>
     <Accordion title="Which versions does RingKit support?">
-        **Capacitor 8**, iOS 14+, and Android 8+ (API 26). Web and desktop are a safe no-op —
-        `isAvailable()` returns `false`, so you fall back to in-app ringing there.
+        **Capacitor 8** and iOS 15+. The Android library builds with the default `minSdkVersion` 24,
+        and calls run on Android 8.0+ (API 26). On older Android, web and desktop `isAvailable()`
+        returns `false`, so keep in-app ringing there.
     </Accordion>
     <Accordion title="Do I need Firebase / a specific push provider?">
         No. RingKit produces the VoIP token and consumes the push, but your backend sends it. On iOS
         that's APNs VoIP; on Android a high-priority FCM data message (or HMS Push on non-GMS
-        Huawei). It's provider-agnostic — `raw`, `onesignal`, or your own key mapping.
+        Huawei). It's provider-agnostic: `raw`, `onesignal`, or your own key mapping.
     </Accordion>
     <Accordion title="Does it work with LiveKit / Agora / Twilio / a SIP stack?">
-        Yes — RingKit handles the call *signalling and presentation*, not the media. Your media SDK
-        joins the call on `callAnswered`; call `reportCallConnected` once media flows. If a native
+        Yes. RingKit handles the call *signalling and presentation* and leaves the media to your SDK. Your app joins the call on
+        `callAnswered`; call `reportCallConnected` when the call is connected. If a native
         media SDK owns the audio session, set `callAudioMode: 'observe'` so the two don't fight.
     </Accordion>
 </AccordionGroup>
@@ -59,26 +59,29 @@ mode: "wide"
 ## Common issues
 
 <AccordionGroup>
-    <Accordion title="The call doesn't ring on a Xiaomi / Huawei device">
-        Strict OEMs throttle background wake-ups. Ensure you send a **high-priority `data`** push,
-        prompt the user for battery-optimization exemption, and guide them to the autostart screen —
-        RingKit ships `getReliabilityInfo()` and the settings shortcuts for exactly this. See
+    <Accordion title="The call doesn't ring on some Android devices">
+        Send a **high-priority `data`** push, ask the user to exempt the app from battery
+        optimization, and take them to the autostart screen where the phone has one.
+        `getReliabilityInfo()` and the settings shortcuts exist for this. See
         [Android reliability](/ringkit/reliability).
     </Accordion>
+    <Accordion title="The call rings with nothing to answer on">
+        Notifications are off for the app. Request `POST_NOTIFICATIONS` (Android 13+) and check
+        `getReliabilityInfo().notificationsEnabled`.
+    </Accordion>
+    <Accordion title="The call shows as a banner instead of a full screen">
+        While the phone is unlocked and in use this is normal Android behaviour. On a locked phone
+        with Android 14+, check `fullScreenIntentAllowed` and offer
+        `openFullScreenIntentSettings()`.
+    </Accordion>
     <Accordion title="The call connects but the other side can't hear me (iOS)">
-        Start your media on the `audioSessionActivated` event, not before — starting `getUserMedia`
-        too early causes the WKWebView dead-microphone bug. RingKit's default audio module fixes
-        this once you follow that one rule. See [In-call audio](/ringkit/audio).
+        Start your media on the `audioSessionActivated` event. Starting `getUserMedia` earlier causes
+        the WKWebView dead-microphone bug. See [In-call audio](/ringkit/audio).
     </Accordion>
     <Accordion title="My VoIP push never arrives on iOS">
         Check the APNs environment: a sandbox (development) token routed as production never rings.
         The `registration` event carries `apsEnvironment` so you can route the token correctly. Also
         confirm the topic is `<bundle>.voip` with `apns-push-type: voip`. PushKit pushes don't fire
-        on the Simulator — test on a device.
-    </Accordion>
-    <Accordion title="Two call screens appear on Android">
-        That's the late-Telecom double, which RingKit already guards against by declining a late
-        system connection for a call it has claimed for the fallback. If you see it, make sure you're
-        on the current version and calling `present(...)` once per `callId`.
+        on the Simulator, so test on a device.
     </Accordion>
 </AccordionGroup>

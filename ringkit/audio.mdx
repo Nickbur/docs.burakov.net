@@ -1,20 +1,19 @@
 ---
 title: "In-call audio"
-description: "RingKit owns the native call audio session so calls just work — including the WKWebView dead-microphone bug — with routing, proximity, and hold."
+description: "RingKit manages the native call audio session, which prevents the WKWebView dead-microphone bug, with routing, proximity and hold."
 mode: "wide"
 ---
 
-RingKit owns the native call audio session by default (`manageCallAudio: true`) so calls "just
-work" on both platforms — including the notorious iOS **WKWebView dead-microphone bug**.
+RingKit owns the native call audio session by default (`manageCallAudio: true`).
 
 ## The one rule
 
-The system activates the call's audio session when a call is answered or started. If your
-WebView starts capturing (`getUserMedia`) **before** that activation, the capture binds to a
-session the system then re-hands-over, and it records silence — "the remote side can't hear me
-until I toggle the mic."
+The system activates the call's audio session when a call is answered or started. If your WebView
+starts capturing (`getUserMedia`) **before** that activation on iOS, the capture binds to a session
+the system then replaces, and it records silence: the remote side can't hear you until you toggle
+the mic.
 
-RingKit removes the guesswork: **start your media only when RingKit says the session is active.**
+**Start your media only when RingKit says the session is active.**
 
 ```ts
 RingKit.addListener('audioSessionActivated', async ({ callId }) => {
@@ -25,15 +24,18 @@ RingKit.addListener('audioSessionDeactivated', ({ callId }) => {
 });
 ```
 
-This is the same cross-platform contract on iOS and Android. Follow those two events and the
-dead microphone simply doesn't happen. The plugin's example app ships a reference wiring to copy
-— `example/www/call-audio.js`: the media gate plus mute / speaker / hold / end controls and device
-selection.
+Both platforms send it after an answer and, for an outgoing call, right after `callStarted`. An
+answer given while the app was closed is no exception: the event waits until your listener is
+attached, like `callAnswered`. Start your media there, then call `reportCallConnected` once the call
+is connected (for an outgoing call, when the other side picks up).
+
+The plugin's example app has a reference wiring in `example/www/call-audio.js`: the media gate,
+mute, speaker, hold and end controls, and device selection.
 
 ## Routing, proximity, hold, devices
 
 ```ts
-await RingKit.setSpeakerphone({ enabled: true });        // loudspeaker ⇄ earpiece
+await RingKit.setSpeakerphone({ enabled: true });        // loudspeaker or earpiece
 await RingKit.setProximityMonitoring({ enabled: true });  // screen blackout near the ear
 const { devices, selectedId } = await RingKit.getAudioDevices();
 await RingKit.setAudioDevice({ deviceId });               // earpiece/speaker/Bluetooth/headset
@@ -43,48 +45,43 @@ RingKit.addListener('callHeld',   ({ callId }) => muteYourMic(callId));   // OS 
 RingKit.addListener('callUnheld', ({ callId }) => restoreYourMic(callId));
 ```
 
-- **iOS** sets the category (`.playAndRecord`, mode `.voiceChat`/`.videoChat`) **before** the
-    call is answered/started and never re-sets it on the active session — which is exactly what
-    avoids the stall. It re-asserts your chosen route after WebKit's mid-call session churn and
-    respects external outputs (headphones / Bluetooth / CarPlay).
-- **Android** — while ringing, the full-screen fallback takes transient audio focus, so the
-    ringtone pauses the user's music or another VoIP app. On answer (or when an outgoing call
-    connects via `reportCallConnected`) RingKit takes exclusive focus and sets
-    `MODE_IN_COMMUNICATION`; on **every** teardown path (decline / timeout / remote end / answer in
-    app / end) it releases focus and restores the mode — exactly once, so it can never leak and
-    leave the user's music muted. Routing uses `setCommunicationDevice` on Android 12+ and the
-    legacy speakerphone / Bluetooth SCO APIs below that. Proximity blackout is handled natively
-    while on the earpiece, so `setProximityMonitoring` is a successful no-op there.
+- **iOS** sets the category (`.playAndRecord`, mode `.voiceChat` or `.videoChat`) **before** the
+    call is answered or started and doesn't change it on the active session. It re-applies your
+    chosen route after WebKit changes the session mid-call, and leaves external outputs
+    (headphones, Bluetooth, CarPlay) alone.
+- **Android** takes transient audio focus while ringing, so the user's music makes way for the
+    ringtone. When the call goes active, RingKit takes exclusive focus and sets
+    `MODE_IN_COMMUNICATION`. Every way of ending the call releases focus and restores the mode.
+    Routing uses `setCommunicationDevice` on Android 12+ and the older speakerphone and Bluetooth
+    SCO APIs below that. `setProximityMonitoring` holds a proximity wake lock (the screen goes dark near the ear),
+    released when the call ends.
 
-<Note>
-    **Bluetooth on Android 12+:** listing or selecting a specific Bluetooth device needs the
-    runtime `BLUETOOTH_CONNECT` permission — request it before offering a Bluetooth route.
-    Without it RingKit still routes to earpiece / speaker. (`MODIFY_AUDIO_SETTINGS`, needed for the
-    audio mode and route, merges in automatically and is auto-granted.)
-</Note>
+Listing or selecting a specific Bluetooth device on Android 12+ needs the `BLUETOOTH_CONNECT`
+permission, so request it before offering a Bluetooth route. Without it RingKit still routes to
+earpiece and speaker. `MODIFY_AUDIO_SETTINGS` merges in and needs no prompt.
 
 ## Outgoing calls
 
 ```ts
 await RingKit.startCall({ callId, handle: 'Ada', hasVideo: false });
-// join your media on `audioSessionActivated`, then:
+// start your media on `audioSessionActivated`, then, when the other side picks up:
 await RingKit.reportCallConnected({ callId });
 ```
 
-`startCall` reports the call to CallKit / self-managed Telecom, so the OS shows the in-call UI,
-writes a call-log entry, and RingKit owns the audio session. It emits `callStarted` when the OS
-accepts the call. On Android it places a **self-managed** Telecom call, which needs
-`MANAGE_OWN_CALLS` — already merged in by the plugin.
+`startCall` reports the call to CallKit or to Telecom as a self-managed call, and emits
+`callStarted` when the OS accepts it. iOS shows its in-call UI and lists the call in Recents.
+Android shows no system screen for it, so your app's screen is the call UI. The
+`MANAGE_OWN_CALLS` permission it needs is merged in by the plugin.
 
 ## When to turn it off
 
 If a **native media SDK already owns the audio session** (a native LiveKit/Agora/Twilio/Vonage
-bridge — not the WebView), two managers would fight. Two options:
+bridge, as opposed to the WebView), the two would fight over it. You have two options:
 
-- **`callAudioMode: 'observe'`** — RingKit still emits `audioSessionActivated`/`Deactivated`,
+- **`callAudioMode: 'observe'`**: RingKit still emits `audioSessionActivated`/`Deactivated`,
     `callHeld`/`Unheld` and `audioRouteChanged` (so you keep the "safe to start" gate) but does
     **not** touch the category or route.
-- **`manageCallAudio: false`** — the module is fully off.
+- **`manageCallAudio: false`**: the module is off.
 
 Also use `observe`/`false` for a **ring-only** app that never captures audio, so `.playAndRecord`
 doesn't trigger a needless microphone prompt on iOS.

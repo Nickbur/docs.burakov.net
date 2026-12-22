@@ -7,7 +7,7 @@ mode: "wide"
 RingKit is **closed source**. The repository is private; a current subscription is what
 grants read access to it, alongside the right to ship the plugin in your app.
 
-<Card title="Buy a license — $99/year per app" href="https://ringkit.dev" icon="key">
+<Card title="Buy a license: $99/year per app" href="https://ringkit.dev" icon="key">
     After checkout you are given read access to the private repository and install straight
     from it.
 </Card>
@@ -18,65 +18,109 @@ grants read access to it, alongside the right to ship the plugin in your app.
 | --- | --- |
 | **Price** | $99 / year, per application |
 | **What an "application" is** | One distinct end-user app, identified by its store listing and bundle id / application id family. Build flavours and platform variants of the same product count as one. |
-| **What you may do** | Ship the plugin, in compiled form, inside that one application — in production, commercially, to any number of end users. Read, debug and modify the source internally for that purpose. |
+| **What you may do** | Ship the plugin, in compiled form, inside that one application: in production, commercially, to any number of end users. Read the source and use it internally to build, debug and maintain that application. |
 | **What you may not do** | Redistribute the source, share repository access, mirror the repository, publish excerpts, or ship RingKit as a library/SDK of your own or in a product that competes with it. |
-| **Client work** | Allowed — one subscription per delivered application. The agency or the client may hold it. |
+| **Client work** | Allowed, with one subscription per delivered application. The agency or the client may hold it. |
 | **If the subscription lapses** | You may keep shipping the versions you built while it was active. You lose repository access, updates and support until you renew. |
 | **Support** | The private repository's issue tracker, best-effort, no SLA. Need a contractual response time? Write to [support@burakov.net](mailto:support@burakov.net) to arrange it. |
 
 ## Full terms
 
-The binding document is the **RingKit Commercial License 1.0**, delivered with the
-repository (`COMMERCIAL-LICENSE.md`) and shown at checkout. It is governed by the laws of
-Ukraine. Sections in brief:
+This is the **RingKit Commercial License 1.0**, also delivered with the repository
+(`COMMERCIAL-LICENSE.md`) and shown at checkout.
 
-<AccordionGroup>
-    <Accordion title="Definitions">
-        **Licensed Work** — the RingKit plugin and its materials. **Licensee** — the individual or
-        entity that bought the subscription. **Application** — one distinct end-user app,
-        identified by its store listing and bundle id / Android application id family; build
-        flavours and platform variants of the same product count as one. **Subscription** — a
-        current, paid RingKit license for one Application.
-    </Accordion>
-    <Accordion title="Grant">
-        Non-exclusive, non-transferable, non-sublicensable, worldwide license to use RingKit in
-        production and commercial contexts within **one application per subscription**, to build
-        it into that application and distribute it in **compiled form only**, and to hold read
-        access to the private repository for the term of the subscription.
-    </Accordion>
-    <Accordion title="Restrictions">
-        No redistribution, publication, resale, open-sourcing or other disclosure of the source —
-        including mirroring the repository, sharing access, or posting excerpts — and no making it
-        available as a standalone library, SDK, or a product that competes with RingKit. No sublicensing,
-        renting or transferring the license (a genuine acquirer of the whole application may
-        request a transfer in writing). Copyright and license notices stay intact.
-    </Accordion>
-    <Accordion title="Term & renewal">
-        One year, renewing per the terms shown at purchase. On lapse: versions built during the
-        term may still ship; new versions, updates, support and repository access stop.
-    </Accordion>
-    <Accordion title="Support">
-        Best-effort through the private repository's issue tracker. No SLA, no guaranteed
-        response time, no dedicated support channel.
-    </Accordion>
-    <Accordion title="Warranty & liability">
-        Provided "as is", without warranty. Mobile OS and OEM behaviour changes may require
-        updates; uninterrupted call delivery on every device is not warranted. Liability is capped
-        at the fees paid in the preceding 12 months; no indirect or consequential damages.
-    </Accordion>
-    <Accordion title="Termination">
-        The license ends automatically on a material breach of the restrictions. You must then
-        stop distributing new builds that contain RingKit.
-    </Accordion>
-</AccordionGroup>
+It supplements the Burakov Proprietary License 1.1: that license reserves
+*all rights in the source*; this one grants *production / commercial use*.
+
+Copyright (c) 2026 Mykola Burakov. "RingKit" and the "burakov" brand are the
+Licensor's. The Licensed Work is **closed source**: its repository is private and a
+current Subscription is what grants the Licensee access to it.
+
+### 1. Definitions
+
+- **Licensed Work**: the RingKit plugin (`@nickbur/ringkit`) and its materials.
+- **Licensee**: the individual or entity that purchased a subscription.
+- **Application**: one distinct end-user application published by the Licensee,
+    identified by its store listing / bundle id + Android application id family
+    (build flavours and platform variants of the *same* product count as one).
+- **Subscription**: a current, paid RingKit license for a given Application.
+
+### 2. Grant
+
+Subject to a current Subscription and to this license, the Licensor grants the
+Licensee a **non-exclusive, non-transferable, non-sublicensable, worldwide**
+license to:
+
+a. use the Licensed Work in **production and commercial** contexts within **one
+    Application per Subscription**;
+b. build the Licensed Work into that Application and distribute it, **in compiled
+    form only**, to that Application's end users through app stores or direct
+    download;
+c. receive read access to the Licensed Work's private repository for the term of
+    the Subscription, and to use that source internally to build, debug and
+    maintain the Application.
+
+Each additional Application requires its own Subscription.
+
+### 3. Restrictions
+
+The Licensee must not:
+
+a. redistribute, publish, resell, open-source or otherwise disclose the Licensed
+    Work's **source**, in whole or in part (including mirroring the repository,
+    sharing repository access, or posting excerpts publicly), or make it available
+    as a standalone library, SDK, or a product that competes with RingKit;
+b. sublicense, rent, or transfer this license to a third party (a genuine
+    acquirer of the whole Application may request transfer in writing);
+c. remove or alter copyright, license, or attribution notices.
+
+Using the Licensed Work in client work is permitted, provided a Subscription
+exists for each delivered Application (the agency or the client may hold it).
+
+### 4. Term & renewal
+
+The Subscription runs for one year and renews per the terms shown at purchase.
+If it lapses, the Licensee may continue to ship the **versions built while the
+Subscription was active**, but is not licensed to adopt **new versions**, loses
+repository access, and receives no updates or support until renewed.
+
+### 5. Support
+
+Best-effort via the private repository's issue tracker. **No SLA**, no guaranteed
+response time, no dedicated support channel.
+
+### 6. Warranty disclaimer
+
+THE LICENSED WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
+NON-INFRINGEMENT. Mobile OS and OEM behaviour changes may require updates; the
+Licensor does not warrant uninterrupted call delivery on every device.
+
+### 7. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR'S TOTAL LIABILITY IS LIMITED
+TO THE FEES THE LICENSEE PAID FOR THE APPLICABLE SUBSCRIPTION IN THE 12 MONTHS
+PRECEDING THE CLAIM. THE LICENSOR IS NOT LIABLE FOR INDIRECT, INCIDENTAL, OR
+CONSEQUENTIAL DAMAGES, INCLUDING LOST PROFITS OR MISSED CALLS.
+
+### 8. Termination
+
+This license terminates automatically on a material breach of Section 3. On
+termination the Licensee must stop distributing new builds containing the
+Licensed Work.
+
+### 9. Governing law
+
+Governed by the laws of Ukraine, without regard to conflict-of-laws rules.
+Questions: [support@burakov.net](mailto:support@burakov.net).
 
 ## Evaluating before you buy
 
 The source is closed, so this documentation is the thing to judge RingKit by: the
 [API reference](/ringkit/api), the per-platform setup for [iOS](/ringkit/ios) and
-[Android](/ringkit/android), the [reliability deep-dive](/ringkit/reliability), the
-[audio contract](/ringkit/audio) and an [honest comparison](/ringkit/comparison) that says
-plainly when a free plugin is the better buy. If something you need to decide on is missing
-from it, ask at [support@burakov.net](mailto:support@burakov.net) — it gets answered, and usually documented.
+[Android](/ringkit/android), the [reliability page](/ringkit/reliability), the
+[audio contract](/ringkit/audio) and a [comparison](/ringkit/comparison) that says
+when a free plugin is the better buy. If something you need to decide on is missing
+from it, ask at [support@burakov.net](mailto:support@burakov.net). I answer, and usually add it to the docs.
 
 Refunds are handled under the [refund policy](https://burakov.net/refund).

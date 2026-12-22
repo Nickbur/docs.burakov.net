@@ -15,8 +15,8 @@ reach your feed.
 - **Higher** — fewer, closer matches.
 - **Lower** — more matches, including looser ones.
 
-The default is **50%**. Below about **40%** it makes no further difference: weaker results aren't kept
-at all.
+The default is **50%**, and it runs from **40%** to **100%**: the AI never keeps a result weaker than
+40%.
 
 ## Include and exclude
 
@@ -26,15 +26,15 @@ than acting as strict word filters.
 
 ## Teach it with a swipe
 
-In the **Feed**, swipe a match:
+In the **Feed**, swipe a match, or use the actions button on it:
 
 | Swipe | What happens |
 | --- | --- |
-| **Right** (thumbs-up) | "More like this." The topic's strictness goes **down by 5%** (not below 20%), and the match stays. |
+| **Right** (thumbs-up) | "More like this." The topic's strictness goes **down by 5%** (not below 40%), and the match stays. |
 | **Left → Not relevant** | "Not what I meant." Strictness goes **up by 5%** (not above 90%), and the match is hidden. |
 | **Left → Mute source** | Blocks that **website** for this topic from now on, and hides the match. |
 
-You'll see *Thanks — Lexiline will learn from that.* The AI also looks at the last few matches you
+You'll see *Feedback saved. Lexiline will learn from it.* The AI also looks at the last few matches you
 liked and rejected when it judges new ones.
 
 ## Un-mute a site

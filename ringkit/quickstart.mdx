@@ -1,10 +1,10 @@
 ---
 title: "Quickstart"
-description: "Install RingKit and present your first native incoming call."
+description: "Install RingKit and ring your first incoming call."
 mode: "wide"
 ---
 
-RingKit requires **Capacitor 8** (iOS 14+, Android 8+). This page gets the plugin wired; the
+RingKit requires **Capacitor 8** (iOS 15+; calls on Android need 8.0+). This page wires up the plugin; the
 platform pages cover the push setup that wakes a killed app: [iOS](/ringkit/ios),
 [Android](/ringkit/android).
 
@@ -18,17 +18,15 @@ npm i github:Nickbur/ringkit#v1.0.0
 npx cap sync
 ```
 
-Every release is a git tag — pin the one you want. Installing in CI, pinning a copy without git,
-and moving to a new version: [Installing and updating](#installing-and-updating).
+Every release is a git tag, so pin the one you want. Installing in CI, pinning a copy without git,
+and moving to a new version are covered in [Installing and updating](#installing-and-updating).
 
-<Note>
-    No license yet? See [License](/ringkit/license) — $99/year per app.
-</Note>
+No license yet? See [License](/ringkit/license): $99/year per app.
 
 ## 2. Configure
 
 RingKit reads **static** config from `capacitor.config` under `plugins.RingKit` (it must be
-static — on a killed app the JS layer isn't alive to configure the call):
+static: on a killed app the JS layer isn't alive to configure the call):
 
 ```json
 {
@@ -46,31 +44,31 @@ Every key is documented in [Configuration](/ringkit/configuration).
 
 ## 3. Platform setup
 
-- **iOS** — add the **Push Notifications** capability and **Background Modes** → **Voice over
+- **iOS**: add the **Push Notifications** capability and **Background Modes** with **Voice over
     IP** (and **Audio** for the call media), declare the microphone usage string, and send VoIP
     pushes to the token from the `registration` event with a **VoIP Services** APNs key or
     certificate (topic = your bundle id + `.voip`). RingKit reports the call from its PushKit
-    delegate automatically. Full detail: [iOS setup](/ringkit/ios).
-- **Android** — RingKit's permissions and components merge in automatically. Request the runtime
+    delegate. Details: [iOS setup](/ringkit/ios).
+- **Android**: RingKit's permissions and components merge in on their own. Request the runtime
     **notifications** permission (Android 13+) before calls arrive, and deliver a
-    **high-priority FCM data message** (at minimum `callId`) to wake the app: either declare
+    **high-priority FCM data message** (at minimum `callId`) to wake the app. Either declare
     RingKit's opt-in `RingKitMessagingService` (if you don't already have an FCM service), or call
     `RingKitIncomingCall.present(...)` from your existing handler (OneSignal, your own FCM, SIP).
-    Full detail: [Android setup](/ringkit/android). Huawei without Google services:
+    Details: [Android setup](/ringkit/android). Huawei without Google services:
     [HMS Push](/ringkit/hms).
 
 ## 4. Wire the call lifecycle
 
 <Warning>
-    Attach listeners **before** `register()`. The iOS VoIP token and an Android cold-start
-    answer can fire the moment `register()` runs.
+    Attach listeners **before** `register()`. The VoIP token and an answer given while the app was
+    closed are delivered as soon as `register()` runs.
 </Warning>
 
 ```ts
 import { RingKit } from '@nickbur/ringkit';
 
 async function setupCalls() {
-    if (!(await RingKit.isAvailable()).available) return; // web/desktop → in-app ringing
+    if (!(await RingKit.isAvailable()).available) return; // keep your in-app ringing
 
     await RingKit.addListener('registration', ({ token, platform, apsEnvironment }) => {
         // Register `token` with your push provider so it can wake this device.
@@ -79,7 +77,7 @@ async function setupCalls() {
     });
 
     await RingKit.addListener('callAnswered', async ({ callId, chatId, hasVideo }) => {
-        await joinYourCall(callId, chatId, hasVideo);   // your media/SFU join
+        await joinYourCall(callId, chatId, hasVideo);   // start capture on audioSessionActivated
         await RingKit.reportCallConnected({ callId });
     });
 
@@ -87,47 +85,44 @@ async function setupCalls() {
         teardownYourCall(callId);
     });
 
-    await RingKit.register();
+    await RingKit.register();   // call it on every launch
 }
 ```
 
 ## 5. Present a call
 
-From a foreground/background push handler, present the native screen yourself. From a **killed**
-app RingKit presents it for you (iOS PushKit delegate / Android FCM service — see the platform
-pages).
+From a foreground or background push handler, show the incoming call yourself. When the app is
+**killed**, RingKit does it for you (iOS PushKit delegate, Android FCM service).
 
 ```ts
 await RingKit.reportIncomingCall({ callId, handle: 'Ada Lovelace', hasVideo: false, chatId });
 
-// End it (remote hang-up / cancel):
+// End it (your app hung up, or handled the call elsewhere). No callEnded follows.
 await RingKit.endCall({ callId });
 ```
 
 If the caller hangs up before the callee answers, a cancel push dismisses the ring even on a
-killed device — see [Remote cancel](/ringkit/configuration#remote-cancel).
+killed device. See [Remote cancel](/ringkit/configuration#remote-cancel).
 
 ## 6. Try it without a push server
 
-Clone the plugin's `example/` app and tap **Simulate incoming call** — it exercises
-`reportIncomingCall` → native UI → `callAnswered`/`callEnded` on both platforms with no push
-infrastructure. For the killed-app path, use the ready-made test-push senders in
-`example/scripts/` — see [Testing](/ringkit/testing).
+Clone the plugin's `example/` app and tap **Simulate incoming call**. It runs
+`reportIncomingCall`, shows the call screen and logs `callAnswered` / `callEnded` with no push
+infrastructure. For the killed-app path, use the test-push senders in `example/scripts/`, described
+in [Testing](/ringkit/testing).
 
-<Note>
-    Gating your media start on the audio session is what prevents the iOS dead-microphone bug —
-    see [In-call audio](/ringkit/audio).
-</Note>
+Start capturing media on `audioSessionActivated`, which prevents the iOS dead-microphone bug. See
+[In-call audio](/ringkit/audio).
 
 ## How the killed-app path works
 
-- **iOS** — RingKit registers its own `PKPushRegistry` for VoIP pushes. iOS wakes the app for a
-    VoIP push and RingKit reports the call to CallKit synchronously (required by iOS), so the
-    native screen appears even when the app was terminated.
-- **Android** — a high-priority FCM data message starts RingKit's service in the background; it
-    presents the call via Telecom or the full-screen fallback. When the user answers, RingKit
-    revives your app (launcher intent) and flushes the `callAnswered` event on `register()`
-    (cold-start actions older than `androidPendingActionTtlMs` are dropped).
+- On **iOS**, RingKit has its own `PKPushRegistry` for VoIP pushes. iOS wakes the app and RingKit
+    reports the call to CallKit at once, as iOS requires, so the system call screen appears even
+    when the app was terminated.
+- On **Android**, a high-priority FCM data message starts RingKit's service in the background,
+    which rings with RingKit's call screen. When the user answers, RingKit opens your app and
+    delivers `callAnswered` after `register()`. A saved action older than
+    `androidPendingActionTtlMs` is dropped.
 
 ## Installing and updating
 
@@ -136,18 +131,18 @@ infrastructure. For the killed-app path, use the ready-made test-push senders in
 npm fetches RingKit with git, so whatever runs `npm i` needs read access to the private
 repository:
 
-- **Your machine** — the GitHub account your license gives access to, signed in to git (an SSH
+- **Your machine**: the GitHub account your license gives access to, signed in to git (an SSH
     key or a git credential helper). A "repository not found" or permission error from `npm i`
     means git couldn't authenticate.
-- **CI** — give the job a read-only credential for the repository (a deploy key, or a
+- **CI**: give the job a read-only credential for the repository (a deploy key, or a
     fine-grained token limited to reading its contents) and let git use it. Or skip git in CI
     entirely with a pinned tarball (below).
 
 ### Pinning a copy without git
 
 Every release on the repository's **Releases** page has the packed package attached
-(`nickbur-ringkit-<version>.tgz`). Download it into your project — for example a `vendor/`
-folder you commit — and install from the file:
+(`nickbur-ringkit-<version>.tgz`). Download it into your project, for example into a `vendor/`
+folder you commit, and install from the file:
 
 ```bash
 npm i ./vendor/nickbur-ringkit-1.0.0.tgz
@@ -170,33 +165,10 @@ The build then needs no access to the repository, which keeps CI simple.
         ```
     </Step>
     <Step title="Rebuild the native apps">
-        Rebuild and test the iOS and Android apps — RingKit's native code changes with the
+        Rebuild and test the iOS and Android apps, because RingKit's native code changes with the
         plugin. The killed-app path is worth re-checking with the [test senders](/ringkit/testing).
     </Step>
 </Steps>
 
 Only the latest release receives fixes, so stay on it. New versions are yours while the
 subscription runs; if it lapses, you keep shipping the versions you already built.
-
-## Next steps
-
-<CardGroup cols={2}>
-    <Card title="iOS setup" icon="apple" href="/ringkit/ios">
-        Capabilities, Info.plist, and the VoIP push.
-    </Card>
-    <Card title="Android setup" icon="android" href="/ringkit/android">
-        The wake push and runtime permissions.
-    </Card>
-    <Card title="Configuration" icon="gear" href="/ringkit/configuration">
-        Every config key and payload mapping.
-    </Card>
-    <Card title="API reference" icon="code" href="/ringkit/api">
-        Methods and events.
-    </Card>
-    <Card title="Android reliability" icon="signal" href="/ringkit/reliability">
-        Ringing on strict OEMs (MIUI / EMUI / ColorOS).
-    </Card>
-    <Card title="Migrating" icon="right-left" href="/ringkit/migration">
-        Coming from another incoming-call plugin.
-    </Card>
-</CardGroup>

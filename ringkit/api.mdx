@@ -4,7 +4,7 @@ description: "Every RingKit method and event, with payloads."
 mode: "wide"
 ---
 
-Import the plugin and call its methods; attach event listeners **before** `register()`.
+Import the plugin, attach event listeners, then call `register()`.
 
 ```ts
 import { RingKit } from '@nickbur/ringkit';
@@ -14,38 +14,47 @@ import { RingKit } from '@nickbur/ringkit';
 
 | Method | Description |
 |--------|-------------|
-| `register()` | Register for VoIP; emits `registration`. |
-| `reportIncomingCall(opts)` | Present a native incoming call. `{ callId, handle, hasVideo?, chatId?, avatarUrl? }` |
-| `startCall(opts)` | Start an **outgoing** call (native UI, call log, audio). `{ callId, handle, hasVideo?, chatId? }` |
-| `reportCallConnected({ callId })` | Mark the call connected (required for outgoing). |
-| `endCall({ callId })` | Dismiss the call UI. |
-| `setMuted({ callId, muted })` | Mute or unmute the call on the native call UI (iOS CallKit). No-op on Android: the system keeps no mute state for a VoIP app's own call — keep the mute in your media layer. |
-| `setSpeakerphone({ enabled, callId? })` | Loudspeaker ⇄ earpiece (in-call audio module). |
-| `setProximityMonitoring({ enabled })` | Screen blackout near the ear. |
+| `register()` | Register for VoIP pushes and emit `registration`. Call it on every launch, after attaching listeners. It also delivers an answer or end that happened before your JS was listening. |
+| `reportIncomingCall(opts)` | Show an incoming call. `{ callId, handle, hasVideo?, chatId?, avatarUrl? }`. A second report with the same `callId` while it rings is ignored. |
+| `startCall(opts)` | Report an **outgoing** call to CallKit or Telecom. `{ callId, handle, hasVideo?, chatId? }` |
+| `reportCallConnected({ callId })` | Mark the call connected (required for outgoing calls). |
+| `endCall({ callId })` | End the call or dismiss the ring. Emits no `callEnded`. |
+| `setMuted({ callId, muted })` | Mute or unmute on the CallKit screen (iOS). No-op on Android, where a self-managed call has no system mute, so keep the mute in your media layer. |
+| `setSpeakerphone({ enabled, callId? })` | Switch between loudspeaker and earpiece (in-call audio module). |
+| `setProximityMonitoring({ enabled })` | Screen blackout near the ear: iOS proximity monitoring, an Android proximity wake lock (released when the call ends). |
 | `getAudioDevices()` | `{ devices: AudioDevice[]; selectedId: string \| null }` |
-| `setAudioDevice({ deviceId })` | Select earpiece/speaker/Bluetooth/headset. |
-| `getActiveCalls()` | `{ calls: ActiveCall[] }` — currently tracked calls. |
-| `isAvailable()` | `{ available: boolean }` — `false` on web/desktop. |
-| `getReliabilityInfo()` | Android delivery signals (manufacturer, battery exemption, autostart). |
-| `openBatteryOptimizationSettings()` | Take the user to exempt the app (Android). |
-| `openAutoStartSettings()` | `{ opened: boolean }` — open the OEM autostart screen (Android). |
+| `setAudioDevice({ deviceId })` | Select earpiece, speaker, Bluetooth or headset. |
+| `getActiveCalls()` | `{ calls: ActiveCall[] }`, the currently tracked calls. |
+| `isAvailable()` | `{ available: boolean }`. `true` on iOS and Android 8.0+. |
+| `getReliabilityInfo()` | Android delivery signals: manufacturer, battery exemption, autostart, notifications, full-screen permission. |
+| `openBatteryOptimizationSettings()` | Open the battery optimization settings (Android). |
+| `openAutoStartSettings()` | `{ opened: boolean }`. Open the manufacturer's autostart screen (Android). |
+| `openFullScreenIntentSettings()` | `{ opened: boolean }`. Open Android 14+'s full-screen switch for your app. `opened` is `false` before Android 14, on iOS and on web. |
 | `removeAllListeners()` | Detach all listeners. |
+
+`reportIncomingCall` and `startCall` without `callId` reject with `callId is required`, and
+`setAudioDevice` without `deviceId` rejects with `deviceId is required`.
 
 ## Events
 
 | Event | Payload | Fires when |
 |-------|---------|------------|
-| `registration` | `{ token, platform, apsEnvironment? }` | VoIP token is ready — register it with your push provider. |
-| `callAnswered` | `{ callId, chatId?, hasVideo? }` | User answered on the native UI → join the call. |
-| `callEnded` | `{ callId, chatId?, hasVideo? }` | User declined/ended, or the call ended remotely. |
+| `registration` | `{ token, platform, apsEnvironment? }` | The VoIP token is ready. Register it with your push provider. |
+| `callAnswered` | `{ callId, chatId?, hasVideo? }` | The user answered (call screen, notification, headset, car or watch). Join the call. |
+| `callEnded` | `{ callId, chatId?, hasVideo? }` | The call ended outside your code: decline, hang-up from the call UI, headset or car, ring timeout, cancel push, or a refusal by the OS. |
 | `callStarted` | `{ callId, chatId?, hasVideo? }` | An outgoing `startCall` was accepted by the OS. |
-| `callMuted` | `{ callId, muted }` | Mute changed outside your code — the CallKit screen on iOS; a Bluetooth headset, a car kit or the system on both platforms. On Android it fires only when the system mute actually changes, never on a mere audio-route change. |
-| `audioSessionActivated` | `{ callId }` | Safe to start media (`getUserMedia`/SFU connect). |
-| `audioSessionDeactivated` | `{ callId }` | Session deactivated — stop media. |
-| `audioSessionError` | `{ callId, context, error }` | Configuring/activating/routing the session failed (non-fatal). |
-| `callHeld` | `{ callId, chatId? }` | OS/user put the call on hold — mute outgoing media. |
-| `callUnheld` | `{ callId, chatId? }` | Call taken off hold — restore media. |
-| `audioRouteChanged` | `{ callId, route }` | Active route changed (Bluetooth connected, speaker toggled). `route`: `earpiece`\|`speaker`\|`bluetooth`\|`headset`\|`unknown` |
+| `callMuted` | `{ callId, muted }` | Mute changed outside your code: the CallKit screen on iOS; a Bluetooth headset, car kit or the system on both platforms. On Android it fires only when the system mute changes, never on an audio route change. |
+| `audioSessionActivated` | `{ callId }` | Safe to start media (`getUserMedia` or SFU connect). |
+| `audioSessionDeactivated` | `{ callId }` | Stop media. On iOS it fires after the call has ended and names the call the session was activated for. |
+| `audioSessionError` | `{ callId, context, error }` | Configuring, activating or routing the session failed (non-fatal). |
+| `callHeld` | `{ callId, chatId? }` | The OS or user put the call on hold. Mute outgoing media. |
+| `callUnheld` | `{ callId, chatId? }` | The call was taken off hold. Restore media. |
+| `audioRouteChanged` | `{ callId, route }` | The active route changed (Bluetooth connected, speaker toggled). `route`: `earpiece`, `speaker`, `bluetooth`, `headset` or `unknown`. |
+
+`callAnswered` and `callEnded` are kept until a listener is attached, on both platforms. On Android
+an action taken while the app was closed is also saved, and delivered on `register()` if it is
+younger than `androidPendingActionTtlMs`. When the OS refuses an outgoing call on iOS, the
+`startCall` promise rejects; when it refuses an incoming report, `reportIncomingCall` rejects.
 
 ## Key types
 
@@ -56,7 +65,7 @@ interface ActiveCall {
     hasVideo: boolean;
     chatId?: string;
     answered?: boolean;
-    muted?: boolean;
+    muted?: boolean;                    // Android: mute from a headset, car kit or the system
 }
 
 interface ReliabilityInfo {
@@ -64,6 +73,8 @@ interface ReliabilityInfo {
     manufacturer: string;               // Build.MANUFACTURER on Android; '' elsewhere
     ignoringBatteryOptimizations: boolean;
     autoStartAvailable: boolean;
+    notificationsEnabled: boolean;      // true on iOS/web
+    fullScreenIntentAllowed: boolean;   // true before Android 14 and on iOS/web
 }
 
 interface AudioDevice {
@@ -73,8 +84,8 @@ interface AudioDevice {
 }
 ```
 
-<Note>
-    Full type definitions, with per-field notes, ship with the package as
-    `dist/esm/definitions.d.ts` (source: `src/definitions.ts`) — your editor picks them up from the
-    import. `RingKitConfig` is documented on the [Configuration](/ringkit/configuration) page.
-</Note>
+`avatarUrl` is kept with the call for your app; neither call screen shows it.
+
+Full type definitions, with per-field notes, ship with the package as
+`dist/esm/definitions.d.ts` (source: `src/definitions.ts`), and your editor picks them up from the
+import. `RingKitConfig` is documented on the [Configuration](/ringkit/configuration) page.

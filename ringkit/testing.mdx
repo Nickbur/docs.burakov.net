@@ -1,27 +1,27 @@
 ---
 title: "Testing"
-description: "Exercise the native call UI without a push server, then prove the killed-app path on real devices with the ready-made test-push senders."
+description: "Try the call screen without a push server, then check the killed-app path on real devices with the test-push senders."
 mode: "wide"
 ---
 
-Native call flows can't be meaningfully unit-tested, so testing RingKit is two layers: the call
-UI without any push infrastructure, then the real wake-from-killed path on devices.
+Automated tests don't replace a phone, so test RingKit in two steps: the call screen without any
+push infrastructure, then the wake from a killed app on devices.
 
-## 1. Foreground — no push server
+## 1. Foreground, no push server
 
-Run the plugin's `example/` app and tap **Simulate incoming call**. It exercises
-`reportIncomingCall` → the native call UI → `callAnswered` / `callEnded` on both platforms with no
-push infrastructure. Its `example/www/call-audio.js` is also the reference wiring for the audio
-gate and the mute / speaker / hold / end controls (see [In-call audio](/ringkit/audio)).
+Run the plugin's `example/` app and tap **Simulate incoming call**. It runs `reportIncomingCall`,
+shows the call screen and logs `callAnswered` / `callEnded`. Its `example/www/call-audio.js` is the
+reference wiring for the audio gate and the mute, speaker, hold and end controls (see
+[In-call audio](/ringkit/audio)).
 
-## 2. Killed-app path — real pushes
+## 2. Killed-app path with real pushes
 
 The plugin ships two zero-dependency Node scripts (Node 18+) in `example/scripts/` that send a
 real wake-up push. Read the device token from the `registration` event (or your logs), then:
 
 <Tabs>
-    <Tab title="iOS — VoIP push">
-        PushKit VoIP pushes **do not fire on the iOS Simulator** — use a real device. You need an
+    <Tab title="iOS: VoIP push">
+        PushKit VoIP pushes **do not fire on the iOS Simulator**, so use a real device. You need an
         APNs **Auth Key** (`.p8`), its Key ID + your Team ID, the app bundle id, and the device's
         **VoIP** token. Use `APNS_ENV=sandbox` for a development build, `prod` for TestFlight /
         App Store.
@@ -36,11 +36,11 @@ real wake-up push. Read the device token from the `registration` event (or your 
         ```
 
         It sends topic `<bundle>.voip` with `apns-push-type: voip` and the default `raw` payload
-        (top-level `callId` / `handle` / `hasVideo` / `chatId`). Swipe the app away first — the
+        (top-level `callId` / `handle` / `hasVideo` / `chatId`). Swipe the app away first; the
         call screen must appear with the app terminated.
     </Tab>
-    <Tab title="Android — high-priority FCM">
-        You need a Firebase **service-account** JSON (Project settings → Service accounts →
+    <Tab title="Android: high-priority FCM">
+        You need a Firebase **service-account** JSON (Project settings, Service accounts,
         Generate new private key) and the device FCM token.
 
         ```bash
@@ -52,24 +52,30 @@ real wake-up push. Read the device token from the `registration` event (or your 
         It sends `android.priority = HIGH` with the call fields in `data`, which is what earns the
         background window RingKit needs. For it to reach RingKit, either declare
         `RingKitMessagingService` or forward the data to `RingKitIncomingCall.present(...)` from
-        your own handler — see [Android setup](/ringkit/android). Swipe the app away first to prove
+        your own handler, see [Android setup](/ringkit/android). Swipe the app away first to prove
         the killed-app path.
     </Tab>
 </Tabs>
 
-## 3. Device matrix
+## 3. Device checks
 
-Verify on at least a recent **Pixel** (clean Android), one **Samsung**, one **Xiaomi / MIUI**
-device (the strictest background limits) and an **iPhone**. On each, test three states —
-**locked screen**, **unlocked / backgrounded**, and **fully killed** — and confirm that answering
-resumes your call and declining emits `callEnded`.
+Test on a Pixel, a Samsung, a Xiaomi or Redmi, an Oppo, Realme or OnePlus, a Huawei without Google
+services (with [HMS Push](/ringkit/hms)) and an iPhone. On each, test a **locked screen**, an
+**unlocked or background** app and a **killed** app. Confirm that answering resumes your call and
+declining emits `callEnded`.
 
-OEM-specific behaviour (MIUI / EMUI / ColorOS) and what to tell users is on the
-[Android reliability](/ringkit/reliability) page; non-GMS Huawei devices need
-[HMS Push](/ringkit/hms).
+On Android also check that:
+
+- Answer on the notification of a locked phone opens the app after unlock.
+- A Bluetooth headset answers and hangs up.
+- A second call during an active call only vibrates.
+- A cancel push stops the ring.
+- With notifications off or the full-screen switch off, `getReliabilityInfo()` reports it.
+
+What to tell users is on the [Android reliability](/ringkit/reliability) page.
 
 ## Automated tests (if you modify the source)
 
-- **JS** — the plugin's `npm run build` runs Vitest: the web/desktop no-op contract.
-- **Android** — `./gradlew :nickbur-ringkit:testDebugUnitTest`, run from a host app that includes
-    the plugin: payload mapping.
+- `npm run build` runs the JavaScript tests, including the web/desktop no-op behaviour.
+- `npm run test-native` runs the native tests: JUnit and Robolectric on Android, XCTest on iOS
+    (the iOS part needs a Mac).

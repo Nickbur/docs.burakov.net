@@ -34,8 +34,8 @@ Prices are in US dollars. In other regions Paddle charges the equivalent local p
 because of currency conversion and local taxes.
 
 Checkout is handled by **Paddle**, our merchant of record; Semble never sees your card details. Credits
-appear in your wallet once the payment clears (*Payment received — credits will appear shortly.* — tap ↻ to
-refresh).
+appear in your wallet once the payment clears (*Payment received. Credits will appear shortly.*: tap the refresh
+button on the credits card).
 
 ## How Kai's time is charged
 
@@ -45,15 +45,19 @@ refresh).
 - Turning Kai off early doesn't refund the current block.
 - If your wallet **can't cover the next block**, Kai turns off on its own. You're never charged more than
     your balance.
+- When **everyone has left** the meeting, Kai turns off on its own and no further block is charged; the block
+    that had started isn't refunded.
 
 <Warning>
-    **Leaving the call doesn't turn Kai off.** Tap **Turn off** in the Kai tab before you leave.
+    **Leaving the call doesn't turn Kai off** while others are still in the meeting. Tap **Turn off** in the Kai
+    tab before you leave.
 </Warning>
 
 ## Automatic refunds
 
-If Kai can't be started, or a recording fails without producing a file, the credits for it are returned to
-your wallet automatically (*Credits returned* in your activity).
+If Kai can't be started or doesn't join within a minute, or drops out while people are still in the meeting, the
+credits for that 15-minute block are returned to your wallet automatically. So are a recording's, if it fails
+without producing a file (*Credits returned* in your activity).
 
 ## Refunded payments
 
