@@ -28,7 +28,15 @@ Ctrl+Shift+S does the same and then asks where to put the file.
 | ICO | Icons, up to 256 pixels |
 
 The color profile and the metadata go along where the format takes them. The switch **Keep EXIF, IPTC and XMP**
-leaves the metadata out, for example the place a photo was taken.
+leaves the metadata out, for example the place a photo was taken. A camera's own notes are left out when a JPEG has no
+room for them, so the author, the dates and the place stay.
+
+Pixelforge edits in 8 bits a channel and in RGB. A file with more than that, 16 bits a channel, printing inks, saved
+selections, pages it can't read, or layers it can't show, asks before **Save** writes over it: the file would keep
+only what is on the screen. Saving under another name leaves the original as it is.
+
+A frame of an animation or a page of a TIFF is saved as a picture of its own, named after its number. The file it
+came from stays as it was.
 
 ## What can't be saved
 
