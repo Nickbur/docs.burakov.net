@@ -55,6 +55,16 @@ takes the selection along with its highlighting, for a mail or a document.
 
 Each of these is a switch in [Settings](/textncode/settings#editor).
 
+## Words of the open files
+
+After three letters of a name, a list below the caret offers the words of your open files that begin with them. Tab
+takes one, Up and Down choose, Esc closes the list. Enter always makes a new line, so the list is never in the way of
+typing on.
+
+In plain text, Markdown, logs and the files git writes, such as a message or a diff, the list comes only when you ask
+for it with Ctrl+Space. It knows words, not types: whether a method belongs to an object, it can't tell. **Offer words
+while typing** in Settings turns it off.
+
 ## Folding
 
 Ctrl+Shift+[ folds the block around the caret and Ctrl+Shift+] unfolds it; the arrow beside the line numbers does
@@ -79,5 +89,13 @@ most often, unless you choose one.
 ## Saving
 
 Ctrl+S saves this file, Ctrl+Alt+S all of them. Spaces at the end of lines are trimmed and tabs become spaces, the
-latter only in files indented with spaces; both are switches, and Go files and Makefiles keep their tabs. A file
-that can't be written to offers **Make writable** and **Save as...**.
+latter only in files indented with spaces; both are switches, and Go files and Makefiles keep their tabs. Only the
+lines you changed are tidied, so a change in somebody else's file stays small; where `.editorconfig` asks for
+trimming, the whole file is. Two spaces that break a line of Markdown stay.
+
+What belongs to a file besides its text stays with it: its rights and owner, the day it was created, Finder tags, the mark
+that it came from the web, compression and encryption. A file you opened through a link is written where it lies.
+
+If another program changed the file in the meantime, nothing is written until you choose what stays:
+[When a file changes on disk](/textncode/tabs-and-recovery#when-a-file-changes-on-disk). A file that can't be written
+to offers **Make writable** and **Save as...**.

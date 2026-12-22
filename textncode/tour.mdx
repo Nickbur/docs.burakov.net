@@ -15,9 +15,10 @@ The rail on the left switches the sidebar. The same key shows a section and hide
 | Git | Ctrl+3 | The repositories of the folder and their changes. A badge counts the changed files |
 | npm | Ctrl+4 | The scripts of every `package.json`. The section is there when the folder has one |
 | Compare | Ctrl+5 | Two or three files or folders side by side: [Compare](/textncode/compare) |
+| Notes | Ctrl+6 | The [notes on lines](/textncode/notes) of the folder. The section is there when there is one |
 
 **Settings** and **About** at the bottom of the rail open the settings window. Ctrl+B hides the sidebar, and its
-edge can be dragged.
+edge can be dragged. Every window keeps a width of its own.
 
 ### The tree of files
 
@@ -54,6 +55,14 @@ unsaved text.
 Ctrl+\ splits the window in two. Ctrl+K and then the right arrow moves a tab to the other side, and **Move to a new
 window** in its menu takes it out, unsaved text included.
 
+Alt+Left goes back to where you were before, in this file or another one, and Alt+Right forward again.
+
+## Pictures
+
+PNG, JPEG, WebP, GIF, BMP, TIFF and ICO files open as pictures, with their size in dots above. They fit the tab at first;
+Ctrl+= and Ctrl+- change the size, and Ctrl+0 fits them again (Cmd on macOS). An SVG opens as text, and Ctrl+Shift+V
+shows what it looks like while you type.
+
 ## Above the text
 
 The path of the file stands above the text, followed by the function or heading the caret is in. Each part opens
@@ -67,11 +76,15 @@ From left to right:
 - the branch, with `*` when something changed; a click lists the branches
 - the sync button with the commits to pull and to push
 - **Git Graph**
+- `link`, when a link led to the file; rest the pointer on it to see where the file lies
 - line and column, the number of cursors, and the size of the selection
 - **Wrap**, the indentation, the encoding, the line endings and the language; a click changes each of them
 
 While something long runs, such as a push or the saving of a large file, its progress stands here with a **Stop**
 button.
+
+**Toggle status bar** in the View menu hides it for this window. It comes back while something runs that you can stop, and
+while a merge or a rebase waits.
 
 ## The palette
 

@@ -26,7 +26,11 @@ unfinished merge is always asked about, because nothing keeps it.
 
 A file that another program changed is read again by itself, as long as you have nothing unsaved in it. With
 unsaved text a line above the text offers **Compare**, **Take the file** and **Keep mine**. text\ncode never
-overwrites either of them by itself.
+overwrites either of them by itself: it looks at the file again before each save, and writes nothing until you have
+chosen. **Save all** stops at such a file and shows it.
+
+What a file held before is in [its history](/textncode/git-history#what-you-havent-committed), also when nobody
+committed it.
 
 A deleted file keeps its tab and its text, and **Save as...** puts it back.
 
@@ -49,5 +53,5 @@ good; with unsaved text in it text\ncode asks first. Closing the last one is the
 ## Where it is kept
 
 The copies are in the `sessions` folder of the [data folder](/textncode/privacy#where-your-data-lives). They are
-plain text, not encrypted. **Kept between two runs** in Settings, Files shows their size and deletes them after a
-second press.
+plain text, not encrypted. **Kept between two runs** in Settings, Files shows the size of all that is kept and deletes
+it after a second press.

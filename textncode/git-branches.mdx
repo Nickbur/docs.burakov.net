@@ -19,6 +19,16 @@ you are back, or to stay where you are.
 Renaming, deleting and merging are in the `...` menu of the repository and in the menu of a branch in
 [Git Graph](/textncode/git-history). Deleting a branch with commits that are nowhere else says so.
 
+## Comparing two branches
+
+**Compare with a branch...** in the `...` menu of a repository, or **Compare this branch with...** in the palette, opens
+a tab with the files that differ as a tree, and the chosen one side by side. It starts with what your branch added since
+the two parted, as a pull request shows it. The other kind is everything that isn't the same on both. Both branches can
+be changed in the head of the tab.
+
+**Compare with a branch...** in the menu of a file puts that file beside its version in the other branch, and **Take
+change** brings one change over.
+
 ## Pull, push and sync
 
 | Command | Does |
@@ -37,8 +47,38 @@ The interval is in Settings, and `Never` turns it off.
 ### Signing in
 
 text\ncode stores no password and no token. git asks its own helper: Git Credential Manager on Windows, the
-keychain on macOS, or your SSH agent. If a server wants a password and no helper is set up, the command fails with
-git's message. Sign in once with `git push` in a terminal, and text\ncode works from then on.
+keychain on macOS, or your SSH agent. When a server wants to know who you are and no helper can say it, the command
+fails with git's message, and **Set up credentials** beside it leads here.
+
+**An address with `https://`.** Name the helper once in a terminal.
+
+On Windows:
+
+```powershell
+git config --global credential.helper manager
+```
+
+On macOS:
+
+```bash
+git config --global credential.helper osxkeychain
+```
+
+Then run `git push` there and sign in. The helper keeps it, and text\ncode works from then on. GitHub takes no password
+from git: on macOS, paste a [personal access token](https://github.com/settings/tokens) where it asks for one.
+
+**An address like `git@github.com:...`.** The server knows you by a key.
+
+- `Permission denied (publickey)`: the server doesn't have your key, or the key has a passphrase and no agent holds it.
+  `ssh-add` hands it to the agent. On Windows the service **OpenSSH Authentication Agent** has to run for that, and git
+  has to use the ssh of Windows instead of the one it brings along:
+
+    ```powershell
+    git config --global core.sshCommand C:/Windows/System32/OpenSSH/ssh.exe
+    ```
+
+- `Host key verification failed`: your computer hasn't met the server yet. Run `ssh -T git@github.com` in a terminal,
+  compare the fingerprint with the one the server publishes, and answer `yes`.
 
 ## Stash
 

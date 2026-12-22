@@ -38,6 +38,7 @@ Ctrl+, opens the settings in a window of their own. The field on top filters the
 | Smooth scrolling and caret: off as well when the system asks for less motion | On |
 | Close brackets and quotes | On |
 | Edit both HTML tags | On |
+| Offer words while typing: those of the open files | On |
 | Indent with spaces: a file's own indentation goes first | On |
 | Indent width for files that don't show one: 2, 3, 4 or 8 | 4 |
 | Respect .editorconfig | On |
@@ -48,10 +49,11 @@ Ctrl+, opens the settings in a window of their own. The field on top filters the
 | Setting | Default |
 | --- | --- |
 | Bring back unsaved tabs | On |
+| Keep earlier versions: copies of files that are not committed yet, for two weeks | On |
 | Kept between two runs: the size of it, and a button that deletes it | none |
 | Start with an empty tab | On |
-| Trim trailing spaces on save | On |
-| Tabs to spaces on save, in files that are indented with spaces | On |
+| Trim trailing spaces on save, in the lines you changed | On |
+| Tabs to spaces on save, in the same lines of files that are indented with spaces | On |
 | Files that keep their tabs | `*.go`, `Makefile`, `*.mk` |
 | Language by name: a pattern and a language | `*.tpl = HTML` |
 | Nest related files, and what is nested | On |
@@ -72,6 +74,7 @@ Ctrl+, opens the settings in a window of their own. The field on top filters the
 | Match case: a capital letter in the query does it too | Off |
 | Regular expressions | Off |
 | Search unsaved text | On |
+| Lines around a match: two above it and two below, in the results of a folder | Off |
 | Stop after 5 000, 20 000, 50 000 or 200 000 matches | 50 000 |
 
 ## Git
@@ -87,11 +90,14 @@ Ctrl+, opens the settings in a window of their own. The field on top filters the
 | Prune on fetch: remote branches that are gone from the server go here too | On |
 | Prune tags as well: deletes every tag the server doesn't have, your own unsent ones too | Off |
 | Look in the folders above for a repository | Off |
+| Leave out spaces, and leave out blank lines, in the comparisons of git | Off |
+| Color moved blocks there | Off |
 | Go to the next conflict after one is solved | On |
 | Delete unmerged branches: how the question about a branch starts | On |
 | Ask before discarding | On |
 | Type the branch for a hard reset that would leave commits behind | On |
 | Use for git difftool and mergetool: shows the lines for the global settings of git, and a second press writes them | none |
+| Edit messages of git here: the same for the editor git opens from a terminal | none |
 
 ## Compare
 
