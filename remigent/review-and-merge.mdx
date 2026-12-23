@@ -1,56 +1,55 @@
 ---
 title: "Review, merge & escalations"
-description: "How Remigent asks for your attention — the ranked merge queue, batch approval, linked pull requests, escalations, and notifications."
+description: "How Remigent asks for your attention: the ranked merge queue, batch approval, linked pull requests, escalations and notifications."
 mode: "wide"
 ---
 
-You step in at exactly two points: **merging** and **answering escalations**. Remigent spends your attention like a
-budget, so both arrive ranked by what they're worth.
+You step in at two points, merging and answering questions. Remigent spends your attention like a budget, so both
+arrive ranked by what they're worth.
 
 ## The merge queue
 
-Every pull request waiting for you appears in the **Merge queue**, ranked by **risk, the judge's confidence and
-value**:
+Every pull request waiting for you appears in the **Merge queue**, ranked by risk, the judge's confidence and value:
 
 | Tier | What's in it | How you handle it |
 | --- | --- | --- |
-| **Urgent** | A fix for something already hurting — above all a revert after a regression | It reaches you at once, on your highest-priority channel |
-| **Batch** | Small, safe, well-verified changes — a dependency bump, a fixed typo, a covered bug fix | Glance over the list and **approve the batch**; Remigent merges them through your git host |
-| **Focused** | Changes with a wider blast radius or lower confidence | Open the pull request in your git host and review it like any other |
+| Urgent | A fix for something already hurting, above all a revert after a regression | It reaches you at once, on your highest-priority channel |
+| Batch | Small, safe, well-verified changes: a dependency bump, a fixed typo, a covered bug fix | Glance over the list and approve the batch; Remigent merges them through your git host |
+| Focused | Changes with a wider blast radius or lower confidence | Open the pull request in your git host and review it like any other |
 
-It's the same merge gate either way — only the attention it takes differs. Batch merging is available to **Owners and
-Admins**, and always respects your branch protection and required reviews.
+Remigent merges only what a person accepts, and it never deploys. Batch merging is available to Owners and Admins, and
+respects your branch protection and required reviews.
 
-Every pull request carries the judge's evidence and an honest list of what wasn't verified — see
+Every pull request carries the judge's evidence and a list of what wasn't verified, see
 [Verification](/remigent/verification).
 
 ### Linked pull requests
 
-When a change spans several repositories, you get a **linked set** with a merge order — for example the API before
-the app. Accept the set as one action, and Remigent merges each pull request in order.
+When a change spans several repositories, you get a linked set with a merge order, for example the API before the app.
+Accept the set as one action, and Remigent merges each pull request in order.
 
 ## Attention budget
 
-A daily **attention budget** — 30 minutes by default — caps how much Remigent asks of you. It surfaces the
-highest-leverage items within it, and the rest waits without blocking any other work. Change the budget in
-**Settings**.
+A daily attention budget, 30 minutes by default, caps how much Remigent asks of you. It shows the items that matter
+most within it, and the rest waits without blocking other work. Change the budget in **Settings**.
 
 ## Escalations
 
-Remigent escalates only what's yours to decide: a question about **what the product should be** that your constitution
-doesn't answer yet, or a step that **can't be undone**.
+Remigent escalates only what's yours to decide: a question about what the product should be that your constitution
+doesn't answer yet, or a step that can't be undone. Each comes to **Questions** with options and Remigent's
+recommendation. Remigent parks that part and keeps working on everything else, and writes your answer into the
+constitution, so the same question isn't asked again. If two people answer, the first answer from an Owner or Admin
+counts; the Owner can override it, and both are recorded.
 
-- Each escalation comes with the options and Remigent's recommendation.
-- It **never blocks**: Remigent parks that part and keeps working on everything else.
-- Your answer is **written into the constitution**, so the same question isn't asked again.
-- If two people answer, the first answer from an Owner or Admin counts; the Owner can override it, and both are
-    recorded.
+Some questions need one of the offered options, and a written answer alone is refused: an irreversible step, a warning
+you want to override, a plan to confirm, the budget, a safety pause, a blocker and an escaped defect. You can add a note
+to the option.
 
 ### Overriding a warning
 
-When you insist on something Remigent considers a bad bet, it records its forecast and asks you to **acknowledge the
-warning explicitly** before going ahead. Something objectively broken — harmful, incoherent or against a confirmed
-invariant — is refused outright. See [Remigent pushes back](/remigent/feeding-work#remigent-pushes-back).
+When you insist on something Remigent considers a bad bet, it records its forecast and asks you to acknowledge the
+warning before going ahead. A request that is harmful, incoherent or against a confirmed invariant is refused. See
+[Remigent pushes back](/remigent/feeding-work#remigent-pushes-back).
 
 ## Notifications
 
@@ -59,11 +58,11 @@ Choose where Remigent reaches you on the **Notifications** page (the bell); the 
 
 | Channel | Notes |
 | --- | --- |
-| **In-app** and **email** | Always available |
-| **Telegram** | The same bot also accepts new work |
-| **Slack** | |
-| **Push** | When the dashboard is installed as an app |
-| **Your git host** | Its own pull request notifications, as usual |
+| In-app and email | Always available |
+| Telegram | The same bot also accepts new work |
+| Slack | A workspace channel, added in **Connections -> Channels** |
+| Push | When the dashboard is installed as an app |
+| Your git host | Its own pull request notifications, as usual |
 
-Batch-tier items arrive as a **digest**. High-stakes items and escalations arrive **one by one**, linked straight to
+Batch-tier items arrive as a digest. High-stakes items and escalations arrive one by one, linked straight to
 the dashboard or the pull request. An urgent revert after a regression always notifies you at the highest tier.

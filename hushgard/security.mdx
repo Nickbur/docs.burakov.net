@@ -1,43 +1,50 @@
 ---
 title: "Security & encryption"
-description: "How Hushgard's end-to-end encryption works — post-quantum key exchange, verifying contacts with safety numbers, backing up and replacing your key, high-security chats, and what the server can and can't see."
+description: "How Hushgard's end-to-end encryption works: post-quantum key exchange, verifying contacts with safety numbers, backing up and replacing your key, high-security chats, and what the server can and can't see."
 mode: "wide"
 ---
 
-Hushgard is **end-to-end encrypted by default**. There's no toggle to forget: every chat message, file and call is sealed on the sender's device and opened only on the recipients'. The server — even one you run yourself — handles ciphertext.
+Hushgard is **end-to-end encrypted by default**. There's no toggle to forget: every chat message, file and call is sealed on the sender's device and opened only on the recipients'. The server (even one you run yourself) handles ciphertext.
 
 <Note>
-    Three things are deliberately not end-to-end encrypted, and the apps say so: **public topics** (meant to be searchable by your organization — private topics are encrypted), **messages from webhooks** (the sending tool has no key, so the server sees each one as it arrives — then stores it encrypted; marked with a bot badge), and the content of chats and topics the **[AI assistant](/hushgard/ai-assistant)** has been added to, which the assistant reads on your organization's server. Direct and high-security chats never include the assistant.
+    Three things are deliberately not end-to-end encrypted, and the apps say so: **public topics** (meant to be searchable by your organization; private topics are encrypted), **messages from webhooks** (the sending tool has no key, so the server sees each one as it arrives, then stores it encrypted; marked with a bot badge), and the content of chats and topics the **[AI assistant](/hushgard/ai-assistant)** has been added to, which the assistant reads on your organization's server. Direct and high-security chats never include the assistant.
 </Note>
 
 ## The building blocks
 
-Hushgard's encryption is built on **vetted, widely-audited cryptography**: a hybrid post-quantum key exchange (ML-KEM together with X25519), XChaCha20-Poly1305 for content and Argon2id for your passphrase. High-security chats use the **MLS** messaging-security standard (RFC 9420) with a post-quantum hybrid cipher suite and a short-lived certificate for each device. You don't have to think about any of that day to day — it's the foundation the features below stand on.
+Hushgard's encryption is built on **vetted, widely-audited cryptography**: a hybrid post-quantum key exchange (ML-KEM together with X25519), XChaCha20-Poly1305 for content and Argon2id for your passphrase. High-security chats use the **MLS** messaging-security standard (RFC 9420) with a post-quantum hybrid cipher suite and a short-lived certificate for each device. You don't have to think about any of that day to day. It's the foundation the features below stand on.
 
 ## Protected against future quantum computers
 
 Some attackers record encrypted traffic today and wait for quantum computers strong enough to break today's key exchange. Hushgard is built so that waiting gets them nothing:
 
-- **Every key that unlocks your conversations** — for chats, topics and calls — reaches each member through a **hybrid key exchange**: a post-quantum algorithm (ML-KEM, standardized by NIST as FIPS 203) combined with X25519. To read anything, an attacker would have to break both.
+- **Every key that opens your conversations** (for chats, topics and calls) reaches each member through a **hybrid key exchange**: a post-quantum algorithm (ML-KEM, standardized by NIST as FIPS 203) combined with X25519. To read anything, an attacker would have to break both.
 - **High-security chats** use a post-quantum hybrid cipher suite for MLS.
 - **It's always on.** There's nothing to switch on, and nothing changes in how you use Hushgard.
 
 <Note>
-    This protects **what was said**. The signatures that prove which key belongs to whom still use today's algorithms — a future quantum computer couldn't use them to open messages recorded today.
+    This protects **what was said**. The signatures that prove which key belongs to whom still use today's algorithms. A future quantum computer couldn't use them to open messages recorded today.
 </Note>
+
+## Who can read a chat
+
+- **Members decide, not the server.** The member list of a regular chat is signed by its owner and admins, so a server can't add anyone on its own. A person's app hands the chat's key only to someone on that signed list whose key passed the checks.
+- **A new key when someone goes.** When a member leaves or is removed, the chat moves to a new key. They keep what they could already read and nothing after it. People added later get the earlier keys too, so they can read the history. Private topics work the same way.
+- **Signed by the author.** Every message, post and comment is signed by the person who wrote it. One that can't be verified is marked, and is never shown under the name it claims. Files are checked against the message that carries them.
+- **A changed key waits.** If someone's key changes, nobody hands them a chat key until a member has compared their safety number.
 
 ## Open-source cryptography
 
-Everything that encrypts in Hushgard is **open source** under the GNU AGPL-3.0, so anyone — your security team, an auditor you hire, an independent researcher — can check exactly how it works:
+Everything that encrypts in Hushgard is **open source** under the GNU AGPL-3.0, so anyone (your security team, an auditor you hire, an independent researcher) can check exactly how it works:
 
-- **[hushgard_crypto](https://github.com/Nickbur/hushgard_crypto)** — the encryption library: keys, message, file and call encryption, the key backup, safety numbers and the key-directory checks. It ships with a byte-level protocol description and test vectors, so anyone can confirm an implementation behaves exactly as described.
-- **[hushgard_mls](https://github.com/Nickbur/hushgard_mls)** — the engine behind high-security chats.
+- **[hushgard_crypto](https://github.com/Nickbur/hushgard_crypto)**: the encryption library (keys, message, file and call encryption, the key backup, safety numbers and the key-directory checks). It ships with a byte-level protocol description and test vectors, so anyone can confirm an implementation behaves exactly as described.
+- **[hushgard_mls](https://github.com/Nickbur/hushgard_mls)**: the engine behind high-security chats.
 
-The **Encryption keys** screen shows the exact version of the encryption library your app uses, with a link to its source. The rest of Hushgard — the apps, the server software and the admin panel — is shared in full with organizations and the auditors they hire under an NDA; [contact us](mailto:support@burakov.net) to request it. Found a vulnerability? Report it privately as described in the library's security policy.
+The **Encryption keys** screen shows the exact version of the encryption library your app uses, with a link to its source. The rest of Hushgard (the apps, the server software and the admin panel) is shared in full with organizations and the auditors they hire under an NDA; [contact us](mailto:support@burakov.net) to request it. Found a vulnerability? Report it privately as described in the library's security policy.
 
 ## Verify who you're talking to
 
-End-to-end encryption protects you from everyone except an attacker who can quietly swap keys in transit. To close that gap, every contact has a **safety number** both sides can compare:
+End-to-end encryption protects you from everyone except an attacker who can quietly swap keys in transit. To close that gap, every contact has a **safety number** that covers every key of both people and that both sides can compare:
 
 <Steps>
     <Step title="Open the chat info">
@@ -51,45 +58,48 @@ End-to-end encryption protects you from everyone except an attacker who can quie
     </Step>
 </Steps>
 
-Verified contacts show a badge. If a contact's key ever changes, the badge turns into **key changed since you verified**, and the **Encryption keys** screen shows a warning under *Security check flagged a problem* until you compare the new number or dismiss it. Hushgard also checks that every key it fetches was really issued by the key directory, and that your own key history hasn't been tampered with — anything suspicious appears there too.
+Verified contacts show a badge. If a contact's key ever changes, the badge turns into **key changed since you verified**, and the **Encryption keys** screen shows a warning under *Security check flagged a problem* until you compare the new number or dismiss it. Hushgard also checks that every key it fetches was issued by the key directory (with a key built into the app), and that your own key history hasn't been tampered with. Anything suspicious appears there too.
 
 ## Your key, your backup
 
 Your identity key lives on **your device**. Open **Encryption keys** from the menu (it also shows this device's fingerprint). There you can:
 
-- **Back it up** with a passphrase of at least 8 characters — **Download backup**, **Copy** it, or **Keep on server**. The server copy is sealed with your passphrase, so the server can't open it; you can see when it was stored and delete it any time.
-- **Restore it** on a new phone, laptop or browser from the file or the server copy — same account, same history, across every device you use.
-- See whether your current key is **backed up**. If it isn't, signing out warns you first and offers to back it up — signing out removes the key from that device.
+- **Back it up** with a passphrase of at least 8 characters: **Download backup**, **Copy** it, or **Keep on server**. The server copy is sealed with your passphrase, so the server can't open it; you can see when it was stored and delete it any time.
+- **Restore it** on a new phone, laptop or browser from the file or the server copy: same account, same history, across every device you use.
+- **Add a device without a backup:** on the new device choose **Approve on another device**, then on a device you already use choose **Add a device** and scan the code or type it. Your key travels to the new device sealed, and only that device can open it.
+- See whether your current key is **backed up**. If it isn't, signing out warns you first and offers to back it up, because signing out removes the key from that device.
 
 If you've turned on the [app lock](#lock-the-app), backing up and replacing your key ask for your fingerprint, face or device passcode first.
 
 <Warning>
-    The backup is protected by your passphrase and only you know it. If you lose both the passphrase and every signed-in device, that key can't be recovered — by design. Keep the backup somewhere safe.
+    The backup is protected by your passphrase and only you know it. If you lose both the passphrase and every signed-in device, that key can't be recovered, by design. Keep the backup somewhere safe.
 </Warning>
 
 ### Replace your key
 
-Worried your key was exposed? **Replace key** on the Encryption keys screen issues a new one, and your device re-seals every chat it can open to the new key straight away; the rest come back as other members come online. Back up the new key afterwards — the old backup holds your previous key.
+Worried your key was exposed? **Replace key** on the Encryption keys screen issues a new one, and your device re-seals every chat it can open to the new key straight away. Your contacts see that your key changed and check your safety number before they share anything new with you. Back up the new key afterwards - the old backup holds your previous key.
 
 ### Lost your key? Start over
 
-No backup and no signed-in device left? On the **Encryption keys** screen, choose **Start over with a new key**. Your account gets a new key, and your conversations come back on their own: as soon as another member of a chat or topic is online, their app hands the conversation to your new key — history included. Until then, the chat shows that it's waiting for access, and messages you can't open yet are marked as such.
+No backup and no signed-in device left? On the **Encryption keys** screen, choose **Start over with a new key**. Your account gets a new key. A chat comes back once one of its members compares your new safety number: their app then hands you the chat's keys, history included. In a private topic an admin gives you access. Until then, the chat shows that it's waiting, and messages you can't open yet are marked as such.
 
 <Note>
-    Starting over can't recover anything only your old key could open — for example, a conversation where no one else still has access. Your old backup holds the old key, so back up the new one.
+    Starting over can't recover anything only your old key could open, for example, a conversation where no one else still has access. Your old backup holds the old key, so back up the new one.
 </Note>
 
 ## High-security chats
 
-For the most sensitive conversations, [high-security chats](/hushgard/chat#high-security-chats) add **forward secrecy and post-compromise security**: keys move forward with every message and membership change, so a key stolen later can't open earlier messages and a removed person or device can't read what comes next. Each of your devices gets its own short-lived certificate (valid for seven days), and members' devices show as verified in the chat's info page. A new device of yours shows *Waiting for admission…* until another member's app admits it. If you lose a device, remove it under **Your devices in high-security chats** on the **Encryption keys** screen — it's dropped and its certificates are revoked at once.
+For the most sensitive conversations, [high-security chats](/hushgard/chat#high-security-chats) add **forward secrecy and post-compromise security**: keys move forward with every message and membership change, so a key stolen later can't open earlier messages and a removed person or device can't read what comes next. Each of your devices gets its own short-lived certificate (renewed automatically), and members' devices show as verified in the chat's info page.
+
+A new device joins only after you approve it: restore your key on it, or take it from a device you already use. Members then see that you have a new device. Signing in to your account isn't enough, so someone who gets into your mailbox can't read your high-security chats. A device that stops passing the checks is removed and nothing is sent to it. If you lose a device, remove it under **Your devices in high-security chats** on the **Encryption keys** screen - it's dropped and its certificates are revoked at once.
 
 ## Calls
 
-- **Always encrypted:** a device that can't encrypt a call isn't connected — there's no fallback to unencrypted media.
+- **Always encrypted:** a device that can't encrypt a call isn't connected. There's no fallback to unencrypted media.
 - **A new key whenever someone joins or leaves:** a newcomer can't decrypt what was said before they arrived, and someone who left can't hear what follows. The keys go only to the verified keys of the people in the call, through the same [post-quantum key exchange](#protected-against-future-quantum-computers), so the server can't add a device of its own.
-- **Guests by link** stay end-to-end encrypted: the secret that unlocks the call is in the part of the link browsers never send to a server.
-- **Recording** happens on a participant's device and is saved to the chat encrypted — the server only sees encrypted media and can't record.
-- **Noise suppression and background blur** run on your device, before encryption — no outside service hears or sees your call.
+- **Guests by link** stay end-to-end encrypted: the secret that decrypts the call is in the part of the link browsers never send to a server.
+- **Recording** happens on a participant's device and is saved to the chat encrypted. The server only sees encrypted media and can't record.
+- **Noise suppression and background blur** run on your device, before encryption, so no outside service hears or sees your call.
 - **No phone-line dial-in:** the telephone network can't carry an end-to-end encrypted call.
 
 See [Calls](/hushgard/calls#whats-encrypted).
@@ -110,14 +120,14 @@ In **Settings**, turn on **Lock the app with biometrics** to cover Hushgard with
 
 ## What the server can and can't see
 
-- **Can't see:** your message text, file contents, or call media — all end-to-end encrypted.
-- **Can't act as you anywhere else:** with the Hushgard apps or the web app at app.hushgard.com, an organization's server never receives your sign-in. It only gets a short-lived pass that works on that organization's server alone — so even a compromised server can't use your account elsewhere, and signing out cuts it off within minutes. (A web app an organization serves from its own domain is that organization's code, so it routes your sign-in through that organization's server.)
-- **Can see:** the minimum needed to route traffic — who is in an organization, and delivery metadata (the "envelope", not the content) — plus, for scheduling, when meetings, scheduled messages and reminders are due, and people's status. Message sizes are padded so even encrypted length reveals little. Identity, the public-key directory and licensing are brokered centrally; see [Accounts & privacy](/hushgard/accounts-and-privacy) for the full picture of what metadata is visible and how **metadata-minimal mode** narrows it further.
+- **Can't see:** your message text, file contents, or call media, all of which are end-to-end encrypted.
+- **Can't act as you anywhere else:** with the Hushgard apps or the web app at app.hushgard.com, an organization's server never receives your sign-in. It only gets a short-lived pass that works on that organization's server alone, so even a compromised server can't use your account elsewhere, and signing out cuts it off within minutes. (A web app an organization serves from its own domain is that organization's code, so it routes your sign-in through that organization's server.)
+- **Can see:** the minimum needed to route traffic: who is in an organization, and delivery metadata (the "envelope", not the content). For scheduling it also sees when meetings, scheduled messages and reminders are due, and people's status. Message sizes are padded so even encrypted length reveals little. Identity, the public-key directory and licensing are brokered centrally; see [Accounts & privacy](/hushgard/accounts-and-privacy) for the full picture of what metadata is visible and how **metadata-minimal mode** narrows it further.
 
 <Note>
-    The strongest guarantee comes from the installed apps — desktop, iOS and Android. A web app's code is delivered by a web server each time it loads, so a compromised server could, in principle, hand your browser altered code; the installed apps don't depend on that. For the most sensitive work, use the desktop or phone app.
+    The strongest guarantee comes from the installed apps (desktop, iOS and Android). A web app's code is delivered by a web server each time it loads, so a compromised server could, in principle, hand your browser altered code; the installed apps don't depend on that. For the most sensitive work, use the desktop or phone app.
 </Note>
 
 ## History that follows you
 
-In regular chats, Hushgard deliberately keeps your history available to your new devices and to teammates you add — the way a team chat should work. That's a conscious trade-off in favor of a usable team tool, and it's why the key backup above matters. When forward secrecy matters more than shared history, use a high-security chat.
+In regular chats, Hushgard deliberately keeps your history available to your new devices and to teammates you add, the way a team chat should work. That's a conscious trade-off in favor of a usable team tool, and it's why the key backup above matters. When forward secrecy matters more than shared history, use a high-security chat.

@@ -6,67 +6,64 @@ mode: "wide"
 
 ## Workspaces and projects
 
-A **workspace** is your Remigent account space: its plan, budget, team, keys and compute. Inside it, each
-**project** is one product — made of one or more git repositories. Your plan sets how many projects can be
-active at once (see [Pricing](/remigent/pricing)).
+A workspace is your Remigent account space: its plan, budget, team, keys and compute. Inside it, each project is one
+product, made of one or more git repositories. Your plan sets how many projects can be active at once (see
+[Pricing](/remigent/pricing)).
 
-Remigent looks at the whole workspace as one **fleet**: it ranks work across all your products and spends
-the budget wherever it does the most good, instead of treating each repository on its own.
+Remigent looks at the whole workspace as one fleet: it ranks work across all your products and spends the budget
+wherever it does the most good.
 
 ## Connecting repositories
 
-Remigent works with repositories on **GitHub, GitLab, Gitea or any self-hosted git server**:
+Remigent works with repositories on GitHub, GitLab, Gitea or any self-hosted git server. GitHub connects through an app
+with narrow, revocable permissions, enough to push a branch and open a pull request. GitLab.com connects when you sign
+in with GitLab. GitLab has no narrower permission that lets an app open merge requests, so it asks for the `api` scope,
+which you can revoke at any time in GitLab under **User settings -> Applications**. Self-hosted and other hosts connect
+through a service-account token and a deploy key. Remigent never asks for a broad personal access token.
 
-- **GitHub** connects through an app with narrow, revocable permissions — enough to push a branch and open a pull
-  request, nothing more.
-- **GitLab.com** connects when you sign in with GitLab. GitLab has no narrower permission that lets an app open merge
-  requests, so it asks for the `api` scope; you can revoke it at any time in GitLab under
-  **User settings → Applications**.
-- **Self-hosted and other hosts** connect through a service-account token and a deploy key.
-
-Remigent never asks for a broad personal access token.
+For GitHub and GitLab.com, access tokens are short-lived and renewed during long runs. If a connection is lost, work
+that needs it stops until someone chooses **Reconnect** in **Connections -> Repositories**.
 
 ### Who appears as the author
 
-| Mode | Commits and pull requests appear as |
+**Settings -> Commit authorship** offers two choices:
+
+| Choice | Commits and pull requests appear as |
 |---|---|
-| **Bot** (default) | `remigent[bot]` — fully transparent |
-| **On your behalf** | your own name and email |
+| The Remigent bot (default) | `remigent[bot]` |
+| The person who asked | the name and email of whoever authorized **Commit under your name** on the connection |
 
 Remigent detects your commit and branch conventions from the repository history and follows them.
 
 ### Work that spans several repositories
 
-When a change touches more than one repository (for example an API and the app that calls it), you get a
-**linked set of pull requests with a merge order**. You can accept the set as one action, and Remigent
-merges them in the right order — always respecting your branch protection and required reviews.
+When a change touches more than one repository (for example an API and the app that calls it), you get a linked set
+of pull requests with a merge order. You can accept the set as one action, and Remigent merges them in that order,
+respecting your branch protection and required reviews.
 
 ## The onboarding interview
 
-Before Remigent acts on its own, it interviews you — one question at a time, each with a recommended
+Before Remigent acts on its own, it interviews you, one question at a time, each with a recommended
 answer you can accept or change.
 
-- **For an existing product**, it reads the code and docs first and turns what it finds into candidate
-  answers, so you mostly confirm instead of type.
-- **For a new product**, it helps you shape the vision: it asks, researches feasibility and proposes
-  options until the plan is complete.
+For an existing product, it reads the code and docs first and turns what it finds into candidate answers, so you
+mostly confirm instead of type. For a new product, it helps you shape the vision: it asks, researches feasibility and
+proposes options until the plan is complete.
 
-Mechanical setup — repositories, compute, model keys, the budget cap, notification channels — is done
-through ordinary forms. The interview can be paused and resumed, and shows how much is confirmed.
-**Autonomy stays off until the constitution is confirmed.**
+Repositories, compute, model keys, the budget cap and notification channels are set up through ordinary forms. The
+interview can be paused and resumed, and shows how much is confirmed. Autonomy stays off until the constitution is
+confirmed.
 
 ## The constitution
 
-The constitution is **your judgment, written down**: product invariants, taste and principles, how to
-prioritize across your fleet, and what to ignore. It is the only thing Remigent treats as binding, and the
-only thing that authorizes it to act on its own.
+The constitution is your judgment, written down: product invariants, taste and principles, how to prioritize across
+your fleet, and what to ignore. It is the only thing Remigent treats as binding, and the only thing that authorizes it
+to act on its own.
 
-- **Nothing unconfirmed enters it.** Existing READMEs, comments and feedback are treated as hints to ask
-  you about, never as truth — and Remigent never edits your existing docs.
-- **It grows with you.** Every escalation you answer is written back into it, so Remigent asks less over
-  time.
-- **It follows the code.** A read-only copy lives in your repository (below). Editing that copy by hand
-  doesn't change the rules — it becomes a proposal Remigent will confirm with you.
+Nothing unconfirmed enters it. Existing READMEs, comments and feedback are hints to ask you about, and apart from the
+living docs you declare, Remigent leaves your existing docs alone. Every question you answer is written back into it.
+A read-only copy lives in your repository (below), and editing that copy by hand doesn't change the rules: it becomes a
+proposal Remigent confirms with you.
 
 ## The `.remigent/` directory
 
@@ -81,9 +78,9 @@ pull request, so you review it like any other change:
     checks/           # permanent checks Remigent adds over time
 ```
 
-The **recipe** tells the sandbox how to work with your project: the environment image, setup steps,
+The recipe tells the sandbox how to work with your project: the environment image, setup steps,
 services it needs (such as Postgres or Redis), the build, test and run commands, a health URL and key
-routes, and any extra network hosts it may reach. You confirm it during onboarding — see
+routes, and any extra network hosts it may reach. You confirm it during onboarding. See
 [Verification recipe](/remigent/recipe) for the format.
 
 ## Your team

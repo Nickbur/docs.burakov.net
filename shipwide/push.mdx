@@ -4,38 +4,34 @@ description: "How push works across the kit, high-priority pushes, and the path 
 mode: "wide"
 ---
 
-How push works across the kit, how to send high-priority pushes, and the exact path to add full
-VoIP calling on top.
-
 ## How standard push works
 
-One identity, both directions:
+One identity, in both directions:
 
-- **App → OneSignal:** on login the app calls `OneSignal.login(user.id)`, setting the OneSignal
-    **External ID** to the account's immutable UUID. It fans out to all of the user's devices.
-- **Server → OneSignal:** `sendPushToUser(userId, …)` targets `include_aliases: { external_id:
-    [userId] }` with `target_channel: "push"`. `userId` *is* the alias.
-- **Delivery truth:** OneSignal returns `200` with a `recipients` count even for an empty
-    audience, so the helpers treat delivery as `recipients >= 1` (the `delivered` flag the admin
-    panel and the **Send test notification** button in Settings surface).
+- **App to OneSignal:** on login the app calls `OneSignal.login(user.id)`, which sets the OneSignal **External ID** to
+    the account's immutable UUID. It fans out to all of the user's devices.
+- **Server to OneSignal:** `sendPushToUser(userId, ...)` targets `include_aliases: { external_id: [userId] }` with
+    `target_channel: "push"`, so `userId` is the alias.
+- **Delivery:** OneSignal returns `200` with a `recipients` count even for an empty audience, so the helpers treat
+    delivery as `recipients >= 1` (the `delivered` flag shown by the admin panel and the **Send test notification**
+    button in Settings).
+- **Retry:** when OneSignal is unreachable, rate-limits the request or answers with a server error, the helper sends it
+    once more a second later (after a short `Retry-After`, up to 5 seconds), with the same `idempotency_key`, so a
+    device never gets the notification twice. A rejected request (bad key, bad payload) is not retried.
 
-Push reaches every platform the app ships to: iOS and Android through the native SDK, the web
-build through web push, and the macOS, Windows and Linux desktop builds as native system
-notifications — all targeted through the same External ID, so `sendPushToUser` needs no
-per-platform code.
+Push reaches iOS and Android through the native SDK and the web build through web push, all targeted through the
+same External ID, so `sendPushToUser` needs no per-platform code. The desktop app (Tauri) has no push: OneSignal has
+no desktop SDK, so its settings show push as unavailable there.
 
 **Web push worker:** OneSignal's service worker lives in its own scope,
-`public/push/onesignal/OneSignalSDKWorker.js` (scope `/push/onesignal/`,
-`helpers/onesignal/onesignal-config.ts`), apart from the PWA's own worker at `/` — registered at `/` it
-would replace the PWA's worker and the installed app would stop starting offline. In the OneSignal
-dashboard (web configuration → custom code / advanced) set the service-worker path to
-`push/onesignal/OneSignalSDKWorker.js` and the scope to `/push/onesignal/`. If your web server sets
-cache headers, serve that file with `Cache-Control: no-cache`, like the PWA's `sw.js`.
+`public/push/onesignal/OneSignalSDKWorker.js` (scope `/push/onesignal/`, `helpers/onesignal/onesignal-config.ts`),
+apart from the PWA's own worker at `/`. Registered at `/`, it would replace the PWA's worker and the installed app
+would stop starting offline. In the OneSignal dashboard (web configuration, custom code / advanced) set the
+service-worker path to `push/onesignal/OneSignalSDKWorker.js` and the scope to `/push/onesignal/`. If your web server
+sets cache headers, serve that file with `Cache-Control: no-cache`, like the PWA's `sw.js`.
 
-<Note>
-    Everything is a no-op that returns `false` when `ONESIGNAL_APP_ID` / `ONESIGNAL_API_KEY` are
-    unset — the kit ships push **off** by default.
-</Note>
+The kit ships with push off: while `ONESIGNAL_APP_ID` and `ONESIGNAL_API_KEY` are unset, every helper does nothing and
+returns `false`.
 
 `shipwide_api/src/modules/push/push.service.ts` is the whole server surface:
 
@@ -43,38 +39,37 @@ cache headers, serve that file with `Cache-Control: no-cache`, like the PWA's `s
 |---|---|
 | `sendPushToUser(userId, heading, content, data?, options?)` | Push to one user's devices |
 | `sendPushBroadcast(heading, content, data?, options?)` | Announcement to all subscribers |
-| `sendVoipPushToUser(userId, data, options?)` | VoIP call push (a ready-made helper — see below) |
+| `sendVoipPushToUser(userId, data, options?)` | VoIP call push (see below) |
 
-## High-priority / time-sensitive pushes
+## High-priority and time-sensitive pushes
 
-Pass `PushOptions` to raise priority and shorten the delivery window — these are the knobs that
-make a push wake the device promptly instead of being batched:
+Pass `PushOptions` to raise priority and shorten the delivery window, so the push wakes the device promptly and isn't
+batched:
 
 ```ts
 await sendPushToUser(userId, 'Ride arriving', 'Your driver is 2 min away', { rideId }, {
     priority: 10,          // FCM high priority: wakes the screen, bypasses battery saver
-    ttl: 60,               // stop trying after 60s — a stale alert is worse than none
+    ttl: 60,               // stop trying after 60s, a stale alert is worse than none
     contentAvailable: true // wake a backgrounded app to handle it
 });
 ```
 
 | Option | OneSignal field | Notes |
 |---|---|---|
-| `priority` | `priority` | 1–10; `10` = high (Android/FCM). |
-| `ttl` | `ttl` | Seconds; keep small for time-sensitive. |
-| `contentAvailable` | `content_available` | Wakes a backgrounded app; required for data-only handling. |
+| `priority` | `priority` | 1-10, where `10` is high (Android/FCM). |
+| `ttl` | `ttl` | Seconds. Keep it small for time-sensitive messages. |
+| `contentAvailable` | `content_available` | Wakes a backgrounded app. Required for data-only handling. |
 | `apnsPushTypeOverride` | `apns_push_type_override` | `'alert' \| 'background' \| 'voip'`. |
 | `collapseId` | `collapse_id` | A newer push replaces an undelivered one with the same id. |
 
-This is enough for high-priority alerts on both platforms **without any native work**. It is *not*
-enough for a native call UI — that is VoIP.
+This is enough for high-priority alerts on both platforms **without any native work**. A native call UI is VoIP and
+needs the steps below.
 
-## VoIP-ready server layer (included)
+## VoIP server layer (included)
 
-`sendVoipPushToUser(userId, data, options?)` sends a `voip` APNs push through a **separate**
-OneSignal app (`ONESIGNAL_VOIP_APP_ID` / `ONESIGNAL_VOIP_API_KEY`), with call-appropriate defaults
-(`apns_push_type_override: 'voip'`, `content_available: true`, `ttl: 30`). It targets the same
-External ID alias, so identity needs no extra work.
+`sendVoipPushToUser(userId, data, options?)` sends a `voip` APNs push through a **separate** OneSignal app
+(`ONESIGNAL_VOIP_APP_ID` / `ONESIGNAL_VOIP_API_KEY`), with call defaults (`apns_push_type_override: 'voip'`,
+`content_available: true`, `ttl: 30`). It targets the same External ID alias, so identity needs no extra work.
 
 ```ts
 await sendVoipPushToUser(calleeUserId, {
@@ -85,69 +80,60 @@ await sendVoipPushToUser(calleeUserId, {
 });
 ```
 
-The payload is `data`. Alongside it the helper sends a placeholder `contents: { en: '-' }`,
-because OneSignal requires a content field on some routing paths; the native call layer ignores it
-and reads `data` only. Like the other helpers, it is a no-op that returns `false` until the VoIP
-app is configured.
+The payload is `data`. Alongside it the helper sends a placeholder `contents: { en: '-' }`, because OneSignal requires
+a content field on some routing paths. The native call layer ignores it and reads `data` only. Like the other helpers,
+it does nothing and returns `false` until the VoIP app is configured.
 
-<Warning>
-    Why a **separate** OneSignal app: iOS VoIP requires a *VoIP-type* APNs certificate, and a
-    OneSignal app holds one APNs certificate. So calls need their own OneSignal app with the VoIP
-    cert; standard notifications keep using `ONESIGNAL_APP_ID`. This is only the **server half** —
-    on its own the push arrives, but nothing rings the device until you add the native pieces
-    below.
-</Warning>
+The VoIP app is separate because iOS VoIP requires a *VoIP-type* APNs certificate and a OneSignal app holds one APNs
+certificate. Standard notifications keep using `ONESIGNAL_APP_ID`. This is only the **server half**: the push arrives,
+but nothing rings the device until you add the native pieces below.
 
 ## Adding full native VoIP
 
-What's left is native and platform-specific — the exact shape of a working implementation.
+What's left is native and platform-specific.
 
-### iOS — PushKit + CallKit
+### iOS: PushKit and CallKit
 
-- A Capacitor plugin registers `PKPushRegistry` (a VoIP push token, separate from the APNs device
-    token) and, in `pushRegistry(_:didReceiveIncomingPushWith:)`, reports a call to CallKit
-    (`CXProvider`). iOS 13+ **requires** reporting a call for every VoIP push, or the app is
-    penalized.
-- The app needs the `voip` background mode (Xcode → Signing & Capabilities → Background Modes →
-    Voice over IP). Without it, PushKit registration succeeds but pushes are silently dropped. The
-    `AppDelegate` must bootstrap the plugin so the registry is live at launch.
-- A client flow registers the VoIP token with OneSignal's VoIP app, so the user's alias has a VoIP
-    subscription.
+- A Capacitor plugin registers `PKPushRegistry` (a VoIP push token, separate from the APNs device token) and, in
+    `pushRegistry(_:didReceiveIncomingPushWith:)`, reports a call to CallKit (`CXProvider`). iOS 13+ **requires**
+    reporting a call for every VoIP push, or the app is penalized.
+- The app needs the `voip` background mode (Xcode, Signing & Capabilities, Background Modes, Voice over IP). Without
+    it, PushKit registration succeeds but pushes are silently dropped. The `AppDelegate` must bootstrap the plugin so
+    the registry is live at launch.
+- A client flow registers the VoIP token with OneSignal's VoIP app, so the user's alias has a VoIP subscription.
 - **Apple provisioning:** a VoIP-services APNs certificate, uploaded to the OneSignal VoIP app.
 
-### Android — high-priority FCM + ConnectionService
+### Android: high-priority FCM and ConnectionService
 
-- The call push must be **data-only** (no `notification`/`headings`/`contents`/`template_id`), or
-    FCM delivers it to the system tray and your `FirebaseMessagingService.onMessageReceived` never
-    runs. `sendVoipPushToUser` sends no heading, and its placeholder `contents` is stripped by
-    OneSignal for FCM data delivery. If you build your own sender, keep it data-only.
-- A custom `FirebaseMessagingService` that, on an incoming-call message, starts a foreground
-    service, registers a `ConnectionService`, and posts a full-screen-intent notification.
-- The helper already sets `content_available: true` and a short `ttl`, but not the FCM priority —
-    pass `{ priority: 10 }` as `options` so the call wakes the device.
+- The call push must be **data-only** (no `notification`, `headings`, `contents` or `template_id`), or FCM delivers it
+    to the system tray and your `FirebaseMessagingService.onMessageReceived` never runs. `sendVoipPushToUser` sends no
+    heading, and OneSignal strips its placeholder `contents` for FCM data delivery. If you build your own sender, keep
+    it data-only.
+- A custom `FirebaseMessagingService` that, on an incoming-call message, starts a foreground service, registers a
+    `ConnectionService`, and posts a full-screen-intent notification.
+- The helper already sets `content_available: true` and a short `ttl`, but not the FCM priority. Pass
+    `{ priority: 10 }` as `options` so the call wakes the device.
 
 ### Web
 
-No true VoIP: browsers can't do data-only pushes or CallKit. A "call" on web is a high-priority
-notification shown by the OneSignal service worker (`shipwide_app/public/push/onesignal/OneSignalSDKWorker.js`)
-and handled in `shipwide_app/src/helpers/onesignal/notificationHandlers.ts` — register a handler
-for your call type there with `registerNotificationHandler()` (keyed by the push's
-`data.notificationType`).
+Browsers can't do data-only pushes or CallKit. A "call" on the web is a high-priority notification shown by the
+OneSignal service worker (`shipwide_app/public/push/onesignal/OneSignalSDKWorker.js`) and handled in
+`shipwide_app/src/helpers/onesignal/notificationHandlers.ts`. Register a handler for your call type there with
+`registerNotificationHandler()` (keyed by the push's `data.notificationType`, or `data.kind` when that is missing).
 
 ### Checklist to go live with calls
 
 <Steps>
     <Step title="OneSignal VoIP app">
-        Create a second OneSignal app for VoIP; upload the Apple **VoIP** APNs certificate to it. Set
-        `ONESIGNAL_VOIP_APP_ID` / `ONESIGNAL_VOIP_API_KEY`.
+        Create a second OneSignal app for VoIP and upload the Apple **VoIP** APNs certificate to it. Set
+        `ONESIGNAL_VOIP_APP_ID` and `ONESIGNAL_VOIP_API_KEY`.
     </Step>
     <Step title="Native pieces">
-        Add the iOS PushKit/CallKit plugin + `voip` background mode; register the VoIP token on
-        login. Add the Android data-only `FirebaseMessagingService` + `ConnectionService` +
-        full-screen intent.
+        Add the iOS PushKit/CallKit plugin and the `voip` background mode, and register the VoIP token on login. Add the
+        Android data-only `FirebaseMessagingService`, `ConnectionService` and full-screen intent.
     </Step>
-    <Step title="Signal & test">
-        Call `sendVoipPushToUser(...)` from your call-signaling code. Test on **physical devices** —
-        CallKit and VoIP pushes do not work in the iOS Simulator.
+    <Step title="Signal and test">
+        Call `sendVoipPushToUser(...)` from your call-signaling code. Test on **physical devices**: CallKit and VoIP
+        pushes don't work in the iOS Simulator.
     </Step>
 </Steps>

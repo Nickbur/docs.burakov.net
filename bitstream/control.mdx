@@ -1,0 +1,84 @@
+---
+title: "Control from other programs"
+description: "Give Bitstream commands from a terminal, a script or an AI agent with bitstream-do, or connect an AI chat to it over MCP."
+mode: "wide"
+---
+
+Everything the window can do has a command. `bitstream-do`, a small console program next to the player, sends it
+and prints the answer as one line of JSON. Scripts, schedulers such as [Cronch](/cronch) and AI agents use the same
+commands.
+
+## Where it is
+
+| System | Path |
+| --- | --- |
+| Windows, from the installer | `%LOCALAPPDATA%\Programs\Bitstream\bitstream-do.exe` |
+| Windows, portable or Scoop | Next to `bitstream.exe` |
+| macOS | `/Applications/Bitstream.app/Contents/MacOS/bitstream-do` |
+
+## Commands
+
+```bash
+bitstream-do state                                   # what plays, and how the player is set
+bitstream-do next
+bitstream-do volume 35
+bitstream-do list --genre jazz --order last-played --count 20
+bitstream-do add "D:/Music/Gloria" --play
+bitstream-do set-tags 12 --year 2003 --genre Rock
+bitstream-do preset load Rock
+bitstream-do help                                    # every command, its options and examples
+```
+
+A track is named by its place in the playlist (`257`), by the id an answer gave (`t123`) or as `current`. The answer
+is `{"done": ...}`, `{"failed": "why"}` or `{"misunderstood": "why"}`, and the program ends with 0, 1 or 2.
+
+- A player that isn't running starts hidden in the tray first. `state` and `quit` don't start it.
+- The window stays as it is. `--show` brings up the part a command is about, and `--slow` makes each change happen
+  in sight, the sliders moving to their values.
+- Long work, such as adding a big folder or looking tracks up online, can run with `--no-wait`: the answer is a job
+  number, and `bitstream-do job <number>` tells how it went.
+- There is no undo. Before `remove`, `sort`, `mix` or `open-list`, keep the playlist with `save-list`.
+- `quit` and `update install` are refused while File info holds changes you haven't saved, and the answer says why:
+  nobody would be there to be asked about them.
+- In PowerShell, put `&` before a quoted path: `& "C:\...\bitstream-do.exe" state`.
+
+## AI agents
+
+The installer puts a short guide into the folder that Codex, Gemini CLI and other agents read
+(`~/.agents/skills/bitstream`) and into Claude Code's (`~/.claude/skills/bitstream`). A copy without an installer
+writes it on its first start. Ask such an agent for "something calm I haven't heard in a while" and it picks from
+your playlist.
+
+**Tell AI agents about Bitstream** in Settings, General takes the guide away again. `bitstream-do` keeps working for
+scripts.
+
+## AI chats over MCP
+
+A chat without a terminal, such as Claude Desktop, connects to the same commands over MCP. Add a server that runs
+`bitstream-do` with the argument `mcp`, for example:
+
+```json
+{
+    "mcpServers": {
+        "bitstream": {
+            "command": "C:\\Users\\you\\AppData\\Local\\Programs\\Bitstream\\bitstream-do.exe",
+            "args": ["mcp"]
+        }
+    }
+}
+```
+
+The chat gets three tools: the player's state, the help, and running a command.
+
+## What an agent can do
+
+An agent that controls Bitstream can do everything you can, without asking:
+
+- Deleted files go to the Recycle Bin, or the Trash on a Mac. A file on a drive without one stays where it is, and
+  the answer names it.
+- Changed tags are written straight into the file, with no copy in the Recycle Bin; the answer has the values from
+  before.
+- Find info and writing tags happen only when a command asks for them.
+
+A cloud AI receives what it asks the player for: track names, paths, tags and what you played. See
+[Data & privacy](/bitstream/privacy).

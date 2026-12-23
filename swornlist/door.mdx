@@ -1,50 +1,69 @@
 ---
 title: "The door"
-description: "Scanning passes, the offline guest list, search by name, check-out, deny reasons and door devices."
+description: "Scanning QR codes, the offline guest list, search by name, check-out, entries to review and door devices."
 mode: "wide"
 ---
 
-Open **Door** and pick the event — door staff see only the events of their organization, from 24 hours before the
-start until 24 hours after the end.
+Open **Door** and pick the event. The door opens 24 hours before the start and closes 24 hours after the end, and
+staff see the events of their own organization.
 
 ## Scanning
 
-Point the camera at the guest's QR (in the app, the web page or a Wallet pass). The result card shows:
+Point the camera at the guest's QR code, in the app, on the web page or in a Wallet pass. The result card says
+**Admit**, **Check this guest** or **Do not admit**, with the reason:
 
-- **Admit** (green) or what to look at (amber / red): collect payment, must verify first, different time slot,
-  already checked in, a canceled, transferred or expired ticket, a pass for another event;
-- for tickets that ask for a check: the **verified name** (identity checks), the **age checks met** and the
-  **photo** — match the face, then decide.
+- payment to collect, a check still missing, a different time slot, already checked in;
+- a canceled, transferred or expired ticket, or a pass for another event.
 
-**Admit** records the check-in; **Deny** asks for a reason — the face doesn't match, the identity couldn't be confirmed, behaviour, or other.
+For tickets that ask for a check, the card shows the **photo** and the age limits met, plus the **verified name**
+after an identity check. Compare the face, then decide.
+
+**Admit** records the check-in. **Deny** asks for a reason: the face doesn't match, the identity couldn't be
+confirmed, behaviour, or other.
 
 ## Works without signal
 
-When the door opens, the device downloads an **encrypted offline list** — every ticket and, where the event asks for
-it, the verified names and photos. With no signal, scans are checked against it and decisions are queued; they sync
-as soon as the connection is back. If two devices admitted the same guest offline, the second is flagged as a
-duplicate for you to review. The offline list deletes itself 24 hours after the event, and a revoked device is wiped
-remotely.
+Open the door while the phone is online, and it saves an **encrypted offline list** with every ticket and, where the
+event asks for a check, the photos and verified names. With no signal, scans are checked against that list and your
+decisions wait on the phone until the connection is back. **Update** refreshes the list and **Sync now** sends what
+is waiting.
 
-**Log out** on a door phone first sends the decisions still waiting. If some can't be sent — no signal — it says how
-many would be lost, so you can stay signed in until the phone is back online, or choose **Log out anyway**.
+The saved list is deleted 24 hours after the event.
+
+**Log out** on a door phone first sends the decisions still waiting. If some cannot be sent, the app says how many
+would be lost, so you can stay signed in until the phone is online again, or choose **Log out anyway**.
+
+## Entries to review
+
+**To review** lists denials and entries that need a second look, newest first. It includes a guest admitted twice on
+two phones while offline, and decisions taken offline that no longer match the ticket.
 
 ## Find a guest by name
 
-**Find a guest by name** searches the list — useful when a phone is dead. You see the same card as a scan.
+**Find a guest by name** searches the offline list, for a guest whose phone is dead. You see the same card as after a
+scan. Guests who passed an age check only have no name to search.
 
-A guest from an imported list who hasn't claimed their ticket yet shows up as **Ticket not claimed yet**. They can't be let in until they claim it: ask them to open the personal link from their invitation e-mail and sign in (and verify, if the event asks) — then scan the pass that appears.
+A guest from an imported list who has not claimed their ticket shows as **Ticket not claimed yet**. Ask them to open
+the personal link from their invitation email and sign in (and verify, if the event asks), then scan the pass that
+appears.
+
+## Late guests
+
+If **Let late guests verify at the door** is on, the event has a **Door poster** with a QR code. A guest scans it with
+their own phone, signs in and verifies. Print the poster from the web, or use **Share poster** in the app.
 
 ## Check-out and re-entry
 
-A checked-in guest can be checked out and back in. At kids events, children are checked in and out one by one — see
-[Kids events](/swornlist/kids).
+A checked-in guest can be checked out and admitted again. At kids events, children are checked in and out one by one,
+see [Kids events](/swornlist/kids).
 
 ## Member cards and pick-up passes
 
-The door also reads **member cards** (club members) and **pick-up passes** (adults authorised to collect children).
+The door also reads **member cards** of club members and **pick-up passes** of adults authorized to collect
+children. Member cards are checked online, so they need a connection.
 
 ## Door devices
 
-Every phone that opens the door registers as a **door device** of your organization (**Settings → Door devices**).
-Your plan sets how many you can have; revoke a lost phone there.
+Every phone or browser that opens the door becomes a **door device** of your organization. Your plan sets how many
+you can have. Under **Settings -> Door devices** you can revoke a lost phone, which erases its saved guest data the
+next time it connects, and restore it later.

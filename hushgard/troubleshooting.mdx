@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common Hushgard problems — for members (joining, adding people, decryption, calls, notifications) and for admins running a node (address verification, licensing, calls behind firewalls)."
+description: "Fixes for common Hushgard problems, for members (joining, adding people, decryption, calls, notifications) and for admins running a node (address verification, licensing, calls behind firewalls)."
 mode: "wide"
 ---
 
@@ -10,21 +10,29 @@ mode: "wide"
 
 Ask its admin to invite the exact email you signed in with (or to add your company's email domain), then tap **Check again** on the Organizations screen. Signed in with the wrong email? Use **Use another account**.
 
-### "Not added — they haven't opened Hushgard yet"
+### "Not added, they haven't opened Hushgard yet"
 
 People get their encryption key the first time they open Hushgard. Until then they can't be added to chats or messaged directly. Ask them to sign in once, then try again.
 
-### "Restore your encryption key to read your chats on this device"
+### "Get your key onto this device to read your chats"
 
-This device doesn't have your key. Open **Encryption keys** and restore it from your backup file or the copy you kept on the server. No backup and no other signed-in device? Choose **Start over with a new key** — your conversations come back as other members come online. See [Security & encryption](/hushgard/security#lost-your-key-start-over).
+This device doesn't have your key. Open **Encryption keys** and either approve it from a device you already use (**Approve on another device**, then **Add a device** there) or restore it from your backup file or the copy you kept on the server. No backup and no other signed-in device? Choose **Start over with a new key**: each conversation comes back once a member checks your new safety number. See [Security & encryption](/hushgard/security#lost-your-key-start-over).
 
-### "Waiting for a member to grant you access…"
+### "Waiting for a member to grant you access..."
 
-You joined a chat (for example by invite link) or started over with a new key, and no member's app has handed you the chat's key yet. It happens automatically as soon as another member of that chat is online.
+You joined a chat (for example by invite link) and no member's app has handed you the chat's key yet. It happens as soon as another member of that chat is online. If you started over with a new key, a member has to compare your new safety number first. In a private topic, a topic admin gives you access.
 
 ### Can't decrypt a message on this device
 
-The message was sealed for a key this device doesn't have — usually because it arrived before you restored or replaced your key. If another member is online, access usually comes back on its own.
+The message was sealed for a key this device doesn't have - usually because it arrived before you restored or replaced your key. Access comes back once a member's app hands you the chat's key again, after checking your safety number if your key changed.
+
+### "...'s key changed" or "Check the safety number"
+
+That person replaced their key, or started over with a new one. Open the note or their entry in the chat's info page and compare the [safety number](/hushgard/security#verify-who-youre-talking-to) with them. Until you do, they don't get new chat keys from your device.
+
+### "This device isn't approved yet" in a high-security chat
+
+Open **Encryption keys** and restore your key, or approve this device from one you already use. A member's app then admits it.
 
 ### The organization says "Read-only"
 
@@ -32,9 +40,9 @@ Its subscription is due or has ended: you can still sign in and read, but not se
 
 ### Calls don't connect
 
-- *Your browser can't encrypt this call* — update the browser, or use the desktop or phone app. Hushgard never connects a call without end-to-end encryption.
+- *Your browser can't encrypt this call*: update the browser, or use the desktop or phone app. Hushgard never connects a call without end-to-end encryption.
 - On a strict network that blocks UDP or unusual ports, calls fall back to an encrypted relay over TLS. If they still don't get through, ask your admin to check the node's call ports (see [Calls fail on a self-hosted node](#calls-fail-on-a-self-hosted-node)), or try another network.
-- In a high-security chat, if the call ends because the chat's key changed, simply call again.
+- In a high-security chat, if the call ends because the chat's key changed, call again.
 
 ### The desktop or web app didn't ring
 
@@ -61,16 +69,16 @@ The module isn't part of your plan. Add it on [Your organizations](/hushgard/pri
 
 ### The AI assistant doesn't appear for members
 
-The module must be in your license and switched on, the node needs its AI models configured, and **Provision AI worker** must have been run. Older chats need the assistant switched on per chat. See [Run & maintain your node](/hushgard/operations#ai-assistant-models).
+The module must be in your license and switched on, the AI models need to be configured (on Managed, your own AI service on your organization page), and the assistant's keys created in the admin panel's **Settings**. Older chats need the assistant switched on per chat. See [Run & maintain your node](/hushgard/operations#ai-assistant-models).
 
 ### My self-hosted node isn't reachable for members
 
-Check the node's log for an address-verification reason (`not_https`, `private_address`, `unreachable`…) — each is explained in [Address verification](/hushgard/operations#address-verification). Members are only routed to a node the control plane could verify from the internet.
+Check the node's log for an address-verification reason (`not_https`, `relay_pending`, `mismatch`...) - each is explained in [Address verification](/hushgard/operations#address-verification). Members are only routed to a node whose address has been confirmed; a node inside your network is confirmed by a member's app on that network.
 
 ### The node is read-only right after setup or a secret rotation
 
-The node can't confirm its license — usually because `HUSHGARD_ORG_ID` or `HUSHGARD_ORG_SECRET` in `.env` is missing or out of date. Fix it and restart the stack. See [Licensing states](/hushgard/operations#licensing-states).
+The node can't confirm its license, usually because `HUSHGARD_ORG_ID` or `HUSHGARD_ORG_SECRET` in `.env` is missing or out of date. Fix it and restart the stack. See [Licensing states](/hushgard/operations#licensing-states).
 
 ### Calls fail on a self-hosted node
 
-Make sure `LIVEKIT_DOMAIN` resolves to the server and that UDP `7882` and `3478` and TCP `7881` and `5349` are open. Behind NAT, set the public IP as `rtc.node_ip` in `infra/livekit.yaml`. See [Calls behind NAT and firewalls](/hushgard/operations#calls-behind-nat-and-firewalls).
+Make sure `LIVEKIT_DOMAIN` and `TURN_DOMAIN` resolve to the server and that UDP `7882` and `3478` and TCP `7881` and `443` are open. Behind NAT or inside your network, set the address devices reach as `LIVEKIT_NODE_IP` in `.env`. See [Calls behind NAT and firewalls](/hushgard/operations#calls-behind-nat-and-firewalls).

@@ -4,22 +4,33 @@ description: "Install RingKit and ring your first incoming call."
 mode: "wide"
 ---
 
-RingKit requires **Capacitor 8** (iOS 15+; calls on Android need 8.0+). This page wires up the plugin; the
+RingKit works with **Capacitor 9** (iOS 16+) and **Capacitor 8** (iOS 15+); calls on Android need 8.0+. This
+page wires up the plugin; the
 platform pages cover the push setup that wakes a killed app: [iOS](/ringkit/ios),
 [Android](/ringkit/android).
 
 ## 1. Install
 
 RingKit is closed source: your license grants read access to the private repository, and you
-install straight from it.
+install straight from it. Its major version is your Capacitor version: 9.x for Capacitor 9, 8.x for
+Capacitor 8.
 
-```bash
-npm i github:Nickbur/ringkit#v1.0.0
+<CodeGroup>
+```bash Capacitor 9
+npm i github:Nickbur/ringkit#v9.0.0
 npx cap sync
 ```
 
-Every release is a git tag, so pin the one you want. Installing in CI, pinning a copy without git,
-and moving to a new version are covered in [Installing and updating](#installing-and-updating).
+```bash Capacitor 8
+npm i github:Nickbur/ringkit#v8.0.0
+npx cap sync
+```
+</CodeGroup>
+
+Every release is a git tag, so pin the one you want. A release comes out for both Capacitor versions
+at once with the same changes: 8.1.0 and 9.1.0 are the same release. Installing in CI, pinning a copy
+without git, and moving to a new version are covered in
+[Installing and updating](#installing-and-updating).
 
 No license yet? See [License](/ringkit/license): $99/year per app.
 
@@ -32,7 +43,6 @@ static: on a killed app the JS layer isn't alive to configure the call):
 {
     "plugins": {
         "RingKit": {
-            "appName": "Acme",
             "supportsVideo": true,
             "payloadPreset": "raw"
         }
@@ -116,9 +126,10 @@ Start capturing media on `audioSessionActivated`, which prevents the iOS dead-mi
 
 ## How the killed-app path works
 
-- On **iOS**, RingKit has its own `PKPushRegistry` for VoIP pushes. iOS wakes the app and RingKit
-    reports the call to CallKit at once, as iOS requires, so the system call screen appears even
-    when the app was terminated.
+- On **iOS**, RingKit has its own `PKPushRegistry` for VoIP pushes, started as the app launches,
+    before any web view. iOS wakes the app and RingKit reports the call to CallKit at once, as iOS
+    requires, so the system call screen appears even when the app was terminated. Your JS gets the
+    answer once your web layer is up ([When the app was killed](/ringkit/ios#when-the-app-was-killed)).
 - On **Android**, a high-priority FCM data message starts RingKit's service in the background,
     which rings with RingKit's call screen. When the user answers, RingKit opens your app and
     delivers `callAnswered` after `register()`. A saved action older than
@@ -145,7 +156,7 @@ Every release on the repository's **Releases** page has the packed package attac
 folder you commit, and install from the file:
 
 ```bash
-npm i ./vendor/nickbur-ringkit-1.0.0.tgz
+npm i ./vendor/nickbur-ringkit-9.0.0.tgz
 npx cap sync
 ```
 
@@ -170,5 +181,11 @@ The build then needs no access to the repository, which keeps CI simple.
     </Step>
 </Steps>
 
-Only the latest release receives fixes, so stay on it. New versions are yours while the
-subscription runs; if it lapses, you keep shipping the versions you already built.
+Only the latest release of each line receives fixes, so stay on it. New versions are yours while
+the subscription runs; if it lapses, you keep shipping the versions you already built.
+
+### Moving to Capacitor 9
+
+Upgrade RingKit in the same change as Capacitor: install the 9.x release with your 8.x release's minor
+and patch (8.2.0 becomes 9.2.0), then run `npx cap sync`. npm refuses an 8.x release next to Capacitor 9,
+and a 9.x release next to Capacitor 8. Capacitor 9 raises the iOS minimum to 16.

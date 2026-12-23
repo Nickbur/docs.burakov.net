@@ -8,10 +8,22 @@ On iOS, RingKit registers its own `PKPushRegistry` for VoIP pushes and reports t
 CallKit synchronously from its PushKit delegate, so the system call screen appears even when
 the app is terminated. No AppDelegate wiring is required.
 
-After the first `register()`, RingKit starts its PushKit registry as soon as Capacitor loads the
-plugin on every launch, before the web layer boots, so a push that launches a killed app rings
-without waiting for your JS. Keep calling `register()` on every launch after attaching your
-listeners: it emits `registration` again when the token is already known.
+After the first `register()`, RingKit starts its PushKit registry as the app launches, before any
+scene, web view or Capacitor bridge exists, so a push that launches a killed app rings without
+waiting for your JS. Keep calling `register()` on every launch after attaching your listeners: it
+emits `registration` again when the token is already known.
+
+## When the app was killed
+
+iOS launches a killed app in the background for a VoIP push. An app made from the Capacitor 8.5+ or
+Capacitor 9 templates is scene-based, and iOS connects no scene for a background launch, so your web layer
+doesn't start then: RingKit rings, answers and ends the call natively. Your JS starts when the app's
+scene does, when the user opens the app (the app button on the CallKit screen opens it), and then
+receives what happened in order: `callAnswered`, then `audioSessionActivated`, where you start
+media. An answer for a call that ended before your JS came up isn't delivered; its `callEnded` is.
+
+An app on the older template without scenes loads its web layer during the background launch, so
+the events reach your JS while the phone is still locked.
 
 ## 1. Capabilities
 
@@ -46,6 +58,7 @@ Services** APNs authentication key (`.p8`) or certificate:
 | **APNs topic** | `<your.bundle.id>.voip` |
 | **apns-push-type** | `voip` |
 | **Priority** | `10` |
+| **apns-expiration** | `0`, so APNs never stores a call push and rings the phone after the call is over |
 
 Payload (default `payloadPreset: "raw"`):
 
@@ -77,8 +90,12 @@ the emitted VoIP token with your OneSignal VoIP app.
 - **PushKit VoIP pushes do not fire on the iOS Simulator**, so test the wake path on a real
     device. The CallKit UI itself can be exercised in the simulator via `reportIncomingCall(...)`.
 - CallKit needs no special entitlement beyond Push Notifications.
+- CallKit has no ring timeout of its own. RingKit ends an unanswered call after `ringTimeoutMs`
+    (45 seconds by default) as `callEnded`, for when the caller's cancel push never arrives.
+- Apple doesn't accept apps that use CallKit in the App Store in China mainland. Leave that region
+    out of your app's availability in App Store Connect.
 - The provider name on the CallKit screen is the app's own display name; iOS does not allow
-    overriding it at runtime, so the `appName` config applies to Android only.
+    overriding it at runtime.
 
 ## Testing
 

@@ -2,6 +2,10 @@
 .mintlify/
 node_modules/
 
+# npm and the copy check's tests
+package-lock.json
+coverage/
+
 # OS / editor
 .DS_Store
 *.log

@@ -1,23 +1,23 @@
 ---
 title: "AI assistant"
-description: "Hushgard's AI assistant module — asking questions across your chats and topics, summarizing a chat, which chats it can read, and what that means for privacy."
+description: "Hushgard's AI assistant module: asking questions across your chats and topics, summarizing a chat, which chats it can read, and what that means for privacy."
 mode: "wide"
 ---
 
 The **AI assistant** is an optional module that answers questions from your organization's own
-conversations — with numbered links to the messages and posts it used. It runs on your organization's
+conversations, with numbered links to the messages and posts it used. It runs on your organization's
 server, with the AI model your admin configures.
 
 When the module is on and set up, an **Assistant** item appears in the menu.
 
 ## Ask a question
 
-Open **Assistant** and type a question. The answer cites its **sources** — tap a number to jump to that
+Open **Assistant** and type a question. The answer cites its **sources**: tap a number to jump to that
 message or post. While it's writing you can **Stop** it; afterwards you can **Ask again**, **Copy** the
 answer, or **Clear conversation**.
 
 The assistant only answers from chats and topics where **you are a member and the assistant has been
-added** — it never tells you about conversations you can't read yourself. Your conversation with the
+added**: it never tells you about conversations you can't read yourself. Your conversation with the
 assistant is private to you and is cleared when you sign out.
 
 ## In a chat
@@ -25,7 +25,7 @@ assistant is private to you and is cleared when you sign out.
 From a chat you can:
 
 - **Ask about this chat** or **Summarize this chat**, and
-- **Share to chat** — post the answer into the chat as a normal, encrypted message starting with
+- **Share to chat**: post the answer into the chat as a normal, encrypted message starting with
     *AI assistant answer:*.
 
 ## In a call
@@ -33,25 +33,30 @@ From a chat you can:
 In chats where the assistant is switched on, it can join calls: it shows **live captions** and, when the
 call ends, posts a **summary** to the chat. It appears as its own tile marked **AI**, so everyone can see
 it's there, and it can be turned off for a call. It never joins calls in direct or high-security chats.
-Speech is recognized on your organization's own server, which needs a speech model — see
+Speech is recognized by the speech model your organization configured - see
 [Calls](/hushgard/calls#live-captions-and-notes).
 
 ## Which chats it can read
 
-The assistant shows up in a chat's member list with the badge *AI — indexes this chat for org-wide
-answers*.
+The assistant shows up in a chat's member list with the badge *AI: indexes this chat for org-wide
+answers*, and the chat's header says *AI reads this chat*.
 
-- **Groups and channels** — your admin chooses whether the assistant joins new ones by default (it does,
-    unless they changed that). A chat's admins can switch **AI assistant in this chat** off or on, unless
+- **Groups and channels** - your admin chooses whether the assistant joins new ones by default (it doesn't,
+    unless they turn that on). A chat's admins can switch **AI assistant in this chat** off or on, unless
     your organization has locked that setting. Chats created before the assistant was set up need it
     switched on.
-- **Direct chats and high-security chats** — **never**.
-- **Topics** — each topic has its own switch.
+- **Direct chats and high-security chats**: **never**.
+- **Topics**: each topic has its own switch.
+
+People of other organizations are told before they join a chat or follow a topic that the assistant reads, and
+whether its AI model is an external service. Their own organization can
+[keep them out](/hushgard/organization-settings#working-with-other-organizations) of anything another
+organization's AI reads, and what they wrote then leaves the assistant's index.
 
 It understands message text and code, and PDF, Word and Excel files. Images and voice messages only if
 your organization's setup includes models for them.
 
-With a speech model set up, the module also shows the **text of every voice message** in chats — see
+With a speech model set up, the module also shows the **text of every voice message** in chats. See
 [Voice messages](/hushgard/chat#voice-messages).
 
 ## Privacy
@@ -60,14 +65,17 @@ With a speech model set up, the module also shows the **text of every voice mess
     In a chat or topic the assistant has been added to, the assistant **can read the content**: it's
     decrypted on your organization's server to build the assistant's index, and passed to the AI model
     your admin configured to write answers. If that model is an external service, the app tells you so.
+    The index and the assistant's keys are stored encrypted with a secret kept outside the database.
     Direct and high-security chats are never included.
 </Warning>
 
-Your questions are recorded in the organization's audit log only as a fingerprint and length — not
+Your questions are recorded in the organization's audit log only as a fingerprint and length, not
 their text.
 
 ## For admins
 
-The module needs an AI model configured on the organization's server, and the assistant's worker set up
-once from the admin panel. See [Organization settings](/hushgard/organization-settings#ai-assistant) and
+The module needs an AI model, and the assistant's keys created once in the admin panel. On a self-hosted
+node the model is configured on the server. On Managed you connect your organization's own
+OpenAI-compatible AI service on **[Your organizations](https://hushgard.com/account/)**; it's always shown
+to members as an external provider. See [Organization settings](/hushgard/organization-settings#ai-assistant) and
 [Run & maintain your node](/hushgard/operations#ai-assistant-models).

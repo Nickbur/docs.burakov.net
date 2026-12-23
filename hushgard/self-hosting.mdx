@@ -1,10 +1,10 @@
 ---
 title: "Install a self-hosted node"
-description: "Run your organization's Hushgard node on your own server — requirements, DNS and ports, credentials, generating the configuration, bringing it up and checking it's healthy."
+description: "Run your organization's Hushgard node on your own server: requirements, DNS and ports, credentials, generating the configuration, bringing it up and checking it's healthy."
 mode: "wide"
 ---
 
-Self-hosting puts your organization's chat and calls on a server **you** control. One organization runs on one node. Running it day to day — configuration, licensing, updates and backups — is covered in [Run & maintain your node](/hushgard/operations).
+Self-hosting puts your organization's chat and calls on a server **you** control. One organization runs on one node. Running it day to day (configuration, licensing, updates and backups) is covered in [Run & maintain your node](/hushgard/operations).
 
 ## What you need
 
@@ -13,13 +13,14 @@ Self-hosting puts your organization's chat and calls on a server **you** control
 
     | Name | Used for |
     | --- | --- |
-    | `DOMAIN` — e.g. `chat.example.com` | The node's API — what members' apps connect to |
-    | `LIVEKIT_DOMAIN` — e.g. `rtc.example.com` | The media server that carries calls |
-    | `S3_DOMAIN` — e.g. `files.example.com` | File storage for encrypted attachments |
+    | `DOMAIN`, e.g. `chat.example.com` | The node's API: what members' apps connect to |
+    | `LIVEKIT_DOMAIN`, e.g. `rtc.example.com` | The media server that carries calls |
+    | `S3_DOMAIN`, e.g. `files.example.com` | File storage for encrypted attachments |
+    | `TURN_DOMAIN` - e.g. `turn.example.com` | The call relay for networks that block UDP: TURN over TLS on port 443 |
 
 - An **email address** for the HTTPS certificates (`ACME_EMAIL`).
-- **Open ports:** `80` and `443` (TCP, and `443` UDP), and for calls `7881` TCP, `7882` UDP, `3478` UDP and `5349` TCP (TURN over TLS).
-- **Reachable from the internet over HTTPS.** Before routing members to your node, Hushgard's control plane checks `https://DOMAIN` from the internet: it must resolve to a public address, answer within five seconds and not redirect.
+- **Open ports:** `80` and `443` (TCP, and `443` UDP), and for calls `7881` TCP, `7882` UDP and `3478` UDP. TURN over TLS shares TCP `443` under `TURN_DOMAIN`.
+- **HTTPS with a certificate from a public certificate authority.** Before routing members to your node, Hushgard's control plane checks that `https://DOMAIN` is your node. From the internet it must answer within five seconds and not redirect. A node that lives only inside your network works too: see [Nodes inside your network](#nodes-inside-your-network).
 - **Outbound HTTPS** from the server to Hushgard's control plane (sign-in, licensing, push).
 
 ## What's in the stack
@@ -29,7 +30,7 @@ Self-hosting puts your organization's chat and calls on a server **you** control
         The API and real-time layer for chat, calls, topics, uploads and the AI assistant.
     </Card>
     <Card title="Database & cache" icon="database">
-        PostgreSQL for durable data (including the AI assistant's index) and Redis for presence and real-time fan-out — neither is exposed to the internet.
+        PostgreSQL for durable data (including the AI assistant's index) and Redis for presence and real-time fan-out. Neither is exposed to the internet.
     </Card>
     <Card title="File storage" icon="box-archive">
         S3-compatible object storage (Garage) for encrypted attachments, served at `S3_DOMAIN`.
@@ -41,42 +42,54 @@ Self-hosting puts your organization's chat and calls on a server **you** control
         Delivers notifications, fans messages out to large channels and keeps the AI assistant's index current.
     </Card>
     <Card title="Reverse proxy" icon="lock">
-        Caddy issues and renews HTTPS certificates automatically for all three names.
+        Caddy issues and renews HTTPS certificates automatically for all four names.
     </Card>
     <Card title="Admin panel" icon="sliders">
-        The organization's [admin panel](/hushgard/administration) — members, moderation and settings — served by your node.
+        The organization's [admin panel](/hushgard/administration): members, moderation and settings, served by your node.
     </Card>
 </CardGroup>
 
-## 1. Get the node bundle and your credentials
+## 1. Get your credentials
 
 After buying the Self-hosted plan on [hushgard.com](https://hushgard.com/pricing):
 
 1. Open **[Your organizations](https://hushgard.com/account/)** and sign in with the email you bought with.
-2. Download the **node bundle** and unpack it on your server.
-3. Choose **Get credentials**. The organization ID and secret appear with a ready `.env` snippet — the secret is shown **once**, and we never email it.
-4. Lost the secret, or someone saw it who shouldn't have? **Rotate secret** issues a new one. The old one stops working immediately — the node turns read-only and members can't connect until the new secret is in `.env` and the node has restarted.
+2. Choose **Get credentials**. The organization ID and secret appear with a ready `.env` snippet and the commands below. The secret is shown **once** and is never emailed.
+3. Lost the secret, or someone saw it who shouldn't have? **Rotate secret** issues a new one. The old one stops working immediately: the node turns read-only and members can't connect until the new secret is in `.env` and the node has restarted.
 
-## 2. Generate the configuration
+## 2. Copy the node bundle
 
-The node bundle holds the node's Docker Compose setup: `docker-compose.yml`, the `infra/` folder (proxy and media-server configuration), the settings template `env/env.prod`, `scripts/setup.sh` and the [backup and restore scripts](/hushgard/operations#backups). The node itself is the image `registry.burakov.net/hushgard-node`, which the stack pulls. In the bundle's folder, run the setup script with your names:
+The node ships as a Docker image that carries its own setup files. On your server, as root:
+
+```bash
+docker pull registry.burakov.net/hushgard-node:latest
+id=$(docker create registry.burakov.net/hushgard-node:latest)
+docker cp "$id:/app/bundle/." hushgard && docker rm "$id"
+cd hushgard
+```
+
+The bundle holds `docker-compose.yml`, the `infra/` folder (proxy and media-server configuration), the settings template `env/env.prod`, `scripts/setup.sh` and the [backup and restore scripts](/hushgard/operations#backups). Because it comes from the image, it always matches the version you run.
+
+## 3. Generate the configuration
+
+Run the setup script with your names:
 
 ```bash
 DOMAIN=chat.example.com LIVEKIT_DOMAIN=rtc.example.com \
-S3_DOMAIN=files.example.com ACME_EMAIL=admin@example.com \
-bash scripts/setup.sh
+S3_DOMAIN=files.example.com TURN_DOMAIN=turn.example.com \
+ACME_EMAIL=admin@example.com bash scripts/setup.sh
 ```
 
-It writes `.env` with strong, unique secrets and your domains (readable only by you). It refuses to overwrite an existing `.env`.
+It writes `.env` with strong, unique secrets and your domains (readable only by you), and refuses to overwrite an existing `.env`. It also creates the **backup passphrase** in `/etc/hushgard/backup-passphrase` and shows it once: store a copy off the server, for example in a password manager. Without it no backup can be restored.
 
 Then add the two credential lines to `.env`:
 
 ```bash
-HUSHGARD_ORG_ID=…
-HUSHGARD_ORG_SECRET=…
+HUSHGARD_ORG_ID=...
+HUSHGARD_ORG_SECRET=...
 ```
 
-## 3. Bring it up
+## 4. Bring it up
 
 ```bash
 docker compose --profile prod up -d
@@ -84,17 +97,31 @@ docker compose --profile prod up -d
 
 The node applies its database migrations on start. The stack refuses to start if a required secret is missing, so it can't boot with a weak default.
 
-## 4. Check it's healthy
+## 5. Check it's healthy
 
 - `https://DOMAIN/v1/health/ready` answers `200` when the database, Redis and modules are ready (`503` while something is degraded).
-- The node then proves its public address to the control plane and fetches its license. If the address can't be verified, the node logs the reason and retries — see [Address verification](/hushgard/operations#address-verification).
-- Sign in to the Hushgard app with the email you bought with — you're the organization's **owner** — then open the admin panel on your node and [invite your team](/hushgard/administration).
+- The node then proves its public address to the control plane and fetches its license. If the address can't be verified, the node logs the reason and retries. See [Address verification](/hushgard/operations#address-verification).
+- Sign in to the Hushgard app with the email you bought with: you're the organization's **owner**. Then open the admin panel on your node and [invite your team](/hushgard/administration).
+- Schedule the daily [backup](/hushgard/operations#backups) and check that one runs.
+
+## Nodes inside your network
+
+The server doesn't have to be reachable from the internet. It still needs a name under a domain you own and a certificate from a public certificate authority, because the apps trust only public authorities: a private company CA or a `.local` name doesn't work. The node gets that certificate itself with a DNS-01 challenge at your DNS provider:
+
+1. Point the four names (`DOMAIN`, `LIVEKIT_DOMAIN`, `S3_DOMAIN`, `TURN_DOMAIN`) at the server in your internal DNS.
+2. In `.env`, set `ACME_DNS_PROVIDER` to your DNS provider's code in [lego's list](https://go-acme.github.io/lego/dns/) and add the variables that provider page names (an API token, as a rule). With split DNS, add `LEGO_DNS_RESOLVERS=1.1.1.1:53` so the check asks public DNS.
+3. Set `LIVEKIT_NODE_IP` to the server's address that members' devices reach, so calls work inside the network.
+4. Run `docker compose --profile prod up -d` and watch `docker compose logs acme-dns` until the certificate is issued. It renews on its own; the proxy picks the new one up without a restart.
+
+The server needs outbound internet access for this.
+
+When the control plane can't reach your node, a member's app inside the network confirms the address for it: open the app as a member of your organization while connected to that network. The organization shows as waiting until then.
 
 ## How members connect
 
-There's **one Hushgard app for every organization** — on the web, desktop, iOS and Android. You don't ship a custom build or hand out a server address:
+There's **one Hushgard app for every organization**, on the web, desktop, iOS and Android. You don't ship a custom build or hand out a server address:
 
-1. Your node registers its public address with the control plane when it starts, and again on every license check. The control plane first verifies that the server at that address really is your node (it answers a one-time challenge with your organization's secret), so nobody can point your members at a server of their own.
+1. Your node registers its address with the control plane when it starts, and again on every license check. The server at that address first has to prove it's your node (it answers a one-time challenge with your organization's secret), so nobody can point your members at a server of their own.
 2. A member signs in with their email and sees your invitation; they join with one tap. Nobody becomes a member of an organization without accepting.
 3. The app checks your node is reachable, then connects to it directly. Messages, files and calls flow between the member's device and **your** node only.
 

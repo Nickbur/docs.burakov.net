@@ -1,51 +1,45 @@
 ---
 title: "Compute & sandboxes"
-description: "Where Remigent runs your code — your own managed sandbox account or a self-hosted runner — and how sandboxes are isolated."
+description: "Where Remigent runs your code (your own managed sandbox account or a self-hosted runner) and how sandboxes are isolated."
 mode: "wide"
 ---
 
-Remigent **never runs your code on its own servers**. Every build, test and check runs on compute you bring, in a fresh
-sandbox per run. The **Owner** chooses one of two modes in **Settings → Where the work runs**, then connects it in
-**Connections → Compute**:
+Remigent never runs your code on its own servers. Every build, test and check runs on compute you bring, in a fresh
+sandbox per run. The Owner chooses one of two modes in **Settings -> Where the work runs**, then connects it in
+**Connections -> Compute**:
 
 | | Managed sandbox | Self-hosted runner |
 | --- | --- | --- |
-| **You provide** | An API key for **E2B**, **Daytona** or **Modal** | A machine with Docker and gVisor |
-| **The engine runs** | On Remigent's engine workers — they orchestrate, they never execute code | On your machine |
-| **Code executes** | In sandboxes in your provider account | In gVisor sandboxes on your machine |
-| **Your code, index and exams are stored** | In Remigent storage, encrypted with a key unique to your workspace | Only on your machine |
-| **Model keys and git credentials** | In Remigent's encrypted vault, decrypted only in memory per job | Only in the runner's configuration |
-| **Compute is billed** | By your provider, to you | Nothing to bill — it's your machine |
-| **Models on your own network** (`localhost`) | No — endpoints must be reachable from the internet | Yes |
-| **iOS builds** | No | Yes, on a Mac |
+| You provide | An API key for E2B, Daytona or Modal | A machine with Docker 28 or newer and gVisor |
+| The engine runs | On Remigent's engine workers, which orchestrate and never execute code | On your machine |
+| Code executes | In sandboxes in your provider account | In gVisor sandboxes on your machine |
+| Your code, index and exams are stored | In Remigent storage, encrypted with a key unique to your workspace | Only on your machine |
+| Model keys and git credentials | In Remigent's encrypted vault, decrypted only in memory per job | Only in the runner's configuration |
+| Compute is billed | By your provider, to you | Nothing to bill, it's your machine |
+| Models on your own network (`localhost`) | No, endpoints must be reachable from the internet | Yes |
+| iOS builds | No | Yes, on a Mac |
 
-Choose the **self-hosted runner** when code, keys and secrets must stay inside your perimeter; otherwise a managed
+Choose the self-hosted runner when code, keys and secrets must stay inside your perimeter; otherwise a managed
 sandbox account is the quickest start. See [Self-hosted runner](/remigent/self-hosted-runner) to set one up.
 
 ## Managed sandbox providers
 
-<Steps>
-    <Step title="Create an API key">
-        In your E2B, Daytona or Modal account, create an API key for Remigent.
-    </Step>
-    <Step title="Add it to Remigent">
-        In **Connections → Compute**, choose the provider and paste the key. It's stored encrypted and used only to
-        start and stop sandboxes for your jobs.
-    </Step>
-</Steps>
+Create an API key for Remigent in your E2B, Daytona or Modal account. In **Connections -> Compute**, choose the
+provider and paste the key into the form that adds the account. It's stored encrypted and used only to start and stop
+sandboxes for your jobs. Removing the account deletes the key.
 
-Sandboxes are **paused while they sit idle** — when the provider supports pausing — so you don't pay for idle CPU.
-Compute is billed by your provider directly; your [monthly cap](/remigent/budget) covers model spend, so use the
+Sandboxes are paused while they sit idle, when the provider supports pausing, so you don't pay for idle CPU.
+Compute is billed by your provider directly. Your [monthly cap](/remigent/budget) covers model spend, so use the
 provider's own spending limits to cap compute.
 
 ## How every sandbox is isolated
 
-- **One fresh sandbox per run**, destroyed afterwards.
-- **No model keys or git credentials inside.** The engine pushes branches and opens pull requests from outside.
-- **Network denied by default** — only package registries, your git host and the hosts in your
-    [recipe](/remigent/recipe#network-access). Registries also accept uploads — see
-    [the edge that remains](/remigent/security-and-privacy#the-edge-that-remains).
-- **The judge gets its own sandbox** on the exact commit under review.
-- **Local MCP servers** run in a separate sandbox from your code.
+Each run gets a fresh sandbox, destroyed afterwards, with no model keys or git credentials inside. The network is
+denied by default: a sandbox reaches package registries, your git host and the hosts in your
+[recipe](/remigent/recipe#network-access). Registries also accept uploads, see
+[the edge that remains](/remigent/security-and-privacy#the-edge-that-remains). The judge gets its own sandbox on the
+exact commit under review, and local MCP servers run in a sandbox separate from your code.
 
-See [Security & privacy](/remigent/security-and-privacy) for the full model.
+On a self-hosted runner each sandbox also gets a network of its own, taken from a pool the runner manages, and a cap
+on the disk it may write (16 GB by default). See [the runner's settings](/remigent/self-hosted-runner#configuration).
+[Security & privacy](/remigent/security-and-privacy) has the full model.

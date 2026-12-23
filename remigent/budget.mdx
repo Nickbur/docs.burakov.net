@@ -6,32 +6,25 @@ mode: "wide"
 
 ## A hard monthly cap
 
-You set a **monthly spending cap** for your workspace. It covers the model usage Remigent meters on your
-own keys, and it is an absolute wall: Remigent never goes over it and never silently drops work to stay
-under it.
+You set a monthly spending cap for your workspace. It covers the model usage Remigent meters on your own keys.
+Remigent never goes over it and never silently drops work to stay under it.
 
-- **It plans the month against the cap** and tells you up front whether the work you want fits.
-- **When the plan stops fitting**, it re-prioritizes and warns you early, with a choice: "I'll finish A
-  and B; C won't fit — drop C or raise the cap?"
-- **There's no hidden emergency reserve.** If urgent work hits an exhausted cap, you raise the cap or
-  re-prioritize.
-- **It cuts scope, never quality.** However tight the budget gets, Remigent never switches to weaker models and
-  never weakens verification to save money.
+It plans the month against the cap and tells you up front whether the work you want fits. When the plan stops fitting,
+it re-prioritizes and warns you early, with a choice to drop some work, raise the cap or keep it as it is. There's no
+hidden emergency reserve, so if urgent work hits an exhausted cap, you raise the cap or re-prioritize. However tight the
+budget gets, Remigent never switches to weaker models and never weakens verification to save money.
 
 The cap covers model spend only. Compute is billed to you by your own sandbox provider, or runs on your own machine
-with a [self-hosted runner](/remigent/self-hosted-runner) — use your provider's own spending limits to cap it.
+with a [self-hosted runner](/remigent/self-hosted-runner). Use your provider's own spending limits to cap it.
 
-## Honest forecasts
+## Forecasts
 
-Estimates are **probabilities, not promises** — for example, "70% the budget suffices; delivery in about
-two months". Each forecast covers the whole pipeline, from planning to judging and fixes, and is grounded
-in what similar work actually cost before.
-
-Remigent **publishes its own track record**: how often its past forecasts came true. When it has little
-history with your projects, it says plainly that its confidence is low.
+Estimates are probabilities, for example "70% the budget suffices; delivery in about two months". Each forecast covers
+the whole pipeline, from planning to judging and fixes, and is based on what similar work cost before. Remigent shows
+how often its past forecasts came true, and when it has little history with your projects, it says that its confidence
+is low.
 
 ## Where to set it
 
-An **Owner or Admin** sets the monthly cap in the dashboard under **Budget**,
-which also shows spend so far, the forecast for the month and Remigent's forecast hit-rate. Plans and prices are on
-[Pricing](/remigent/pricing).
+An Owner or Admin sets the monthly cap in the dashboard under **Budget**, which also shows spend so far, the forecast
+for the month and Remigent's forecast hit-rate. Plans and prices are on [Pricing](/remigent/pricing).

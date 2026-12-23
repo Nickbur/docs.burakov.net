@@ -13,35 +13,47 @@ device.
 Android has no system call screen for a VoIP app, so RingKit rings with its own: a call
 notification with Answer and Decline whose full-screen intent opens RingKit's call screen over the
 lock screen. RingKit plays the ringtone (your `ringtoneName` resource or the system ringtone) and
-vibrates. While the phone is unlocked and in use, Android shows the notification as a banner.
+vibrates. While someone is using the phone and it isn't locked, Android shows the notification as a
+banner.
 
-The call is also registered with Telecom as a self-managed call, so Bluetooth headsets, car kits,
-Wear OS and the phone's other calls see it. A headset can answer or hang up, and a cellular call
-can put it on hold. If Telecom refuses the call, or accepts it and has not brought it up within
-about 2.5 seconds, the same screen rings without Telecom. `androidForceFullScreen: true` always
+The call is also registered with Telecom through Android's Core-Telecom library (Telecom's VoIP call
+API on Android 14+, a `ConnectionService` before it), so Bluetooth headsets, car kits, Wear OS and
+the phone's other calls see it. A headset can answer, hang up or mute it, and a cellular call can put
+it on hold (`callHeld`). Android has no system screen to resume a held VoIP call from, so offer a
+resume button in your app that calls `setHeld({ callId, held: false })`. If Telecom refuses the
+call, or takes it and has not brought it up within about 2.5 seconds, the same screen rings without
+Telecom. `androidForceFullScreen: true` always
 rings without Telecom. With `androidFullScreenFallback: false`, a call that Telecom can't take
 ends as `callEnded` without ringing.
 
-- The ringing screen shows over the lock screen without unlocking. Answering asks the user to
-    unlock so the app can open.
+- The ringing screen shows over the lock screen, and the phone stays locked. Answering asks the
+    user to get past the lock screen so the app can open.
 - Several calls can ring at once, each with its own notification. A call that arrives during an
-    active call vibrates without a ringtone.
-- An unanswered ring ends after 45 seconds as `callEnded`.
+    active call vibrates without a ringtone, and so does one still ringing after the user answered
+    another.
+- An unanswered ring ends after `ringTimeoutMs` (45 seconds by default) as `callEnded`.
 - After an answer from a headset or car while your app is in the background, Android may not bring
     the app to the front. The `callAnswered` event is still delivered.
 
 ## Versions
 
-RingKit builds with Capacitor 8's default `minSdkVersion = 24`, so your app keeps its value. Calls
-run on Android 8.0+ (API 26). Below that `isAvailable()` is `false` and the call methods do
-nothing, so keep your in-app ringing there.
+Calls run on Android 8.0+ (API 26), Capacitor 9's own minimum. RingKit 8.x builds with Capacitor 8's
+default `minSdkVersion = 24`, so a Capacitor 8 app keeps its value; below Android 8.0
+`isAvailable()` is `false` and the call methods do nothing, so keep your in-app ringing there.
 
 ## What merges in
 
-From the plugin manifest: the Telecom `ConnectionService`, the foreground ring service, the call
-screen and answer activities, the decline receiver, and the permissions `MANAGE_OWN_CALLS`,
-`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_PHONE_CALL`, `POST_NOTIFICATIONS`,
-`USE_FULL_SCREEN_INTENT`, `VIBRATE`, `WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS`.
+From the plugin manifest: the foreground ring service, the call screen and answer activities, the
+decline receiver, and the permissions `MANAGE_OWN_CALLS`, `FOREGROUND_SERVICE`,
+`FOREGROUND_SERVICE_PHONE_CALL`, `POST_NOTIFICATIONS`, `USE_FULL_SCREEN_INTENT`, `VIBRATE`,
+`WAKE_LOCK`, `MODIFY_AUDIO_SETTINGS`.
+
+From Core-Telecom (`androidx.core:core-telecom`, which RingKit depends on with Kotlin coroutines):
+its `ConnectionService` for Android 8 to 13, a receiver for the system microphone mute, and the
+`BLUETOOTH_CONNECT` permission. Its version follows your Capacitor: RingKit 8.x uses Core-Telecom
+1.0.1, which builds with Capacitor 8's `compileSdkVersion` 36; RingKit 9.x uses 1.1.0. Set
+`androidxCoreTelecomVersion` or `kotlinxCoroutinesVersion` in `variables.gradle` to pick other
+versions.
 
 ## Runtime permissions
 
@@ -53,7 +65,7 @@ screen and answer activities, the decline receiver, and the permissions `MANAGE_
     screen. `getReliabilityInfo().fullScreenIntentAllowed` reports it, and
     `openFullScreenIntentSettings()` opens the switch for your app.
 - **Bluetooth selection**: listing or selecting a specific Bluetooth device on Android 12+ needs
-    the `BLUETOOTH_CONNECT` permission, declared in your manifest and requested at runtime. Without
+    the `BLUETOOTH_CONNECT` permission (Core-Telecom declares it), requested at runtime. Without
     it, RingKit still routes to earpiece and speaker.
 
 ## Delivering the wake push
@@ -78,12 +90,13 @@ Send a **high-priority `data` message** (at minimum `callId`):
 {
     "message": {
         "token": "<device-fcm-token>",
-        "android": { "priority": "HIGH" },
+        "android": { "priority": "HIGH", "ttl": "60s" },
         "data": { "callId": "a1b2c3", "handle": "Ada Lovelace", "hasVideo": "false", "chatId": "room-42" }
     }
 }
 ```
 
+A short `ttl` keeps FCM from holding a call push and ringing the phone after the call is over.
 `RingKitMessagingService` treats any data message carrying `callId` as a call; override
 `onNonCallMessage(message)` in a subclass to handle your other pushes.
 
@@ -98,8 +111,9 @@ val info = RingKitPayload.extract(dataMap, config)
 RingKitIncomingCall.present(context, info, config)
 ```
 
-For a **cancel** push (`type == cancelType`), call `RingKitIncomingCall.dismiss(context, callId)`
-instead, branching on `RingKitPayload.isCancel(dataMap, config)`. For OneSignal, set
+For a **cancel** push (`type == cancelType`), call `RingKitIncomingCall.cancelRing(context, callId)`
+instead, branching on `RingKitPayload.isCancel(dataMap, config)`: it stops the ring and leaves a call already
+answered on this device alone. `dismiss(context, callId)` ends the call whatever its state, for your own signalling. For OneSignal, set
 `payloadPreset: "onesignal"` and hand OneSignal's data map to `RingKitPayload.extract`.
 
 <Warning>

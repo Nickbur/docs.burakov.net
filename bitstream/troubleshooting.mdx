@@ -11,9 +11,12 @@ Windows shows it for an installer that isn't signed or that few people have down
 
 ## There is no sound
 
-1. Is the wedge of the volume lit? It's Bitstream's own volume, apart from the system's.
-2. Which device is chosen in Settings, Playback? One that's unplugged is replaced by the system's.
-3. Is another program using the device alone? Then Bitstream in **WASAPI exclusive mode** plays through the mixer
+1. Does the title say "No sound output"? No speakers or headphones are there, or the system offers none. Connect
+   them, or choose a device in Settings, Playback: the track starts as soon as one is there.
+2. Is the wedge of the volume lit? It's Bitstream's own volume, apart from the system's.
+3. Which device is chosen in Settings, Playback? One that's unplugged is replaced by the system's, and Bitstream
+   stays with that one until you choose again.
+4. Is another program using the device alone? Then Bitstream in **WASAPI exclusive mode** plays through the mixer
    and says so in the title. Switch the mode off to rule it out.
 
 ## Other programs are silent

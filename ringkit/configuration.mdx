@@ -12,7 +12,6 @@ reads this config to brand and show the call.
 {
     "plugins": {
         "RingKit": {
-            "appName": "Acme",
             "supportsVideo": true,
             "ringtoneName": "ringtone.caf",
             "payloadPreset": "raw"
@@ -28,7 +27,6 @@ The TypeScript type of this block is `RingKitConfig` (exported by the plugin), s
 
 | Key | Type | Default | Notes |
 |-----|------|---------|-------|
-| `appName` | string | app display name | Android `PhoneAccount` label. iOS uses the app's own name (OS constraint) |
 | `supportsVideo` | boolean | `true` | Advertise video support on the CallKit screen |
 | `maximumCalls` | number | `1` | CallKit: max calls per group |
 | `handleType` | `generic` \| `phoneNumber` \| `emailAddress` | `generic` | CallKit handle type |
@@ -37,6 +35,7 @@ The TypeScript type of this block is `RingKitConfig` (exported by the plugin), s
 | `accentColorHex` | string | none | Accent of the Android notification and call screen, e.g. `"#0A84FF"` |
 | `androidFullScreenFallback` | boolean | `true` | When Telecom can't take the call, ring without Telecom. With `false` such a call ends as `callEnded` |
 | `androidForceFullScreen` | boolean | `false` | Always ring without Telecom |
+| `ringTimeoutMs` | number | `45000` | An unanswered call ends after this long as `callEnded`, on both platforms, for when the caller's cancel push never arrives. `0` turns RingKit's own timeout off |
 | `androidChannelName` | string | `Incoming calls` | Notification channel name |
 | `androidPendingActionTtlMs` | number | `60000` | Max age (ms) of an answer or end saved while the app was closed and delivered on `register()`; older ones are dropped. `0` disables the limit |
 | `manageCallAudio` | boolean | `true` | Own the in-call audio session, see [In-call audio](/ringkit/audio) |
@@ -85,11 +84,13 @@ envelope.
 
 If the caller hangs up before the callee answers, send the callee another push with the **same
 `callId`** and `type` equal to `cancelType` (default `"cancel"`). RingKit dismisses the ring, even
-on a killed device, and emits `callEnded`.
+on a killed device, and emits `callEnded` for a call that was still ringing (a cancel that arrives
+after the call ended reports nothing). A cancel never ends a call already answered on that device, so a server
+can send one to every device of a person who picked up on one of them, to stop the others ringing.
 
 - On **iOS**, CallKit requires *every* VoIP push to report a call, so the cancel reports a brief
     placeholder that ends itself (a momentary missed-call entry) and ends the real ring. Apple's
     rule makes this flash unavoidable.
 - On **Android**, RingKit's FCM service removes the ring. Your own push handler branches on
     `RingKitPayload.isCancel(dataMap, config)` and calls
-    `RingKitIncomingCall.dismiss(context, callId)`.
+    `RingKitIncomingCall.cancelRing(context, callId)`.

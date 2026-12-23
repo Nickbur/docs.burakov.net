@@ -1,32 +1,32 @@
 ---
 title: "AI sign advisor"
-description: "Let WhySoSlow read speed-limit signs through your phone's camera and suggest limit fixes for you to confirm — how it works, what's uploaded, its settings, and its limits."
+description: "Let WhySoSlow read speed-limit signs through your phone's camera and suggest limit fixes for you to confirm. How it works, what's uploaded, its settings, and its limits."
 mode: "wide"
 ---
 
 The **AI sign advisor** is an optional helper that reads roadside speed-limit signs through your phone's
-rear camera and **suggests** limit fixes. It never changes anything on its own — you confirm each suggestion.
+rear camera and **suggests** limit fixes. It never changes anything on its own: you confirm each suggestion.
 
 ## Turn it on
 
-Turn on **Settings → AI sign advisor** (off by default). The next time the Drive screen is open, your phone
+Turn on **Settings > AI sign advisor** (off by default). The next time the Drive screen is open, your phone
 asks for camera access. Mount the phone so the rear camera sees the road.
 
 ## How it works
 
 <Steps>
     <Step title="It looks at the road">
-        While the Drive screen is open, the app takes a small, low-resolution photo **every few seconds** (3–5,
+        While the Drive screen is open, the app takes a small, low-resolution photo **every few seconds** (3-5,
         set in Settings) and tags it with your location and direction. Photos upload in batches to an AI that
         looks for a speed-limit sign facing your direction. It ignores minimum-speed, advisory and end-of-limit
         signs.
     </Step>
     <Step title="It suggests a limit">
-        When it reads a sign, a suggestion appears in **My data → AI suggestions** as *Detected limit …* with the
+        When it reads a sign, a suggestion appears in **My data > AI suggestions** as *Detected limit N* with the
         spot.
     </Step>
     <Step title="You decide">
-        **Confirm** opens it as a pre-filled limit fix — check it and save, and it becomes a normal
+        **Confirm** opens it as a pre-filled limit fix. Check it and save, and it becomes a normal
         [limit fix](/whysoslow/fix-a-limit). **Dismiss** discards it.
     </Step>
 </Steps>
@@ -36,24 +36,26 @@ asks for camera access. Mount the phone so the rear camera sees the road.
 Taking photos and uploading them warms the phone up. Two settings, shown while the advisor is on, let you
 balance how much the advisor sees against how hot the phone gets:
 
-- **Photo every** — 3, 4 or 5 seconds (4 by default). A longer interval keeps the phone cooler.
-- **Photo quality** — **Standard** (default) or **Low**. Low keeps the phone cooler and uploads less data.
+- **Photo every** sets 3, 4 or 5 seconds (4 by default). A longer interval keeps the phone cooler.
+- **Photo quality** is **Standard** (default) or **Low**. Low keeps the phone cooler and uploads less data.
 
 ## Uploads and data
 
 - Photos stay on your phone only until they're uploaded, then they're deleted from it. With no connection,
     they wait and upload when you're back online.
 - **Upload on Wi-Fi only** keeps photos on your phone until you're on Wi-Fi, on iPhone and Android alike.
-- **Upload now** sends the photos waiting on your phone straight away.
+- **Upload now** sends the photos waiting on your phone straight away, over mobile data too.
+- Turning the advisor off deletes the photos still waiting on your phone; they're never sent.
 - Every photo goes to an AI provider to be read. Only photos in which a sign **was recognised** are kept on
-    our server, with their location, until you delete your account.
-- The AI has a daily allowance per account. When it's used up, WhySoSlow says *Today's AI limit is used up —
-    the sign advisor is off until tomorrow.* and stops the advisor on its own; there's nothing to turn off. It
-    starts again on your next drive the following day.
+    my server, with their location, for **30 days**; then they're deleted on their own. Deleting your account
+    removes them at once.
+- The AI has a daily allowance per account. When it's used up, WhySoSlow says *Today's AI limit is used up*,
+    and the sign advisor is off until tomorrow. There's nothing to turn off. It starts again on your next drive
+    the following day.
 
 <Warning>
     The advisor takes a photo of the road ahead every few seconds while it's on and the Drive screen is open,
     and uploads them. Turn it off in Settings whenever you don't need it.
 </Warning>
 
-See [Account & privacy](/whysoslow/accounts-and-privacy) for exactly what's stored.
+See [Account & privacy](/whysoslow/accounts-and-privacy) for what's stored.

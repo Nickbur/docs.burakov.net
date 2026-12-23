@@ -1,220 +1,199 @@
 ---
 title: "Website"
-description: "shipwide_website — a fast, static Astro marketing site with a hand-written SCSS design system."
+description: "shipwide_website: a static Astro marketing site with a hand-written SCSS design system."
 mode: "wide"
 ---
 
-The marketing site for a single app: a fast, custom-designed site built with **Astro** (static
-output), a **hand-written SCSS design system** (no UI framework), **astro-i18next** for
-translations, and **Iconify** for icons. No account portal — this is the public marketing site.
-Everything ships as placeholder content: drop in your brand, copy and assets and go. See
-[Customization](/shipwide/customization) for the design system, [Deployment](/shipwide/deployment)
-to ship.
+The marketing site for a single app, built with **Astro** (static output), a **hand-written SCSS design system** (no UI
+framework), **astro-i18next** for translations and **Iconify** for icons. It has no account portal. Everything ships as
+placeholder content, so you drop in your brand, copy and assets. See [Customization](/shipwide/customization) for the
+design system and [Deployment](/shipwide/deployment) to ship.
 
 ## Quick start
 
 ```bash
 npm install
-npm run switch_to_dev   # env/env.dev → .env
+npm run switch_to_dev   # env/env.dev -> .env
 npm run serve           # http://localhost:4334
 # production:
-npm run switch_to_prod  # env/env.prod → .env (set your domain first)
-npm run build           # Prettier check + ESLint + copy and style check + astro-i18next generate + astro check + astro build → static output, then the tests
+npm run switch_to_prod  # env/env.prod -> .env (set your domain first)
+npm run build           # Prettier check + ESLint + copy and style check + astro-i18next generate + astro check + astro build -> static output, then the tests
 ```
 
-**Tests** (Vitest, run by `build` right after `astro build`): **unit** tests for the TypeScript under
-`src/` (coverage gate: 90%, and 80% for any single file), and **smoke** tests in `smoke/` that read the built `dist/` — every page
-exists in every language, each has its title, description, canonical and hreflang links, no internal
-link or asset points to a missing file, the sitemap and robots.txt match the built pages, and no
-`undefined` or raw translation key leaked into the HTML. One file on its own:
-`npx vitest run <file> --coverage.enabled=false` (smoke files need a built `dist/`).
+**Tests** (Vitest, run by `build` right after `astro build`): **unit** tests for the TypeScript under `src/` (coverage
+gate: 90%, and 80% for any single file), and **smoke** tests in `smoke/` that read the built `dist/`. Every page exists
+in every language, each has its title, description, canonical and hreflang links, no internal link or asset points to a
+missing file, the sitemap and robots.txt match the built pages, and no `undefined` or raw translation key leaked into
+the HTML. One file on its own: `npx vitest run <file> --coverage.enabled=false` (smoke files need a built `dist/`).
 
 ## Where things live
 
 | Path | What it is |
 |------|------------|
 | `src/data/site.ts` | Brand name, email, social links, navigation. **Edit this first.** |
-| `src/data/product.ts` | The product: download channels, pricing plans, features, screenshots. A download platform with no entries (e.g. no macOS installer yet) is hidden. |
-| `src/data/locales.ts` | The site's languages — the one list everything reads (see [Languages](#languages)). |
-| `src/screenshots/*.png` | Home hero gallery — name them `01-…`, `02-…` for order. Ships empty: labelled placeholder frames show until you add yours. |
-| `src/data/legal.ts` | Structure of the Privacy / Terms documents. |
-| `public/locales/en/*.json` | All human-readable copy, one file per namespace. |
-| `src/content/blog/*.md` · `changelog/*.md` | Blog posts / release notes — one Markdown file each. |
-| `src/styles/` | The SCSS design system (tokens, base, components, utilities). |
-| `src/components/` · `src/layouts/` · `src/pages/` | Astro components, layouts, routes. |
+| `src/data/product.ts` | The product: download channels, pricing plans, features, screenshots. A download platform with no entries (for example no macOS installer yet) is hidden. |
+| `src/data/locales.ts` | The site's languages, the one list everything reads (see [Languages](#languages)). |
+| `src/screenshots/*.png` | Home hero gallery: name them `01-...`, `02-...` for order. It ships empty, and placeholder frames show until you add yours. |
+| `public/screenshots/<id>.png` | The home page's screenshots section, one file per id in `product.ts` `screenshots`. The section appears only once files exist. |
+| `src/data/legal.ts` | Structure of the Privacy and Terms documents |
+| `public/locales/en/*.json` | All human-readable copy, one file per namespace |
+| `src/content/blog/*.md`, `src/content/changelog/*.md` | Blog posts and release notes, one Markdown file each |
+| `src/styles/` | The SCSS design system (tokens, base, components, utilities) |
+| `src/components/`, `src/layouts/`, `src/pages/` | Astro components, layouts, routes |
 
-<Note>
-    **Rule of thumb:** language-neutral facts (URLs, prices, handles) live in `src/data/`; anything
-    a reader sees as words lives in `public/locales/`.
-</Note>
+Language-neutral facts (URLs, prices, handles) live in `src/data/`, and anything a reader sees as words lives in
+`public/locales/`.
 
-## Rebranding (the short path)
+## Rebranding
 
 <Steps>
-    <Step title="Brand & product data">
-        Edit `src/data/site.ts` (`name`, emails, socials — the brand name in header/footer/titles is
-        driven entirely by `site.name`) and `src/data/product.ts` (download links, prices, features).
+    <Step title="Brand and product data">
+        Edit `src/data/site.ts` (`name`, emails, socials; `site.name` drives the brand name in the header, footer and
+        titles) and `src/data/product.ts` (download links, prices, features).
     </Step>
     <Step title="Assets">
-        Replace the icon set in `public/` (`favicon.ico`, `favicon-16/32/48.png`,
-        `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and the
-        1200×630 social card `public/og-default.png`, and put your name in `public/site.webmanifest`;
-        drop your app screenshots into `src/screenshots/` (`01-…`, `02-…`).
+        Replace the icon set in `public/` (`favicon.ico`, `favicon-16/32/48.png`, `apple-touch-icon.png`,
+        `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`) and the 1200x630 social card `public/og-default.png`,
+        put your name in `public/site.webmanifest`, and drop your app screenshots into `src/screenshots/` (`01-...`,
+        `02-...`).
     </Step>
-    <Step title="Domain & copy">
-        Set `PUBLIC_SITE_URL` in `env/env.prod`; swap the copy in `public/locales/en/*.json`.
+    <Step title="Domain and copy">
+        Set `PUBLIC_SITE_URL` in `env/env.prod` and swap the copy in `public/locales/en/*.json`.
     </Step>
 </Steps>
 
 ## Legal documents
 
-The site ships a **Privacy Policy** (`/privacy`) and **Terms** (`/terms`) as a comprehensive
-starter template, in English and Russian:
+The site ships a **Privacy Policy** (`/privacy`) and **Terms** (`/terms`) as a starter template, in English and Russian:
 
-- **Privacy Policy** — GDPR/CCPA-shaped: who is responsible, what's collected and why, legal
-    basis, sharing, international transfers, retention, security, data breaches, children, AI &
-    machine learning, automated decisions, your rights, plus regional sections for the EEA, UK &
-    Switzerland, California (CCPA/CPRA), other US states and Canada (PIPEDA).
-- **Terms** — a hardened end-user agreement: license, acceptable use, intellectual property,
-    your content, third-party services, purchases & subscriptions, warranty disclaimer,
-    limitation of liability, indemnification, termination, governing law & disputes, and the
-    Apple & Google store terms the stores require.
+- **Privacy Policy**, shaped for GDPR and CCPA: who is responsible, what's collected and why, legal basis, sharing,
+    international transfers, retention, security, data breaches, children, AI and machine learning, automated decisions,
+    your rights, and regional sections for the EEA, UK and Switzerland, California (CCPA/CPRA), other US states and
+    Canada (PIPEDA).
+- **Terms**, an end-user agreement: license, acceptable use, intellectual property, your content, third-party services,
+    purchases and subscriptions, warranty disclaimer, limitation of liability, indemnification, termination, governing
+    law and disputes, and the Apple and Google store terms the stores require.
 
-**Modular privacy.** List what your app actually does in `privacyModules` in
-`src/data/product.ts` — each entry adds one matching section, and anything not listed stays out,
-so the policy never over-discloses (a common App Store / Google Play rejection). The modules:
-`push`, `payments`, `uploads`, `location`, `contacts`, `camera_media`, `microphone`, `health`,
-`financial`, `identity`, `ugc`, `ai`, `ads`. The kit ships with `push`, `payments` and
-`uploads`.
+**Modular privacy.** List what your app does in `privacyModules` in `src/data/product.ts`. Each entry adds one matching
+section and anything not listed stays out, so the policy doesn't over-disclose (a common App Store and Google Play
+rejection). The modules: `push`, `payments`, `uploads`, `location`, `contacts`, `camera_media`, `microphone`, `health`,
+`financial`, `identity`, `ugc`, `ai`, `ads`. The kit ships with `push`, `payments` and `uploads`.
 
 **Make them yours:**
 
 <Steps>
     <Step title="Fill in the placeholders">
-        Set `legal.company` and `legal.jurisdiction` in `src/data/site.ts` — they replace
-        `[Your Company]` and `[your country]` throughout. The contact address is
-        `site.supportEmail`.
+        Set `legal.company` and `legal.jurisdiction` in `src/data/site.ts`, which replace `[Your Company]` and
+        `[your country]` throughout. The contact address is `site.supportEmail`.
     </Step>
     <Step title="Match the modules to your app">
-        Keep `privacyModules` in step with what the app does; the wording lives in
-        `public/locales/<lang>/legal.json`.
+        Keep `privacyModules` in step with what the app does. The wording lives in `public/locales/<lang>/legal.json`.
     </Step>
     <Step title="Get them reviewed">
-        Each document opens with a notice to replace the placeholders and have the text reviewed
-        for your jurisdiction. It's a strong starting point, not legal advice.
+        Each document opens with a notice to replace the placeholders and have the text reviewed for your jurisdiction.
+        It's a starting point and not legal advice.
     </Step>
 </Steps>
 
-Point the app at the published pages with `VITE_LEGAL_PRIVACY_URL` / `VITE_LEGAL_TERMS_URL`
-(see [App](/shipwide/app)).
+Point the app at the published pages with `VITE_LEGAL_PRIVACY_URL` and `VITE_LEGAL_TERMS_URL` (see
+[App](/shipwide/app)).
 
-## Design tokens & fonts
+## Design tokens and fonts
 
-Colours, fonts, radii, spacing, elevation and motion are CSS custom properties in
-`src/styles/_variables.scss`, with light and dark themes:
+Colours, fonts, radii, spacing, elevation and motion are CSS custom properties in `src/styles/_variables.scss`, with
+light and dark themes:
 
-- **Ink and signal**: `--accent` is the ink of buttons and links, `--signal` the lime that marks
-    state (focus in the dark theme, the text selection). Each theme block sets its own values.
+- **Ink and signal**: `--accent` is the ink of buttons and links, `--signal` the lime that marks state (focus in the
+    dark theme, the text selection). Each theme block sets its own values.
 - **Neutrals** are the page, surface and border tokens (`--bg`, `--bg-card`, `--border` and so on).
-- **Fonts are a pairing:** a display face — **Golos Text** — on headings (`--font-display`), and
-    the system stack for body/UI (`--font-sans`). The display face is self-hosted: its woff2 files
-    sit in `public/fonts/`, declared by the `@font-face` blocks in `src/styles/base/_fonts.scss`, and
-    `src/layouts/Base.astro` preloads the weight the page heading uses. To swap it: replace the woff2
-    files in `public/fonts/`, update the `@font-face` blocks in `_fonts.scss`, point
-    `--font-display` at the new family, and update the preloaded file (`preloadFont`) in
-    `Base.astro`. Any OFL font with Cyrillic works; the kit ships one so it's legal to redistribute.
+- **Fonts are a pairing:** **Golos Text** on headings (`--font-display`) and the system stack for body and UI
+    (`--font-sans`). The display face is self-hosted: its woff2 files sit in `public/fonts/`, declared by the
+    `@font-face` blocks in `src/styles/base/_fonts.scss`, and `src/layouts/Base.astro` preloads the weight the page
+    heading uses. To swap it, replace the woff2 files in `public/fonts/`, update the `@font-face` blocks in
+    `_fonts.scss`, point `--font-display` at the new family, and update the preloaded file (`preloadFont`) in
+    `Base.astro`. Any OFL font with Cyrillic works. The kit ships one so it's legal to redistribute.
 
 The header theme switcher persists the choice and follows the OS preference until the reader chooses.
 
 ## Effects
 
-`src/styles/utilities/_effects.scss` holds one primitive, the designed focus ring. The site has no
-scroll, cursor or glow effects: motion is limited to hover colour changes and the header's menu.
+`src/styles/utilities/_effects.scss` holds one primitive, the focus ring. The site has no scroll, cursor or glow
+effects. Motion is limited to hover colour changes and the header's menu.
 
-Navigation uses Astro **View Transitions** (`<ClientRouter />` in `Base.astro`). The site's scripts
-(the header, the cookie banner, the support form) re-initialise on every `astro:page-load`.
-
-<Warning>
-    Any interactive script you add must bind on `astro:page-load`, not just at module top level: a
-    module script runs once, and the elements it bound to are swapped out on the next navigation.
-</Warning>
+Navigation uses Astro **View Transitions** (`<ClientRouter />` in `Base.astro`). The site's scripts (the header, the
+cookie banner, the support form) re-initialise on every `astro:page-load`. Any interactive script you add must bind on
+`astro:page-load` too: a module script runs once, and the elements it bound to are swapped out on the next navigation.
 
 ## Languages
 
-Ships **English + Russian**; the switcher is in the header. Every part of the site — the i18n
-config, the sitemap, the header switcher, breadcrumbs, structured data, the layout, the content
-schema — reads one list, `LOCALES` in `src/data/locales.ts`. Adding a third language (e.g. `de`)
-is three steps:
+The site ships **English and Russian**, with the switcher in the header. Every part of it (the i18n config, the sitemap,
+the header switcher, breadcrumbs, structured data, the layout, the content schema) reads one list, `LOCALES` in
+`src/data/locales.ts`. Adding a third language (for example `de`) is three steps:
 
 <Steps>
     <Step title="Register the code">
-        Add it to `LOCALES` in `src/data/locales.ts` (`['en', 'ru', 'de']`). Give it a switcher
-        label under `langs` in every `public/locales/*/nav.json`, and extend the two per-language
-        choices in `src/layouts/Base.astro`: its Open Graph locale (`ogLocale`) and preloaded font
-        subset (`preloadFont`).
+        Add it to `LOCALES` in `src/data/locales.ts` (`['en', 'ru', 'de']`). Give it a switcher label under `langs` in
+        every `public/locales/*/nav.json`, and extend the two per-language choices in `src/layouts/Base.astro`: its
+        Open Graph locale (`ogLocale`) and preloaded font subset (`preloadFont`).
     </Step>
     <Step title="Translate">
-        Copy `public/locales/en/` → `public/locales/<code>/` and translate. For blog/changelog, add
-        `<slug>-<code>.md` with `lang: "<code>"`; a blog translation carries the same
-        `translationKey` as the other language versions of that post — that's what links them for
-        hreflang.
+        Copy `public/locales/en/` to `public/locales/<code>/` and translate. For blog and changelog, add
+        `<slug>-<code>.md` with `lang: "<code>"`. A blog translation carries the same `translationKey` as the other
+        language versions of that post, which links them for hreflang.
     </Step>
     <Step title="Build">
-        `npm run build` runs `astro-i18next generate`, producing the localized page tree under
-        `src/pages/<code>/` — rebuilt each build, never edited. Add `src/pages/<code>/` next to
-        `src/pages/ru/` in `.gitignore` and in the ESLint ignores in `eslint.config.mjs`.
+        `npm run build` runs `astro-i18next generate`, which produces the localized page tree under `src/pages/<code>/`,
+        rebuilt each build. Add `src/pages/<code>/` next to `src/pages/ru/` in `.gitignore` and in the ESLint ignores in
+        `eslint.config.mjs`.
     </Step>
 </Steps>
 
-English-only: drop `'ru'` from `LOCALES` in `src/data/locales.ts` and delete `public/locales/ru/` + the
+For English only, drop `'ru'` from `LOCALES` in `src/data/locales.ts` and delete `public/locales/ru/` and the
 `*-ru.md` files.
 
 <Warning>
-    `src/pages/ru/` is **generated** by `astro-i18next generate` at build and git-ignored — edit the
-    English source; the Russian tree regenerates.
+    `src/pages/ru/` is **generated** by `astro-i18next generate` at build and git-ignored, so edits there are lost. Edit
+    the English source and the Russian tree regenerates.
 </Warning>
 
 **Generator gotchas:**
 
-- **No `---` after a page's closing frontmatter fence** (e.g. a `// --- section` comment in a
-    `<script>`): `astro-i18next generate` matches the frontmatter greedily and rewrites the
-    **English source** into unparseable output. Inside the frontmatter it's fine.
-- The localized copy sits one folder deeper, and only the frontmatter's relative `import` paths
-    are rewritten — write path strings such as `import.meta.glob` root-relative (`/src/…`), and
-    import `src/data/` into a page `<script>` through the `@data/*` alias.
-- Locale JSON is read once at dev-server start — restart `npm run serve` after editing
-    `public/locales/*`.
+- **No `---` after a page's closing frontmatter fence** (for example a `// --- section` comment in a `<script>`):
+    `astro-i18next generate` matches the frontmatter greedily and rewrites the **English source** into unparseable
+    output. Inside the frontmatter it's fine.
+- The localized copy sits one folder deeper, and only the frontmatter's relative `import` paths are rewritten. Write
+    path strings such as `import.meta.glob` root-relative (`/src/...`), and import `src/data/` into a page `<script>`
+    through the `@data/*` alias.
+- Locale JSON is read once at dev-server start, so restart `npm run serve` after editing `public/locales/*`.
 
 ## Content, support form, monitoring
 
-- **Blog & changelog** are Astro content collections — add a Markdown file, it appears. Schemas in
-    `src/content.config.ts`. Pages read from `src/data/` + locale JSON, so nothing is hardcoded.
-- **Support form:** set `PUBLIC_SUPPORT_ENDPOINT` to the full URL of your API's
-    **`POST /v1/support`** (e.g. `https://api.example.com/v1/support`) and add the site's origin to
-    the API's `CORS_ORIGINS`. It posts without an account; the API emails each message to its
-    `MAIL_REPLY_TO` (Reply-To = the sender, so you answer from your mail client), allows 5 messages
-    per IP per 10 minutes, and silently drops bots (a hidden honeypot field + a minimum fill time).
-    Empty (default) = **demo mode**: it validates but shows an "email us" notice instead of
-    posting. No code change on launch day — set the variable and rebuild.
-- **Sentry** loads only when `PUBLIC_SENTRY_DSN` is set, cookies are accepted, and it's not
-    `localhost`. Empty DSN = off.
+- **Blog and changelog** are Astro content collections: add a Markdown file and it appears. Schemas are in
+    `src/content.config.ts`. Pages read from `src/data/` and locale JSON, so nothing is hardcoded.
+- **Support form:** set `PUBLIC_SUPPORT_ENDPOINT` to the full URL of your API's **`POST /v1/support`** (for example
+    `https://api.example.com/v1/support`) and add the site's origin to the API's `CORS_ORIGINS`. It posts without an
+    account. The API emails each message to its `MAIL_REPLY_TO` (Reply-To is the sender, so you answer from your mail
+    client), allows 5 messages per IP per 10 minutes, and silently drops bots (a hidden honeypot field and a minimum
+    fill time). Empty (the default) is **demo mode**: it validates, then shows an "email us" notice without posting. On
+    launch day, set the variable and rebuild.
+- **Sentry** loads only when `PUBLIC_SENTRY_DSN` is set, cookies are accepted, and the host isn't `localhost`. An empty
+    DSN turns it off.
 - **Content-Security-Policy:** the build writes it into the `/*` rule of `dist/_headers`
-    (`src/lib/securityHeaders.ts`) — the pages' inline scripts by hash, plus the support endpoint and
-    Sentry hosts from `PUBLIC_*`. Anything you load from another host (an embed, an analytics script,
-    a picture) needs its origin in the `mergeSources(...)` call in `astro.config.mjs` and in the hosts
-    `smoke/securityHeaders.test.ts` expects; `npm run serve` sends no policy, so the smoke test is what
-    catches a host you forgot. See [Deployment](/shipwide/deployment).
-- **Built for the static host, checked by the build:** every component script and font ships as a file of
-    its own, never inlined — the policy refuses inlined ones, and a page reached by an in-site navigation
-    could lose its script. Every page URL ends with `/` (the host serves pages only there), so links go
-    straight to the page with no redirect — an absolute link to your own domain in page content too. The
-    build's checks treat your production domain (`PUBLIC_SITE_URL` in `env/env.prod`) as the site itself, so
-    a local build already fails on such a link when it redirects or leads to a page that doesn't exist. Write
-    `backdrop-filter` alone — the minifier adds the prefix older
-    Safari needs, and drops the standard property if you add a `-webkit-` copy yourself. The hashed files in
-    `/_astro/` are cached for good. `smoke/host.test.ts` checks the built site against all of this.
+    (`src/lib/securityHeaders.ts`): the pages' inline scripts by hash, plus the support endpoint and Sentry hosts from
+    `PUBLIC_*`. Anything you load from another host (an embed, an analytics script, a picture) needs its origin in the
+    `mergeSources(...)` call in `astro.config.mjs` and in the hosts `smoke/securityHeaders.test.ts` expects.
+    `npm run serve` sends no policy, so the smoke test is what catches a host you forgot. See
+    [Deployment](/shipwide/deployment).
+- **Built for the static host, checked by the build:** every component script and font ships as a file of its own, never
+    inlined, because the policy refuses inlined ones and a page reached by an in-site navigation could lose its script.
+    Every page URL ends with `/` (the host serves pages only there), so links go straight to the page with no redirect,
+    an absolute link to your own domain in page content included. The build's checks treat your production domain
+    (`PUBLIC_SITE_URL` in `env/env.prod`) as the site itself, so a local build fails on such a link when it redirects or
+    leads to a page that doesn't exist. Write `backdrop-filter` alone: the minifier adds the prefix older Safari needs,
+    and drops the standard property if you add a `-webkit-` copy yourself. The hashed files in `/_astro/` are cached for
+    good. `smoke/host.test.ts` checks the built site against all of this.
 
 ## Stack
 
-Astro (+ View Transitions) · SCSS · astro-i18next · astro-seo · `@astrojs/sitemap` ·
-astro-robots-txt · astro-compress · Iconify (lucide + simple-icons) · `@sentry/browser`.
+Astro (with View Transitions), SCSS, astro-i18next, astro-seo, `@astrojs/sitemap`, astro-robots-txt, astro-compress,
+Iconify (lucide and simple-icons) and `@sentry/browser`.

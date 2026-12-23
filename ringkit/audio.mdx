@@ -35,14 +35,15 @@ mute, speaker, hold and end controls, and device selection.
 ## Routing, proximity, hold, devices
 
 ```ts
-await RingKit.setSpeakerphone({ enabled: true });        // loudspeaker or earpiece
+await RingKit.setSpeakerphone({ enabled: true });        // loudspeaker on or off
 await RingKit.setProximityMonitoring({ enabled: true });  // screen blackout near the ear
 const { devices, selectedId } = await RingKit.getAudioDevices();
 await RingKit.setAudioDevice({ deviceId });               // earpiece/speaker/Bluetooth/headset
 
 RingKit.addListener('audioRouteChanged', ({ route }) => updateUi(route));
-RingKit.addListener('callHeld',   ({ callId }) => muteYourMic(callId));   // OS hold
+RingKit.addListener('callHeld',   ({ callId }) => muteYourMic(callId));   // OS hold or setHeld
 RingKit.addListener('callUnheld', ({ callId }) => restoreYourMic(callId));
+await RingKit.setHeld({ callId, held: false });           // resume from your UI
 ```
 
 - **iOS** sets the category (`.playAndRecord`, mode `.voiceChat` or `.videoChat`) **before** the
@@ -51,13 +52,21 @@ RingKit.addListener('callUnheld', ({ callId }) => restoreYourMic(callId));
     (headphones, Bluetooth, CarPlay) alone.
 - **Android** takes transient audio focus while ringing, so the user's music makes way for the
     ringtone. When the call goes active, RingKit takes exclusive focus and sets
-    `MODE_IN_COMMUNICATION`. Every way of ending the call releases focus and restores the mode.
-    Routing uses `setCommunicationDevice` on Android 12+ and the older speakerphone and Bluetooth
-    SCO APIs below that. `setProximityMonitoring` holds a proximity wake lock (the screen goes dark near the ear),
+    `MODE_IN_COMMUNICATION`. Every way of ending the call releases focus and restores the mode, and a
+    call resumed after a hold (a cellular call held it) takes both again. A call in Telecom takes
+    its route from Telecom: Telecom picks the starting one (a connected headset first, the speaker
+    for a video call), `setSpeakerphone` and `setAudioDevice` ask Telecom for a route, and a change
+    from the system (a headset connecting) reaches you as `audioRouteChanged`. A call that rings
+    without Telecom starts by the same rule, routed with `setCommunicationDevice` on Android 12+.
+    Below Android 12 RingKit uses the older speakerphone and Bluetooth SCO APIs, and a Bluetooth
+    headset is reached with `setAudioDevice`. Turning the loudspeaker off takes the call to a
+    connected headset, else the earpiece, as on iOS; a call already off the loudspeaker keeps its
+    route. `setProximityMonitoring` holds a proximity wake lock (the screen goes dark near the ear),
     released when the call ends.
 
 Listing or selecting a specific Bluetooth device on Android 12+ needs the `BLUETOOTH_CONNECT`
-permission, so request it before offering a Bluetooth route. Without it RingKit still routes to
+permission (merged in from Core-Telecom), so request it at runtime before offering a Bluetooth
+route. Without it RingKit still routes to
 earpiece and speaker. `MODIFY_AUDIO_SETTINGS` merges in and needs no prompt.
 
 ## Outgoing calls
@@ -68,8 +77,10 @@ await RingKit.startCall({ callId, handle: 'Ada', hasVideo: false });
 await RingKit.reportCallConnected({ callId });
 ```
 
-`startCall` reports the call to CallKit or to Telecom as a self-managed call, and emits
-`callStarted` when the OS accepts it. iOS shows its in-call UI and lists the call in Recents.
+`startCall` reports the call to CallKit or to Telecom, emits `callStarted`
+when the OS accepts it and resolves after that. If the OS refuses the call, `startCall` rejects and
+no event follows: carry on in your app without the OS, or end the call. iOS shows its in-call UI
+and lists the call in Recents.
 Android shows no system screen for it, so your app's screen is the call UI. The
 `MANAGE_OWN_CALLS` permission it needs is merged in by the plugin.
 

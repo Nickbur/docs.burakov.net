@@ -1,53 +1,69 @@
 ---
 title: "Registration features"
-description: "Approval, waitlist, codes, questions, companions, time slots, transfers and importing guests."
+description: "Approval, waitlist, codes, questions, companions, time slots, transfers, importing and exporting guests."
 mode: "wide"
 ---
 
 ## Approve every registration
 
-Turn on **Approve every registration** and guests **apply** instead of registering. Applications wait in the
-**Applications** filter of the guest list; approve or decline them one by one or in bulk.
+With **Approve every registration** on, guests **apply**. Applications wait in the **Applications** filter of the
+guest list, and you approve or decline them one by one or several at once.
+
+## Finding a guest
+
+The guest list searches by name or email. For a guest with an account, type the whole email address, since the list
+never shows it. Part of an address is enough for guests you imported.
 
 ## Waitlist
 
 When a ticket type is sold out, guests can **join the waitlist**. A freed place is offered to the next person, who
-has **24 hours** to take it before it moves on.
+has **24 hours** to take it before it moves on. You can change that time per event.
 
 ## Codes
 
-In **Registration → Codes**:
+In **Registration**:
 
-- **Access codes** open hidden ticket types or a private event.
-- **Promo codes** take a percentage or an amount off your displayed price, optionally for some types, a number of
+- **Access codes** open hidden ticket types.
+- **Promo codes** take a percentage or an amount off your price, optionally for some ticket types, for a number of
   uses or until a date.
+
+A private event has its own access code, set in the event editor.
 
 ## Questions
 
-Ask guests anything at registration: free text, one choice, several choices or a checkbox, optional or required.
-Answers show in each guest's card and in the CSV export, and are deleted 30 days after the event.
+Ask guests anything at registration: text, one choice, several choices or a checkbox, optional or required. Answers
+show in each guest's card and in the CSV export, and are deleted 30 days after the event.
 
 ## Companions
 
-Allow up to a number of **companions** per guest. Each companion gets their own link and claims their own ticket —
-and verifies themselves if the type asks for it.
+Allow a number of **companions** per guest. Each companion gets their own link, claims their own ticket and verifies
+themselves if the type asks for it.
 
 ## Time slots
 
-Add **slots** (rounds, class times) with their own capacity. Guests pick one at registration; the door warns if a
-ticket is for another slot.
+Add **slots** (rounds, class times) with their own capacity. Guests pick one at registration, and the door warns when
+a ticket is for another slot.
 
 ## Transfers
 
-If the type is transferable, a guest can pass their ticket on by email. The new holder claims it and verifies
-themselves; the old QR stops working.
+With transfers on for the event and the ticket type, a guest can pass their ticket on by email. The new holder signs
+in, accepts it and verifies themselves if needed. The old QR code works until then and stops once the new ticket is
+active.
 
 ## Importing guests
 
-**Import guests** takes a CSV of emails and names (and the ticket type). Each person gets a link to claim their
-ticket. You need their consent to email them.
+**Import guests** takes a CSV file or a pasted list, and each person gets a link by email to claim their ticket.
+
+- A header row can name the columns: `name`, `email`, `ticket_type`, `external_ref`, `slot`. Without a header the
+  order is email, name, ticket type, reference, time slot.
+- Eventbrite and Luma exports work as they are.
+- UTF-8 and Windows-1251 files are read, with commas or semicolons between columns.
+- Lines that cannot be imported are listed by line number before you send.
+- Invitations have a daily limit that depends on your plan.
+
+You need your guests' consent to email them.
 
 ## Exporting (Pro)
 
-**Export CSV** downloads the guest list — names, ticket types, slots, statuses, payment, check and the answers. No
-photos, documents or contact details.
+**Export CSV** downloads the guest list: names, ticket types, slots, statuses, payment, check, check-in time and the
+answers. It holds no photos, documents or contact details.

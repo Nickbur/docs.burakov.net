@@ -1,58 +1,59 @@
 ---
 title: "Dashboard tour"
-description: "A tour of the Remigent dashboard at app.remigent.com — every section and what it's for."
+description: "Every section of the Remigent dashboard at app.remigent.com and what it's for."
 mode: "wide"
 ---
 
-The dashboard at [app.remigent.com](https://app.remigent.com) is **mission control for what git doesn't have**. Pull
-requests themselves live — and are merged — in your own git host; the dashboard is where you hand over work, make
-decisions and keep an eye on the fleet.
+The dashboard at [app.remigent.com](https://app.remigent.com) is where you hand over work, make decisions and keep an
+eye on the fleet. Pull requests live and are merged in your own git host.
 
-It's built for the desktop, works on a phone, and can be **installed as an app** from the browser, with push
-notifications — handy for approving a batch or answering an escalation in seconds. The interface is in English and
+It's built for the desktop, works on a phone, and can be installed as an app from the browser, with push
+notifications, so you can approve a batch or answer a question from your phone. The interface is in English and
 Russian.
 
-Remigent talks to each person in **their interface language**: plans, questions, reports and notifications reach you
-in it, and you can answer in it too. Pull requests, commits and the constitution stay in the workspace's **language of
-plans and pull requests** (Settings), so the repository reads the same for everyone.
+Plans, questions, reports and notifications reach each person in their interface language, and you can answer in it
+too. Pull requests, commits and the constitution stay in the workspace's language of plans and pull requests
+(**Settings**), so the repository reads the same for everyone.
 
 ## Sections
 
 | Section | What it's for |
 | --- | --- |
-| **Inbox** | Hand over tasks, ideas and feedback — text, screenshots and files — and follow every work item and its stage (backlog, scheduled, planning, building, judging, pull request, merged, measuring) on its **Work** tab. **Needs from you** lists what work is waiting on — a key, an account, a decision. See [Feeding it work](/remigent/feeding-work). |
+| **Inbox** | Hand over tasks, ideas and feedback as text, screenshots and files, and follow every work item and its stage (backlog, scheduled, planning, building, judging, pull request, merged, measuring) on its **Work** tab. **Incoming** shows what arrived through your channels. **Needs from you** lists what work is waiting on: a key, an account, a decision. See [Feeding it work](/remigent/feeding-work). |
 | **Merge queue** | Everything waiting for your merge, ranked by risk and confidence: approve safe changes as a batch, open high-stakes ones individually. See [Review, merge & escalations](/remigent/review-and-merge). |
 | **Questions** | The decisions only you can make, each with options and Remigent's recommendation. |
 | **Projects** | All your projects side by side: activity, health and where the budget goes. |
 | **Budget** | Spend against the monthly cap, the month's forecast and its odds. See [Budget & forecasts](/remigent/budget). |
-| **Constitution** | Your confirmed rules — product invariants, taste, priorities — with their history. Changes are confirmed through the interview. |
+| **Constitution** | Your confirmed rules (product invariants, taste, priorities) with their history. |
+| **Onboarding** | The interview that fills the constitution and the recipes, and the practice packs. |
 | **Playbooks** | Saved, repeatable audits run over your projects on demand or on a schedule, with their reports. See [Playbooks](/remigent/playbooks). |
 | **Track record** | Remigent's measured results for your workspace: merge rate, how much merged work survives, escaped defects, forecast accuracy, cost per merged result, the attention it asks of you. |
 | **Audit** | Every privileged action and every decision, with who made it. |
 | **Connections** | Repositories, models, compute, channels and allowed MCP tools. See [Set up a workspace](/remigent/setup). |
 | **Members** | Invite people and set their roles. See [Team & permissions](/remigent/team-and-permissions). |
 | **Plan** | Your plan and invoices. See [Pricing](/remigent/pricing). |
-| **Settings** | Workspace settings — the language of plans and pull requests, commit authorship, attention budget, notification defaults, which model hosts may keep your data, data export — and your **Account**, including **Delete Account**. |
+| **Settings** | The language of plans and pull requests, commit authorship, attention budget, notification defaults and which model hosts may keep your data. |
+| **Export data** | A download of everything in the workspace. |
+| **Account** | Your burakov account, its sessions and **Delete account**. |
 | **Notifications** (the bell) | Everything Remigent told you, and the channels it reaches you on. |
 
 What you can open depends on your [role](/remigent/team-and-permissions).
 
 ## Track record
 
-The track record is computed from reality — your git history, your git host and the judge's results — never from
-opinion:
+The track record is computed from your git history, your git host and the judge's results:
 
 | Measure | How it is measured |
 | --- | --- |
-| **Merge rate** | Of Remigent's pull requests that were merged or closed, the share merged without anyone pushing code onto them |
-| **Survival** | Of the lines merged changes added, the share still in place 30 and 90 days after the merge, by git blame — weighted by lines, so a large change counts more than a one-liner |
-| **Escape rate** | The share of merged pull requests later found defective — a regression after the merge, or a revert |
-| **Forecast calibration** | For each probability range Remigent stated, how often the forecast came true, plus the Brier score over all of them (lower is better) |
-| **Cost per merged result** | Model spend for the whole task — planning, building, judging and fixes — per pull request it merged, overall and by task type |
-| **Attention cost** | Your review time on merged work plus the questions you answered (3 minutes each), per merged pull request; and questions per week over the last 8 weeks |
-| **Judge strength** | The mutation score: the share of small deliberate bugs, planted in the changed code, that the acceptance checks catch — plus the share of permanent checks that still caught their planted bug when last probed |
-| **Idle honesty** | The share of maintenance scans with nothing queued that stopped because no work was worth its cost, and the value of the work they did find |
+| Merge rate | Of Remigent's pull requests that were merged or closed, the share merged without anyone pushing code onto them |
+| Survival | Of the lines merged changes added, the share still in place 30 and 90 days after the merge, by git blame, weighted by lines, so a large change counts more than a one-liner |
+| Escape rate | The share of merged pull requests later found defective (a regression after the merge, or a revert) |
+| Forecast calibration | For each probability range Remigent stated, how often the forecast came true, plus the Brier score over all of them (lower is better) |
+| Cost per merged result | Model spend for the whole task (planning, building, judging and fixes) per pull request it merged, in total and by task type |
+| Attention cost | Your review time on merged work plus the questions you answered (3 minutes each), per merged pull request; and questions per week over the last 8 weeks |
+| Judge strength | The mutation score: the share of small deliberate bugs, planted in the changed code, that the acceptance checks catch. Also the share of permanent checks that still caught their planted bug when last probed |
+| Idle honesty | The share of maintenance scans with nothing queued that stopped because no work was worth its cost, and the value of the work they did find |
 
-Rates cover the last 30 days. Until 20 merged pull requests are in, the page shows the sample — pull requests and days
-observed — instead of percentages, because a few results prove nothing. The public numbers on
-[remigent.com](https://remigent.com) use these same definitions, computed for the maker's own product fleet only.
+Rates cover the last 30 days. Until 20 merged pull requests are in, the page shows the sample (pull requests and days
+observed) instead of percentages, because a few results prove nothing. The public numbers on
+[remigent.com](https://remigent.com) use these same definitions and cover my own products only.

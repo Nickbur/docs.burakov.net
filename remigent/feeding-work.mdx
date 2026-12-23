@@ -1,17 +1,14 @@
 ---
 title: "Feeding it work"
-description: "Tasks, ideas, feedback and errors — how Remigent triages them, when it pushes back, and what it does when nothing is queued."
+description: "How Remigent triages tasks, ideas, feedback and errors, when it pushes back, and what it does when nothing is queued."
 mode: "wide"
 ---
 
 ## One inbox for everything
 
-Hand Remigent whatever you have, in your own words and language:
-
-- **Tasks** — "add CSV export to the reports page".
-- **Ideas** — half-formed is fine; Remigent turns them into a plan or a proposal.
-- **Feedback and bug reports** — from you, your team or your users.
-- **Signals** — errors, store reviews, support messages, uptime alerts.
+Hand Remigent whatever you have, in your own words and language: a task such as "add CSV export to the reports page",
+a half-formed idea (it becomes a plan or a proposal), or feedback and bug reports from you, your team or your users.
+Errors, store reviews, support messages and uptime alerts arrive here too.
 
 You and your team add work directly in the workspace inbox. Further channels plug into the same inbox:
 
@@ -23,7 +20,7 @@ You and your team add work directly in the workspace inbox. Further channels plu
 | Support | forwarded email from any help desk, a generic webhook |
 | Product metrics & uptime | PostHog, Uptime Kuma, Better Stack, a generic webhook |
 
-An Owner or Admin connects these channels — see [Connect channels](/remigent/channels).
+An Owner or Admin connects these channels in [Connect channels](/remigent/channels).
 
 ## Triage
 
@@ -33,43 +30,33 @@ you set is automatic; changing those priorities is your call.
 
 ## Remigent pushes back
 
-A senior who never pushes back isn't helping. Your own requests are triaged too:
-
-- **When something conflicts with your priorities**, Remigent says so, with reasoning — for example, "this
-  takes 60% of the month's budget; your constitution says the other project matters more — confirm or
-  override?"
-- **A subjective bad bet** gets strong pushback and a recorded forecast. You can override it by
-  explicitly acknowledging the warning.
-- **Something objectively broken** — harmful, incoherent, or a violation of a confirmed invariant — is
-  refused outright. You can't override reality.
-
-The rule is simple: **Remigent refuses what is broken, not what is unusual.**
+Your own requests are triaged too. When one conflicts with your priorities, Remigent says so with its reasoning, for
+example "this takes 60% of the month's budget, and your constitution says the other project matters more. Confirm or
+override?" A subjective bad bet gets strong pushback and a recorded forecast, and you can override it by acknowledging
+the warning. A request that is harmful, incoherent or against a confirmed invariant is refused, and that can't be
+overridden. An unusual request on its own is no reason to refuse.
 
 ## Input from strangers is handled safely
 
 Reviews, support messages and error reports often contain text written by people you don't know. That
-text is first read in isolation, with **no tools, no code and no secrets**, and turned into a structured
+text is first read in isolation, with no tools, no code and no secrets, and turned into a structured
 summary. Raw outside text never reaches the work that writes code.
 
-Outside input can start only **maintenance-level work** — a bug, a security issue, a performance
-problem. A feature request from the public becomes a **proposal** for you to accept or decline.
+Outside input can start only maintenance-level work: a bug, a security issue or a performance
+problem. A feature request from the public becomes a proposal for you to accept or decline.
 
 ## What Remigent needs from you
 
-Some work needs something only you can provide — an API key, an account with an outside service, a decision. Remigent
-says so in the plan and lists it under **Inbox → Needs from you**, with what it unblocks. The work goes on behind a
-stand-in that you swap for the real thing when you provide it, so nothing waits idle.
+Some work needs something only you can provide: an API key, an account with an outside service, a decision. Remigent
+says so in the plan and lists it under **Inbox -> Needs from you**, with what it unblocks. The work goes on behind a
+stand-in that you swap for the real thing when you provide it.
 
-Each pull request also says what was **not done or deferred** and why, and anything Remigent **noticed outside the
-change** arrives as a proposal in your inbox instead of slipping into the change.
+Each pull request also says what was not done or deferred and why, and anything Remigent noticed outside the
+change arrives as a proposal in your inbox instead of slipping into the change.
 
 ## When nothing is queued
 
-With no tasks waiting, Remigent keeps your existing products healthy — security, bugs, upkeep and quality
-across the whole fleet, most important first. It does this only **while the work is worth its cost and the
-budget allows** — below that line it genuinely stops. Maintenance never adds features or
-changes product direction; that always takes a task from you.
-
-<Tip>
-    Always-on maintenance is part of the paid plans. On Free, Remigent works only on the tasks you give it.
-</Tip>
+With no tasks waiting, Remigent looks after your existing products (security, bugs, upkeep and quality), most important
+first. It does this only while the work is worth its cost and the budget allows. Maintenance never adds features or
+changes product direction, which always takes a task from you. Always-on maintenance is part of the paid plans; on
+Free, Remigent works only on the tasks you give it.

@@ -18,6 +18,11 @@ Bitstream has no account, no analytics and no crash reports. It has no server of
 
 Each of them sees your IP address, like any website. Without one of these, Bitstream stays offline.
 
+## AI agents
+
+An AI agent or another program that [controls Bitstream](/bitstream/control) gets what it asks for: track names,
+paths, tags and what you played. A cloud AI sends that to its service. Bitstream itself sends nothing to it.
+
 ## Where your data lives
 
 | What | Windows | macOS |
@@ -26,18 +31,23 @@ Each of them sees your IP address, like any website. Without one of these, Bitst
 | Playlist, with the tags it has read | `playlist.json` there | the same |
 | Equalizer and presets | `equalizer.json` there | the same |
 | Settings | `settings.json` there | the same |
+| How many times each track played, and when last | `plays.json` there | the same |
+| The guide for AI agents, unless you switch it off | `.agents\skills\bitstream` and `.claude\skills\bitstream` in your user folder | `~/.agents/skills/bitstream` and `~/.claude/skills/bitstream` |
 | The log, with one previous file | `bitstream.log` and `bitstream.log.1` there | the same |
 | The program, from the installer | `%LOCALAPPDATA%\Programs\Bitstream` | `/Applications/Bitstream.app` |
 
 **Open the log folder** in About opens it. The log can contain names of your files.
 
 Your music files are only changed when you press **Save** in File info, and only deleted, to the Recycle Bin or the
-Trash, after a question.
+Trash, after a question. A command from an agent counts as that press and that answer.
+
+A file that Bitstream can't read at start, such as a damaged `playlist.json`, is kept beside it as
+`playlist.json.damaged`, and the title says so.
 
 ## Removing it completely
 
 On Windows, uninstall Bitstream in Settings > Apps and tick **Delete the application data**. The uninstaller takes
-away the program, its file types, the menu in Explorer and the launch at login.
+away the program, its file types, the menu in Explorer, the guide for AI agents and the launch at login.
 
-On macOS, or for a portable copy, switch **Launch at login** off, quit Bitstream, delete the program, and then the
-data folder.
+On macOS, or for a portable copy, switch **Launch at login** and **Tell AI agents about Bitstream** off, quit
+Bitstream, delete the program, and then the data folder.

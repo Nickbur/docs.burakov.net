@@ -15,6 +15,7 @@ mode: "wide"
 | Track-change card: Always, When the player is hidden, Off | Always |
 | Animated tray icon: the spectrum in the tray or the menu bar | On |
 | Launch at login: starts hidden in the tray | Off |
+| Tell AI agents about Bitstream: the guide AI agents read, see [Control from other programs](/bitstream/control#ai-agents) | On |
 
 ## Playback
 
@@ -53,12 +54,12 @@ your list.
 ## Updates
 
 **Check now** in About asks GitHub for a newer version. **Check for updates at launch** does it every time
-Bitstream starts; it's off until you switch it on.
+Bitstream starts; it's off until you switch it on. A newer version it finds waits in About, ready to install.
 
 - A copy from the Windows installer, which winget uses too, and the app on macOS show **Install and restart**. The
   download is checked against the signing key built into Bitstream first.
-- A portable copy, one from Scoop and one you built show **Download**. Update it the way you got it, with
-  `scoop update` for example.
+- A portable copy, one from Scoop, one you built and a Mac app started straight from its disk image show
+  **Download**. Update it the way you got it, with `scoop update` for example.
 
 ## Command line
 
@@ -68,4 +69,5 @@ Bitstream starts; it's off until you switch it on.
 | `bitstream --add file.mp3` | Adds it without playing |
 | `bitstream --quit` | Asks a running Bitstream to quit, and waits up to 20 seconds for it |
 
-Bitstream runs once. Starting it again brings up its window.
+Bitstream runs once. Starting it again brings up its window. `bitstream-do`, next to the player, gives it every
+other command: see [Control from other programs](/bitstream/control).

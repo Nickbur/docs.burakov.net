@@ -35,9 +35,9 @@ real wake-up push. Read the device token from the `registration` event (or your 
         node send-voip-ios.mjs
         ```
 
-        It sends topic `<bundle>.voip` with `apns-push-type: voip` and the default `raw` payload
-        (top-level `callId` / `handle` / `hasVideo` / `chatId`). Swipe the app away first; the
-        call screen must appear with the app terminated.
+        It sends topic `<bundle>.voip` with `apns-push-type: voip`, `apns-expiration: 0` and the
+        default `raw` payload (top-level `callId` / `handle` / `hasVideo` / `chatId`). Swipe the
+        app away first; the call screen must appear with the app terminated.
     </Tab>
     <Tab title="Android: high-priority FCM">
         You need a Firebase **service-account** JSON (Project settings, Service accounts,
@@ -49,27 +49,39 @@ real wake-up push. Read the device token from the `registration` event (or your 
         node send-fcm-android.mjs
         ```
 
-        It sends `android.priority = HIGH` with the call fields in `data`, which is what earns the
-        background window RingKit needs. For it to reach RingKit, either declare
+        It sends `android.priority = HIGH` and a 60-second `ttl` with the call fields in `data`,
+        which is what earns the background window RingKit needs. For it to reach RingKit, either declare
         `RingKitMessagingService` or forward the data to `RingKitIncomingCall.present(...)` from
         your own handler, see [Android setup](/ringkit/android). Swipe the app away first to prove
         the killed-app path.
     </Tab>
 </Tabs>
 
+Add `TYPE=cancel` and the ringing call's `CALL_ID` to either command to send the cancel push that
+stops the ring.
+
 ## 3. Device checks
 
 Test on a Pixel, a Samsung, a Xiaomi or Redmi, an Oppo, Realme or OnePlus, a Huawei without Google
-services (with [HMS Push](/ringkit/hms)) and an iPhone. On each, test a **locked screen**, an
-**unlocked or background** app and a **killed** app. Confirm that answering resumes your call and
-declining emits `callEnded`.
+services (with [HMS Push](/ringkit/hms)) and an iPhone. On each, test a **locked screen**, an app
+**in use or in the background** and a **killed** app. Confirm that answering resumes your call,
+declining emits `callEnded`, and a ring nobody answers ends after `ringTimeoutMs` (45 seconds by
+default). On iOS, answer a call that woke the killed app on the lock screen, then open the app:
+your JS receives `callAnswered` and `audioSessionActivated`.
 
 On Android also check that:
 
-- Answer on the notification of a locked phone opens the app after unlock.
-- A Bluetooth headset answers and hangs up.
-- A second call during an active call only vibrates.
+- Answer on the notification of a locked phone opens the app once the user gets past the lock screen.
+- A Bluetooth headset answers and hangs up, its mute button reports `callMuted`, and connecting it
+    mid-call moves the audio to it with `audioRouteChanged`.
+- A call answered with the headset on stays on it when your app turns the speaker off, and after a
+    mute from the headset, unmuting in your app brings the microphone back for the other side.
+- On Android 13 and on Android 14 or later: Telecom takes the call through a different API on each,
+    so run the checks on one phone of each.
+- A second call during an active call only vibrates, and so does the second of two ringing calls
+    after you answer the first.
 - A cancel push stops the ring.
+- A cellular call during a RingKit call puts it on hold (`callHeld`), and `setHeld` resumes it.
 - With notifications off or the full-screen switch off, `getReliabilityInfo()` reports it.
 
 What to tell users is on the [Android reliability](/ringkit/reliability) page.
@@ -78,4 +90,4 @@ What to tell users is on the [Android reliability](/ringkit/reliability) page.
 
 - `npm run build` runs the JavaScript tests, including the web/desktop no-op behaviour.
 - `npm run test-native` runs the native tests: JUnit and Robolectric on Android, XCTest on iOS
-    (the iOS part needs a Mac).
+    (the iOS part needs a Mac), for both the Capacitor 8 and the Capacitor 9 release line.

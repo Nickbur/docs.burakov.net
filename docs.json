@@ -458,7 +458,7 @@
                             },
                             {
                                 "group": "Reference",
-                                "pages": ["bitstream/keyboard", "bitstream/settings"]
+                                "pages": ["bitstream/keyboard", "bitstream/settings", "bitstream/control"]
                             }
                         ]
                     },
@@ -524,7 +524,7 @@
             {
                 "product": "Lexiline",
                 "icon": "eye",
-                "description": "Calm AI topic watcher",
+                "description": "AI topic watcher",
                 "tabs": [
                     {
                         "tab": "Get started",
@@ -914,7 +914,7 @@
             {
                 "product": "OMOS",
                 "icon": "server",
-                "description": "Rust operating system — developer preview",
+                "description": "Rust operating system, developer preview",
                 "tabs": [
                     {
                         "tab": "Overview",

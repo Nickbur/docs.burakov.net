@@ -18,10 +18,10 @@ break each of them.
 
 ## The watchdog
 
-Handing a call to Telecom can return success and then nothing happens, with no error callback.
+On some phones Telecom accepts a call and then nothing happens for seconds, with no error.
 RingKit does not take "accepted" as proof. If its call screen is not up about 2.5 seconds later and
-the call is still live, it rings the call itself. A connection that Telecom delivers late is turned
-away, so there is no second call on top.
+the call is still live, it rings the call itself. If Telecom adds the call after that, RingKit hangs
+it up there, so there is no second call on top.
 
 ## Config recipes
 

@@ -1,82 +1,87 @@
 ---
 title: "Deployment"
-description: "Ship each part to production — keeping secrets on the server."
+description: "Ship each part to production, keeping secrets on the server."
 mode: "wide"
 ---
 
 <Warning>
-    **Golden rule: secrets stay on the server.** Fill the `REPLACE_ME_*` placeholders in the API's
-    `env.prod` there, never commit them, and never put a secret in a `VITE_*` / `PUBLIC_*` var
-    (those are inlined into the shipped bundle).
+    **Secrets stay on the server.** Fill the `REPLACE_ME_*` placeholders in the API's `env.prod` there, never commit
+    them, and never put a secret in a `VITE_*` / `PUBLIC_*` variable (those are inlined into the shipped bundle).
 </Warning>
 
-Image builds apply each repo's `allowScripts` (current npm skips dependencies' install scripts unless it
-allows them). The kit needs none; a `npm warn install-scripts` line in a build log means a new dependency
-needs a decision — see [Install scripts](/shipwide/install-scripts).
+Image builds apply each repo's `allowScripts` (current npm skips dependencies' install scripts unless it allows them).
+The kit needs none; a `npm warn install-scripts` line in a build log means a new dependency needs a decision. See
+[Install scripts](/shipwide/install-scripts).
 
 ## Backend (`shipwide_api`)
 
-- **Docker**: the container boots `migrate → seed → serve`. Migrations + the idempotent seed run
-    automatically. Provide a managed Postgres 17 + Redis 7 (or run them alongside). The repo's
-    `docker-compose.yml` is a local-dev setup: its Postgres/Redis use dev credentials (Redis has no
-    password) and listen on `127.0.0.1` only — in production give both strong credentials (a
-    password in `REDIS_URL`).
-- **Purge cron** (required): run daily — `node dist/jobs/purge.js` (compiled path; `tsx` is
-    dev-only). It's the physical half of account deletion + support-ticket retention; idempotent.
-- **Email**: point `SMTP_*` at a transactional provider (e.g. Postmark). Set **SPF, DKIM, DMARC**
-    on the sending domain — with passwordless auth, a code in spam means nobody can sign in.
-    `MAIL_REPLY_TO` is your support inbox: ticket notifications answer to it, and the website's
-    support form (`POST /v1/support`) delivers its messages there. `APP_NAME` is your product's name
-    in the email subjects ("123456 is your `<name>` code") and the admin's authenticator label
-    (`MFA_ISSUER` overrides the label alone).
-- **CORS**: `CORS_ORIGINS` = your exact web origin(s). The native app origins
-    (`capacitor://localhost` iOS, `https://localhost` Android, `tauri://localhost` macOS/Linux,
-    `http://tauri.localhost` Windows) and the admin's `ADMIN_URL` are always allowed.
-- **Client allowlist**: `CLIENT_IDS` = your app's `VITE_CLIENT_ID` (comma-separated for several
-    clients). Only those ids (plus the admin's `admin`) can sign in.
-- **Reverse proxy**: `TRUST_PROXY` = whose `X-Forwarded-For` the API trusts. The default
-    `loopback,uniquelocal` covers a proxy on the same host / private network (e.g. nginx → the
-    container); otherwise list your proxy's IPs/CIDRs. Never `true` on a publicly reachable API —
-    clients could spoof their IP and dodge per-IP rate limits.
-- **Secrets to set**: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` (≥32), `SMTP_*`, `ADMIN_*`,
-    `DATA_ENCRYPTION_KEY`, and any `GOOGLE_/APPLE_/REVENUECAT/ONESIGNAL` integration you enable.
-    In production the API **refuses to start** without `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` and
-    `DATA_ENCRYPTION_KEY` (unset, or still a `REPLACE_ME_*` placeholder) and names each missing one.
-    Any other key left as a placeholder counts as unset: that integration stays off, and the API lists
-    those keys in a warning at boot.
-- **At-rest encryption key**: `DATA_ENCRYPTION_KEY` (`openssl rand -base64 32`) encrypts admin
-    TOTP secrets in the database — required in production. Once set, **never lose or remove it** —
-    keep an offline copy. To rotate: move the old key to `DATA_ENCRYPTION_PREVIOUS_KEYS`, set the new
-    one, restart, run `node dist/scripts/encryptAtRest.js`, then drop the old key.
+- **Docker**: the container applies the migrations, runs the idempotent seed, then starts the server, as the
+    unprivileged `node` user. Its health check calls `/v1/health` (503 when Postgres or Redis doesn't answer within two
+    seconds), and a stop signal reaches the server, which closes its connections before it exits. Provide a managed
+    Postgres 17 and Redis 7, or run them alongside.
+- **Uploaded files** live in `/app/uploads` inside the container: mount a volume there, or a new container starts
+    without them. `UPLOAD_MAX_BYTES_PER_USER` caps what one account may keep (1 GiB by default, `0` for no limit; the
+    avatar counts toward it, but changing the avatar is never refused for it).
+- **`docker-compose.yml`** runs the API, Postgres, Redis and the purge job together, with an `uploads` volume and
+    every service restarting on its own. It reads `.env` as written (`format: raw`, Docker Compose 2.30 or later), so a
+    `$` inside a value, like the one in a hashed `ADMIN_PASSWORD`, stays part of it. Its Postgres and Redis use the
+    development credentials (Redis has no password) and listen on `127.0.0.1` only: in production give both strong
+    credentials (a password in `REDIS_URL`) or point the API at managed ones.
+- **Purge job** (required): the physical half of account deletion, support-ticket retention, expired sessions and
+    abandoned uploads; idempotent. The compose file's `purge` service runs it at start and then daily; elsewhere run
+    `node dist/jobs/purge.js` daily from cron (`tsx` is for development only).
+- **Email**: point `SMTP_*` at a transactional provider (Postmark, for example). Set **SPF, DKIM and DMARC** on the
+    sending domain: with passwordless sign-in, a code in spam means nobody can sign in. `MAIL_REPLY_TO` is your support
+    inbox: ticket notifications and the email-change notice answer to it, and the website's support form
+    (`POST /v1/support`) delivers its messages there. `APP_NAME` is your product's name in the email subjects ("123456
+    is your `<name>` code") and the admin's authenticator label (`MFA_ISSUER` overrides the label alone).
+- **Links in emails**: `SITE_URL` is the origin of the app's web build. The "account deleted" email links to
+    `SITE_URL/account/restore`, where the app offers the restore; a support reply links to the conversation at
+    `SITE_URL/support/<ticket>`.
+- **CORS**: `CORS_ORIGINS` = your exact web origin(s). The native app origins (`capacitor://localhost` iOS,
+    `https://localhost` Android, `tauri://localhost` macOS and Linux, `http://tauri.localhost` Windows) and the admin's
+    `ADMIN_URL` are always allowed.
+- **Client allowlist**: `CLIENT_IDS` = your app's `VITE_CLIENT_ID` (comma-separated for several clients of the same
+    app). Only those ids (plus the admin's `admin`) can sign in.
+- **Reverse proxy**: `TRUST_PROXY` = whose `X-Forwarded-For` the API trusts. The default `loopback,uniquelocal` covers
+    a proxy on the same host or a private network (nginx in front of the container, for example); otherwise list your
+    proxy's IPs or CIDRs. Never `true` on a publicly reachable API: clients could spoof their IP and dodge the per-IP
+    rate limits.
+- **Secrets to set**: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` (32 characters or more), `SMTP_*`, `ADMIN_*`,
+    `DATA_ENCRYPTION_KEY`, and any Google, Apple, RevenueCat, Paddle or OneSignal integration you enable. In production
+    the API **refuses to start** without `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` and `DATA_ENCRYPTION_KEY` (unset, or
+    still a `REPLACE_ME_*` placeholder) and names each missing one. Any other key left as a placeholder counts as unset:
+    that integration stays off, and the API lists those keys in a warning at boot.
+- **At-rest encryption key**: `DATA_ENCRYPTION_KEY` (`openssl rand -base64 32`) encrypts admin TOTP secrets in the
+    database; required in production. Once set, **never lose or remove it**: keep an offline copy. To rotate it, move the
+    old key to `DATA_ENCRYPTION_PREVIOUS_KEYS`, set the new one, restart, run `node dist/scripts/encryptAtRest.js`, then
+    drop the old key.
 
 ## App (`shipwide_app`)
 
-- **Web / PWA**: `npm run build` → static output (keeps pre-compressed `.gz`/`.br` assets, useful
-    to an HTTP server). Serve from any static host / CDN. Its origin must be in the API's
-    `CORS_ORIGINS`.
-- **Security headers**: the web build also writes `dist/_headers` — a Content-Security-Policy and
-    its companions (`Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Frame-Options`, HSTS)
-    made for that build: it opens only the API, Sentry, OneSignal, Google sign-in and RevenueCat Web
-    Billing hosts your `VITE_*` settings configure (`src/build/securityHeaders.ts`). Cloudflare Pages
-    and Netlify read the file as is; on another host send the same headers (e.g. nginx `add_header`).
-    A feature that loads a new third-party host adds it in `src/build/appSecurity.ts` — the app's own
-    sources, read by the web headers and the desktop policy alike; drop the self-hosted-instance entry
-    there if you remove that mode.
-- **Caching**: the build writes its content-hashed files to `immutable/`, and `_headers` caches them for a
-    year (`Cache-Control: public, max-age=31536000, immutable`); `index.html` and `public/` files —
-    `public/assets/sql-wasm.wasm` included — keep the host's default revalidation. The build also writes
-    `immutable/404.html`, so a file missing there gets a 404 instead of the app's `index.html` (which would then be
-    cached under that file's name). On another host, cache `/immutable/` the same way and answer a missing file
-    there with a 404.
-- **CSS check**: the build fails when the minified CSS has lost a standard `backdrop-filter`
-    (`src/build/cssOutput.ts`). Write `backdrop-filter` alone — the minifier adds the `-webkit-` copy older
-    Safari needs, and drops the standard one when you write that copy yourself.
-- **iOS / Android**: the same `npm run build` (its `cap sync` step copies the bundle into the
-    native projects; Android skips the `.gz`/`.br` copies at packaging) — run it after
-    `npm run switch_to_prod` (production backend), then open the committed `ios/` /
-    `android/` projects in Xcode / Android Studio to archive and submit — or push a version tag
-    and let Codemagic build, sign and upload both ([CI/CD](/shipwide/ci-cd) → Store releases).
-    Toolchain: [App](/shipwide/app) → Native builds.
+- **Web / PWA**: `npm run build` produces a static build (with pre-compressed `.gz` / `.br` assets for an HTTP server
+    that serves them). Serve it from any static host or CDN. Its origin must be in the API's `CORS_ORIGINS`, and it is
+    the API's `SITE_URL`.
+- **Security headers**: the web build also writes `dist/_headers`: a Content-Security-Policy and its companions
+    (`Permissions-Policy`, `Cross-Origin-Opener-Policy`, `X-Frame-Options`, HSTS) made for that build. It opens only the
+    API, Sentry, OneSignal, Google sign-in and RevenueCat Web Billing hosts your `VITE_*` settings configure
+    (`src/build/securityHeaders.ts`). Cloudflare Pages and Netlify read the file as is; on another host send the same
+    headers (nginx `add_header`, for example). A feature that loads a new third-party host adds it in
+    `src/build/appSecurity.ts`, the app's own sources, read by the web headers and the desktop policy alike; drop the
+    self-hosted-instance entry there if you remove that mode.
+- **Caching**: the build writes its content-hashed files to `immutable/`, and `_headers` caches them for a year
+    (`Cache-Control: public, max-age=31536000, immutable`); `index.html` and `public/` files, `public/assets/sql-wasm.wasm`
+    included, keep the host's default revalidation. The build also writes `immutable/404.html`, so a file missing there
+    gets a 404 instead of the app's `index.html` (which would then be cached under that file's name). On another host,
+    cache `/immutable/` the same way and answer a missing file there with a 404.
+- **CSS check**: the build fails when the minified CSS has lost a standard `backdrop-filter` (`src/build/cssOutput.ts`).
+    Write `backdrop-filter` alone: the minifier adds the `-webkit-` copy older Safari needs, and drops the standard one
+    when you write that copy yourself.
+- **iOS / Android**: the same `npm run build` (its `cap sync` step copies the bundle into the native projects; Android
+    skips the `.gz` / `.br` copies at packaging). Run it after `npm run switch_to_prod` (production backend), then open
+    the committed `ios/` / `android/` projects in Xcode or Android Studio to archive and submit, or push a version tag
+    and let Codemagic build, sign and upload both ([CI/CD](/shipwide/ci-cd), Store releases). Toolchain:
+    [App](/shipwide/app), Native builds.
 - **Desktop**: Tauri bundles from `src-tauri/` (Rust stable). Icons via `npx tauri icon`.
 
 ## Admin (`shipwide_admin`)
@@ -90,29 +95,28 @@ docker build --build-arg VITE_API_URL=https://api.example.com \
 docker run -p 8080:80 shipwide-admin
 ```
 
-nginx serves the SPA (fallback to `index.html`, hashed assets cached forever / `index.html`
-never, `noindex` + `DENY`) with a Content-Security-Policy that admits only the bundle, its theme
-script (by hash) and the `VITE_API_URL` origin — the Dockerfile fills that in from the build arg.
-The image needs nginx 1.29.3+ (`add_header_inherit`; the Dockerfile pins `nginx:1.30-alpine`). On a
-static host, `public/_headers` sends the same headers: the build writes the `VITE_API_URL` origin into
-`dist/_headers` (`src/build/pagesHeaders.ts`), and `src/headers.test.ts` keeps `public/_headers` in step
-with `nginx.conf` — hashed `/assets/*` cached for good on both, and the build writes `assets/404.html` so a
-missing file there is a 404 on a static host too, not the panel's `index.html`. Outside the image: (1) point `ADMIN_URL` in the API env at this
-origin or CORS refuses it; (2) put a **network gate** in front (Cloudflare Access / IP allowlist)
-— it reads everyone's data and needs no public reachability.
+nginx serves the SPA (fallback to `index.html`, hashed assets cached for good, `index.html` never, `noindex` +
+`DENY`) with a Content-Security-Policy that admits only the bundle, its theme script (by hash) and the `VITE_API_URL`
+origin; the Dockerfile fills that in from the build argument. The image needs nginx 1.29.3 or later
+(`add_header_inherit`; the Dockerfile pins `nginx:1.30-alpine`). On a static host, `public/_headers` sends the same
+headers: the build writes the `VITE_API_URL` origin into `dist/_headers` (`src/build/pagesHeaders.ts`), and
+`src/headers.test.ts` keeps `public/_headers` in step with `nginx.conf`: hashed `/assets/*` cached for good on both, and
+the build writes `assets/404.html`, so a missing file there is a 404 on a static host too, not the panel's
+`index.html`. Outside the image: (1) point `ADMIN_URL` in the API env at this origin or CORS refuses it; (2) put a
+**network gate** in front (Cloudflare Access or an IP allowlist): the panel reads everyone's data and needs no public
+reachability.
 
 ## Website (`shipwide_website`)
 
-`npm run switch_to_prod` (set your domain first), then `npm run build`
-(`astro-i18next generate + astro check + astro build`) → static output; serve from any static
-host / CDN. `PUBLIC_*` are inlined at build. The build adds a Content-Security-Policy to the `/*`
-rule of `dist/_headers` (inline scripts by hash, the support endpoint and Sentry from `PUBLIC_*` —
-`src/lib/securityHeaders.ts`, the last integration in `astro.config.mjs`); on a host that does not
-read `_headers`, send its headers yourself. A third-party host you add — an embed, an analytics
-script — goes into the `mergeSources(...)` call in `astro.config.mjs`, and into the hosts
-`smoke/securityHeaders.test.ts` expects the policy to open: the build's smoke test fails on anything a
-page loads that the policy blocks, and on any host the policy opens that it doesn't expect. Every page
-URL ends with `/`, the way a static host serves directory pages, and `public/_headers` caches the hashed
-`/_astro/*` files for good; `smoke/host.test.ts` fails the build on a link the host would redirect. To make the support form post to your API, set
-`PUBLIC_SUPPORT_ENDPOINT=https://<your-api-host>/v1/support` and add the site origin to the
-API's `CORS_ORIGINS`.
+`npm run switch_to_prod` (set your domain first), then `npm run build` (`astro-i18next generate`, `astro check`,
+`astro build`) produces a static site; serve it from any static host or CDN. `PUBLIC_*` values are inlined at build.
+The build adds a Content-Security-Policy to the `/*` rule of `dist/_headers` (inline scripts by hash, the support
+endpoint and Sentry from `PUBLIC_*`: `src/lib/securityHeaders.ts`, the last integration in `astro.config.mjs`); on a
+host that does not read `_headers`, send its headers yourself. A third-party host you add (an embed, an analytics
+script) goes into the `mergeSources(...)` call in `astro.config.mjs`, and into the hosts `smoke/securityHeaders.test.ts`
+expects the policy to open: the build's smoke test fails on anything a page loads that the policy blocks, and on any
+host the policy opens that it doesn't expect. Every page URL ends with `/`, the way a static host serves directory
+pages, and `public/_headers` caches the hashed `/_astro/*` files for good; `smoke/host.test.ts` fails the build on a link
+the host would redirect. Each language has its own `404.html` (`dist/404.html`, `dist/ru/404.html`), the file a static
+host serves for a missing page in that folder. To make the support form post to your API, set
+`PUBLIC_SUPPORT_ENDPOINT=https://<your-api-host>/v1/support` and add the site origin to the API's `CORS_ORIGINS`.

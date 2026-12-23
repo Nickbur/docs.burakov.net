@@ -1,0 +1,21 @@
+{
+    "name": "docs-burakov-net",
+    "private": true,
+    "version": "1.0.0",
+    "type": "module",
+    "description": "Command list for the public docs site: the local Mintlify preview and the copy check.",
+    "scripts": {
+        "serve": "npx -y mint@latest dev --port 3333",
+        "build": "node scripts/unslop-check.mjs && vitest run",
+        "re-install-deps": "npm cache clean --force && shx rm -rf node_modules coverage package-lock.json && npm install"
+    },
+    "devDependencies": {
+        "@vitest/coverage-v8": "5.0.3",
+        "shx": "0.4.0",
+        "vite": "8.3.2",
+        "vitest": "5.0.3"
+    },
+    "engines": {
+        "node": ">=24.16.0"
+    }
+}

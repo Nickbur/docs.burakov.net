@@ -1,58 +1,51 @@
 ---
 title: "Page progress bar"
-description: "A thin, bottom-of-screen page-loading bar — automatic on every route, opt-in for data pages."
+description: "A thin page-loading bar at the bottom of the screen: automatic on every route, opt-in for data pages."
 mode: "wide"
 ---
 
-Shipwide ships a thin, bottom-of-screen progress bar that visualizes page loading — the kind you
-see on YouTube or GitHub. It works out of the box on every page and platform (Web/PWA, iOS,
-Android, Desktop) with **zero per-page setup** for the common case, and offers a simple opt-in for
-pages that load their own data.
+A thin bar at the bottom of the screen shows page loading on every page and platform (Web/PWA, iOS, Android, desktop).
+A page needs no setup of its own, and a page that loads its own data can opt in to drive the bar.
 
 ## How it works
 
-A **hybrid** built on a **single shared bar instance** — there is never more than one bar on screen:
+There is **one shared bar instance**, so only one bar is ever on screen, driven in one of two ways:
 
-1. **Automatic (router-driven).** The router shows the bar during navigation, most visibly on the
-    web where visiting a route for the first time downloads its lazy-loaded chunk. Every page gets
-    this for free; static pages need no code.
-2. **Opt-in (page-driven).** A page that fetches its own data drives the same bar through the
-    fetch, so the bar reflects the real load — not just the navigation.
+1. **Automatic (router-driven).** The router shows the bar during navigation, most visibly on the web, where a first
+    visit to a route downloads its lazy-loaded chunk. Static pages need no code.
+2. **Opt-in (page-driven).** A page that fetches its own data drives the same bar through the fetch, so the bar follows
+    the real load.
 
-The two are **mutually exclusive per route** (a route is either router-driven or page-driven,
-never both at once), which guarantees a single, non-conflicting bar.
+A route is either router-driven or page-driven, never both.
 
-- **Trickle:** `start()` shows the bar and lets it creep toward 90% on its own, easing out as it
-    goes; `done()` finishes it to 100% and hides it. It looks alive even when the duration is
-    unknown, and never sits at a dead 0%.
-- **Show-delay (200 ms):** navigations faster than this never flash the bar. On native builds route
-    chunks are bundled, so navigation is instant and the router bar simply doesn't appear — only
-    real data-loading pages show a bar there.
-- **Accessibility:** honors `prefers-reduced-motion` — the fill's slide transition and the animated
-    stream dots switch off.
+- **Trickle:** `start()` shows the bar and lets it creep toward 90% on its own, easing out as it goes. `done()`
+    finishes it to 100% and hides it.
+- **Show delay (200 ms):** faster navigations never flash the bar. On native builds route chunks are bundled, so
+    navigation is instant and only data-loading pages show a bar.
+- **Accessibility:** under `prefers-reduced-motion` the fill's slide transition and the animated stream dots switch
+    off.
 
 ## Files
 
 | File | Role |
 |------|------|
-| `src/composables/useSharedPageProgress.ts` | Low-level keyed progress store: `start` / `set` / `done`, plus `useCombinedPageProgress`. Generic, reusable. |
-| `src/composables/useRouteProgress.ts` | The single global instance (with trickle) + `installRouteProgress(router)` (show-delay, meta coordination). |
-| `src/router/index.ts` | Calls `installRouteProgress(router)` once, after the app's other guards. |
-| `src/router/routes.ts` | `RouteMeta` type augmentation + `meta.managesProgress` on data pages. |
-| `src/views/components/PageProgressBar.vue` | The `ion-progress-bar` presentation (renders nothing when `progress === 1`). |
-| `src/views/core/App.vue` | Mounts the one global `PageProgressBar`. |
-| `src/styles/components/page-progress-bar.scss` | Fixed bottom position, thickness, reduced-motion. |
+| `src/composables/useSharedPageProgress.ts` | Keyed progress store: `start`, `set`, `done`, and `useCombinedPageProgress` |
+| `src/composables/useRouteProgress.ts` | The single global instance (with trickle) and `installRouteProgress(router)` (show delay, route meta) |
+| `src/router/index.ts` | Calls `installRouteProgress(router)` once, after the app's other guards |
+| `src/router/routes.ts` | `RouteMeta` type augmentation and `meta.managesProgress` on data pages |
+| `src/views/components/PageProgressBar.vue` | The `ion-progress-bar` markup (renders nothing when `progress === 1`) |
+| `src/views/core/App.vue` | Mounts the one global `PageProgressBar` |
+| `src/styles/components/page-progress-bar.scss` | Fixed bottom position, thickness, reduced motion |
 
-## Quick start: nothing to do
+## Static pages: nothing to do
 
-For a normal page that just renders (no data fetch on entry), **do nothing** — the router-driven
-bar already covers it. This is every static page in the kit (Home, Account, Settings, etc.).
+A page that renders without fetching data on entry is already covered by the router-driven bar.
 
 ## Adding a data-loading page
 
 <Steps>
     <Step title="Mark the route">
-        In `src/router/routes.ts`, so the router hands the bar to the page instead of completing it on arrival:
+        In `src/router/routes.ts`, so the router hands the bar to the page and doesn't complete it on arrival:
 
         ```ts
         {
@@ -63,7 +56,7 @@ bar already covers it. This is every static page in the kit (Home, Account, Sett
         }
         ```
     </Step>
-    <Step title="Drive it — always complete in a finally">
+    <Step title="Drive it, completing in a finally">
         ```ts
         import { onMounted } from 'vue';
         import { useRouteProgress } from '@/composables/useRouteProgress';
@@ -92,14 +85,11 @@ bar already covers it. This is every static page in the kit (Home, Account, Sett
     </Step>
 </Steps>
 
-<Tip>
-    Canonical examples in the kit: `Subscription.vue`, `Support.vue`, `Onboarding.vue` are wired
-    exactly this way — copy from them.
-</Tip>
+`Subscription.vue`, `Support.vue` and `Onboarding.vue` are wired this way, so copy from them.
 
 ## Driving the bar from an action
 
-The same instance can visualize a multi-step action on the current page — e.g. the sign-in flow in
+The same instance can show a multi-step action on the current page, like the sign-in flow in
 `src/views/pages/_base/Login.vue`:
 
 ```ts
@@ -110,54 +100,50 @@ pageProgress.set(0.6);   // request succeeded
 pageProgress.done();     // finished (put this in a finally block)
 ```
 
-Use `set()` (not `start()`) here when you want explicit, meaningful percentages rather than an
-automatic trickle.
+Use `set()` here when you want explicit percentages.
 
 ## API
 
-### `useRouteProgress()` — the global bar
+### `useRouteProgress()`: the global bar
 
-Used 99% of the time. All calls target the same shared instance.
+All calls target the same shared instance.
 
 | Member | Type | Description |
 |--------|------|-------------|
-| `progress` | `Ref<number>` | Current value `0..1` (read-only in practice); `1` = idle/hidden. |
-| `buffer` | `Ref<number>` | Buffer value `0..1`. Below `1` shows Ionic's animated stream dots. |
-| `start()` | `() => void` | Show the bar and let it trickle forward automatically until `done()`. |
-| `set(p, b?)` | `(number, number?) => void` | Jump to an explicit value; **stops** the trickle (you drive it now). `b` defaults to `p + 0.1`. |
-| `done()` | `() => void` | Complete to 100% and hide; stops the trickle. Safe to call multiple times. |
+| `progress` | `Ref<number>` | Current value `0..1` (treat as read-only), where `1` is idle and hidden |
+| `buffer` | `Ref<number>` | Buffer value `0..1`. Below `1` shows Ionic's animated stream dots |
+| `start()` | `() => void` | Show the bar and let it trickle forward until `done()` |
+| `set(p, b?)` | `(number, number?) => void` | Jump to an explicit value and **stop** the trickle. `b` defaults to `p + 0.1` |
+| `done()` | `() => void` | Complete to 100%, hide and stop the trickle. Safe to call more than once |
 
-### `useSharedPageProgress(key)` — low-level, keyed
+### `useSharedPageProgress(key)`: keyed
 
-Returns `{ progress, buffer, start, set, done }` for an independent instance identified by `key`.
-No trickle (its `start()` just sets `0` / `0.1`). Use it only when you need a bar that is **not**
-the global one (see [Advanced](#advanced-an-independent-bar)).
+Returns `{ progress, buffer, start, set, done }` for an independent instance identified by `key`. It has no trickle
+(its `start()` sets `0` and `0.1`). Use it only when you need a bar apart from the global one (see
+[Advanced](#advanced-an-independent-bar)).
 
 ### `useCombinedPageProgress(...keys)`
 
-Returns read-only `{ progress, buffer }` where `progress` is the minimum of all sources — a single
-bar that waits for several keyed sources to finish.
+Returns read-only `{ progress, buffer }`, where `progress` is the minimum of all sources: one bar that waits for several
+keyed sources to finish.
 
-## Best practices
+## Rules to follow
 
-- **Always `done()` in a `finally`.** If the fetch throws and you don't complete, the bar stays
-    visible. The `try/finally` pattern above guarantees completion.
-- **Don't mark static pages `managesProgress`.** If you set the flag but never call `done()`, the
-    router won't complete the bar for you and it hangs. Only add the flag together with the
-    `start()`/`done()` wiring.
-- **Prefer the global bar.** Reach for `useSharedPageProgress` with a custom key only for a
-    genuinely separate bar (e.g. inside a modal). Two global-position bars would overlap.
-- **`start()` vs `set()`:** `start()` = "I don't know how long, show activity" (auto-trickle);
-    `set()` = "I know the real percentage".
-- **In-content spinners are optional.** Some kit pages also show a centered `ion-spinner` during
-    load. Keep it, or remove it and rely on the bar alone — your call.
-- **Keep the buffer below 1 for the moving dots.** Ionic only shows the animated stream when
-    `buffer < 1`. The trickle and `set()` defaults already do this.
+- **Call `done()` in a `finally`.** If the fetch throws and you don't complete, the bar stays visible.
+- **Don't mark static pages `managesProgress`.** With the flag set and no `done()` call, the router won't complete the
+    bar and it hangs. Add the flag only together with the `start()` and `done()` wiring.
+- **Use the global bar.** A custom key with `useSharedPageProgress` is for a separate bar, for example inside a modal.
+    Two bars at the global position would overlap.
+- **`start()` or `set()`:** `start()` means the duration is unknown, `set()` means you know the percentage.
+- **In-content spinners are optional.** Some kit pages also show a centered `ion-spinner` during load. Keep it, or
+    remove it and rely on the bar.
+- **Keep the buffer below 1 for the moving dots.** Ionic shows the animated stream only when `buffer < 1`. The trickle
+    and `set()` defaults do this.
 
 ## Advanced: an independent bar
 
-For a bar that must be separate from the global one — for example inside a modal that loads its
-own content — use a keyed instance and render your own bar:
+For a bar apart from the global one, for example inside a modal that loads its own content, use a keyed instance and
+render your own bar:
 
 ```vue
 <template>
@@ -189,31 +175,27 @@ All in `useRouteProgress.ts`, `PageProgressBar.vue` and `styles/components/page-
 |----------------|-------|
 | Color | The `--sw-progress` token in `styles/_variables/custom.scss`, which the scss passes to `--progress-background`. A `color` prop on `ion-progress-bar` (any Ionic colour name) would override it. |
 | Thickness | `height` in the scss (default `3px`) |
-| Vertical position | `bottom` in the scss (defaults to above the home indicator via `--ion-safe-area-bottom`). Swap for `top: var(--ion-safe-area-top, 0)` to pin it under the status bar instead. |
-| Stacking / overlap | `z-index` in the scss (default `1000`; the bar is `pointer-events: none`) |
-| Show-delay | `SHOW_DELAY_MS` in the composable (default `200`) |
-| Trickle speed / ceiling | `TRICKLE_INTERVAL_MS` (260) / `TRICKLE_CEILING` (0.9 — the bar never auto-passes this) |
+| Vertical position | `bottom` in the scss (default: above the home indicator, via `--ion-safe-area-bottom`). Swap for `top: var(--ion-safe-area-top, 0)` to pin it under the status bar. |
+| Stacking and overlap | `z-index` in the scss (default `1000`; the bar is `pointer-events: none`) |
+| Show delay | `SHOW_DELAY_MS` in the composable (default `200`) |
+| Trickle speed and ceiling | `TRICKLE_INTERVAL_MS` (260) and `TRICKLE_CEILING` (0.9, which the bar never passes on its own) |
 
-## Gotchas & edge cases
+## Edge cases
 
-- **Single shared instance.** Because there is exactly one bar, a page that navigates away
-    *before* its own fetch resolves and then calls `done()` late can briefly hide a bar that the
-    next page had already started. This is cosmetic (the bar just vanishes a little early — never a
-    stuck or wrong state) and is the accepted trade-off of the single-bar model. Fetches that
-    resolve while the page is still on screen are unaffected.
-- **Native = usually no router bar.** Bundled chunks make navigation instant, so the router bar
-    stays hidden; only real data-loading pages show a bar. This is intentional (no fake progress).
-- **Reduced motion.** Under `prefers-reduced-motion` the fill transition and stream dots are
-    disabled; the value still updates, just without the decorative animation.
-- **Guard order.** `installRouteProgress` is registered *after* the app's auth/redirect guards and
-    never blocks or alters navigation — it only observes it.
+- **One shared instance.** A page that is left *before* its own fetch resolves and then calls `done()` late can
+    hide a bar the next page had already started. The bar vanishes a little early and is never left stuck. Fetches that
+    resolve while the page is on screen are unaffected.
+- **Native usually has no router bar.** Bundled chunks make navigation instant, so only data-loading pages show one.
+- **Reduced motion.** Under `prefers-reduced-motion` the fill transition and stream dots are off, and the value still
+    updates.
+- **Guard order.** `installRouteProgress` is registered *after* the app's auth and redirect guards and only observes
+    navigation.
 
-## Testing tips
+## Testing
 
 - **Type-check:** `npx vue-tsc --noEmit` (also part of `npm run build`).
-- **See it locally:** dev navigations are fast, so throttle the network (DevTools → Network →
-    Slow 3G) and navigate to a lazy route to watch the router bar; or visit a data page
-    (`/subscription`, `/support`) to watch a page-driven bar.
+- **See it locally:** route changes are fast in dev, so throttle the network (DevTools, Network, Slow 3G) and open a
+    lazy route to watch the router bar, or visit a data page (`/subscription`, `/support`) to watch a page-driven bar.
 - **Drive it from the console** (dev server) to inspect states without a real load:
 
     ```js

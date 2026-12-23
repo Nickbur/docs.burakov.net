@@ -1,66 +1,68 @@
 ---
 title: "Self-hosted runner"
-description: "Run the Remigent engine on your own machine — your source code, model keys and git credentials never leave it."
+description: "Run the Remigent engine on your own machine, where your source code, model keys and git credentials stay."
 mode: "wide"
 ---
 
-Remigent never runs your code on its own servers. Your code always executes on **your compute**, in one of
+Remigent never runs your code on its own servers. Your code always executes on your compute, in one of
 two ways:
 
 | Mode | Where the engine runs | Where code executes | What Remigent stores |
 |---|---|---|---|
-| **Self-hosted runner** | on your machine | a local, isolated sandbox on the same machine | job status, plans and summaries (which can name file paths), pull request links, cost and usage — no source code |
-| **Managed sandbox** | Remigent's engine workers | your own **E2B**, **Daytona** or **Modal** account, with your key | working data derived from your code, encrypted with a key unique to your workspace |
+| Self-hosted runner | on your machine | a local, isolated sandbox on the same machine | job status, plans and summaries (which can name file paths), pull request links, cost and usage, and no source code |
+| Managed sandbox | Remigent's engine workers | your own E2B, Daytona or Modal account, with your key | working data derived from your code, encrypted with a key unique to your workspace |
 
 This page covers the self-hosted runner. It is the choice when your code, keys and secrets must stay
 inside your own perimeter, when you use a model on your own network, or when you need iOS builds.
 
-The runner is published openly — source at
-[github.com/Nickbur/remigent_runner](https://github.com/Nickbur/remigent_runner), images on `registry.burakov.net`,
-free to pull without an account — so you can read exactly what runs on your machine.
+The runner's source is open to read at
+[github.com/Nickbur/remigent_runner](https://github.com/Nickbur/remigent_runner), and its images on
+`registry.burakov.net` are free to pull without an account.
 
 ## How the runner talks to Remigent
 
-- **Outbound only.** The runner phones home over HTTPS: it picks up jobs, sends heartbeats and reports
-  results. Remigent never needs to reach into your network, so you don't open any ports.
-- **Its own identity.** When you enroll a runner in your workspace, you get a **runner ID and a secret,
-  shown once**. The runner trades the secret for short-lived tokens. You can revoke a runner at any time.
-- **Rides out short outages.** If Remigent is briefly unreachable — a restart or an update — the runner holds on
-  to its work and spends nothing meanwhile: a model call waits up to two minutes for Remigent to approve it against
-  your budget. Work cut off by a longer outage goes back in the queue and runs again once the connection is back.
-  The runner itself keeps going for up to 24 hours without reaching Remigent, then pauses until it can.
-- **Resumable.** Jobs are checkpointed, so a restart resumes the work or rolls it back cleanly.
+The runner connects out to Remigent over HTTPS to pick up jobs, send heartbeats and report results. Remigent never
+reaches into your network, so you don't open any ports.
+
+When you enroll a runner in your workspace, you get a runner ID and a secret, shown once. The runner trades the
+secret for short-lived tokens, and you can revoke it at any time.
+
+If Remigent is briefly unreachable during a restart or an update, the runner holds on to its work and spends nothing
+meanwhile. A model call waits up to two minutes for Remigent to approve it against your budget. Work cut off by a
+longer outage goes back in the queue and runs again once the connection is back. The runner keeps going for up to 24
+hours without reaching Remigent, then pauses until it can. Jobs are checkpointed, so a restart resumes the work or
+rolls it back cleanly.
 
 ## What stays on your machine
 
-- your source code, its index, the hidden checks and the traces that contain code;
-- your model keys and git credentials.
+Your source code, its index, the hidden checks, the traces that contain code, your model keys and your git
+credentials.
 
 Remigent receives only what it needs to coordinate the work: job status, plans and summaries of the work and its
-verification (which can name file paths), pull request links, cost and usage, decisions and escalations. The runner applies the same [retention rules](/remigent/security-and-privacy#your-data) to its own
-store: once a day it deletes working logs older than 90 days, and the working data of projects you disconnected more
-than 30 days ago.
+verification (which can name file paths), pull request links, cost and usage, decisions and escalations. The runner
+applies the same [retention rules](/remigent/security-and-privacy#your-data) to its own store: once a day it deletes
+working logs older than 90 days, and the working data of projects you disconnected more than 30 days ago.
 
 ## Requirements
 
-- A **Linux** server, **x86-64 or ARM64**, with **Docker Engine** and the **Compose** plugin (or a Mac — see
-  [iOS builds](#ios-builds)). On **Ubuntu** or **Debian** the runner's install script sets everything up for you.
-- **gVisor** registered with Docker as the `runsc` runtime — it is what isolates the sandbox from your
-  host. The install script handles it; on other distributions, see the
+- A Linux server, x86-64 or ARM64, with Docker Engine 28.0 or newer and the Compose plugin (for a Mac, see
+  [iOS builds](#ios-builds)). On Ubuntu or Debian the runner's install script sets everything up for you.
+- gVisor registered with Docker as the `runsc` runtime. It isolates the sandbox from your host. The install script
+  handles it; on other distributions, see the
   [gVisor install guide](https://gvisor.dev/docs/user_guide/install/), then run `sudo runsc install` and restart
   Docker.
-- Resources for parallel sandboxes: each sandbox gets 2 CPUs and 4 GB of memory by default, so the default two
-  parallel jobs want **at least 4 CPUs, 8 GB of memory and 80 GB of disk**.
+- Resources for parallel sandboxes. Each sandbox gets 2 CPUs and 4 GB of memory by default, so the default two
+  parallel jobs want at least 4 CPUs, 8 GB of memory and 80 GB of disk.
 - Outbound HTTPS to Remigent, your git host, your model providers, `registry.burakov.net` and the package registries
-  your projects use — or only your own registry mirror, which closes
-  [the edge that remains](/remigent/security-and-privacy#the-edge-that-remains).
+  your projects use, or your own [registry mirror](#package-registries-and-mirrors).
 
 ## Set it up
 
 <Steps>
     <Step title="Enroll the runner">
-        In **Connections → Compute → Runners**, name the runner and choose **Enroll runner**. Copy the three lines it
-        shows — `REMIGENT_API_URL`, `REMIGENT_RUNNER_ID` and `REMIGENT_RUNNER_SECRET`. The secret is shown only once.
+        In **Connections -> Compute**, under **Runners**, name the runner and choose **Enroll runner**. Copy the lines
+        it shows for `.env`, among them `REMIGENT_API_URL`, `REMIGENT_RUNNER_ID` and `REMIGENT_RUNNER_SECRET`. The
+        secret is shown only once.
     </Step>
     <Step title="Get the runner">
         On your server:
@@ -71,7 +73,7 @@ than 30 days ago.
         ```
     </Step>
     <Step title="Prepare the server">
-        On Ubuntu or Debian, install Docker Engine, the Compose plugin and gVisor in one go — the script skips
+        On Ubuntu or Debian, install Docker Engine, the Compose plugin and gVisor in one go. The script skips
         whatever is already there and ends with a test container under gVisor:
 
         ```bash
@@ -82,31 +84,27 @@ than 30 days ago.
         In `.env`, set:
 
         - the three values from enrollment;
-        - `EGRESS_ADMIN_TOKEN` — a long random token, for example the output of `openssl rand -hex 32`;
-        - `REMIGENT_PROVIDERS` — how the runner reaches the models: your OpenRouter key and/or your own model server
-          (see [below](#models));
-        - `REMIGENT_GIT_CREDENTIALS` — only for git hosts other than the Remigent GitHub App (see
-          [below](#git-and-tool-credentials)).
+        - `EGRESS_ADMIN_TOKEN`, a long random token, for example the output of `openssl rand -hex 32`;
+        - `REMIGENT_PROVIDERS`, how the runner reaches the models: your OpenRouter key, your own model server or both
+          (see [Models](#models));
+        - `REMIGENT_GIT_CREDENTIALS`, only for git hosts other than the Remigent GitHub App (see
+          [Git and tool credentials](#git-and-tool-credentials)).
     </Step>
     <Step title="Start the stack">
         ```bash
         docker compose up -d
         ```
 
-        The stack has three services: the **runner**, an **egress proxy** that is the sandbox network's only way
-        out, and a local **database** for the working data that must stay on your machine.
+        The stack has three services: the runner, an egress proxy that is the only way out of a sandbox, and a local
+        database for the working data that must stay on your machine. The runner refuses to start while
+        `EGRESS_ADMIN_TOKEN` is the template placeholder or shorter than 32 characters.
     </Step>
     <Step title="Check it's online">
-        The runner shows as online in **Connections → Compute**, with its platform and sandbox runtime. On the
+        The runner shows as online in **Connections -> Compute**, with its platform and sandbox runtime. On the
         server, `docker compose ps` shows the services as healthy. New work for your projects now runs on this
         machine.
     </Step>
 </Steps>
-
-<Warning>
-    The runner refuses to start while `EGRESS_ADMIN_TOKEN` is the template placeholder or shorter than 32
-    characters. The token guards the list of hosts each sandbox may reach, so it must never be guessable.
-</Warning>
 
 ## Configuration
 
@@ -118,11 +116,14 @@ than 30 days ago.
 | `SANDBOX_CPUS`, `SANDBOX_MEMORY_MB`, `SANDBOX_PIDS` | resources per sandbox (defaults: 2 CPUs, 4096 MB, 1024 processes) |
 | `DOCKER_SOCKET` | the host path of the Docker daemon's socket the sandboxes run on (default `/var/run/docker.sock`) |
 | `DOCKER_RUNTIME` | the sandbox runtime: `runsc` (gVisor, default), or `kata-runtime` / `kata-fc` (see [Stronger isolation](#stronger-isolation)) |
+| `SANDBOX_DISK_MB` | the disk one sandbox may write, in MB (default 16384); a run that fills it stops with "The work filled the sandbox's disk limit" and is not retried |
+| `SANDBOX_SUBNET_POOL`, `SANDBOX_SUBNET_PREFIX` | the private address block the sandbox networks come from (default `10.213.0.0/16`) and the size each one takes (default 27); change the block only if it clashes with your network |
+| `SANDBOX_REGISTRIES`, `EGRESS_PRIVATE_HOSTS` | the package registries sandboxes may reach and your own mirrors (see [below](#package-registries-and-mirrors)) |
 | `SANDBOX_IMAGE`, `SANDBOX_IMAGE_FULL` | the sandbox images (defaults: the published `standard` and `full` images) |
-| `REMIGENT_PROVIDERS` | how the runner reaches the models, as a JSON list — keys stay on this machine |
+| `REMIGENT_PROVIDERS` | how the runner reaches the models, as a JSON list; the keys stay on this machine |
 | `REMIGENT_GIT_CREDENTIALS` | credentials for git hosts other than the GitHub App, as a JSON list |
 | `REMIGENT_MCP_CREDENTIALS` | tokens for the [MCP tools](/remigent/mcp-tools) you allow, as a JSON list (OAuth sign-ins are made with `mcp-login` instead) |
-| `REMIGENT_TEST_SECRETS` | the [test secrets](/remigent/recipe#test-secrets) your projects' tests need, as a JSON list — each enters a repository's sandboxes only when that repository's confirmed recipe names it |
+| `REMIGENT_TEST_SECRETS` | the [test secrets](/remigent/recipe#test-secrets) your projects' tests need, as a JSON list; each enters a repository's sandboxes only when that repository's confirmed recipe names it |
 | `LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` |
 
 ### Models
@@ -132,60 +133,88 @@ looks like this:
 
 ```json
 [
-    { "id": "or", "adapter": "openrouter", "apiKey": "sk-or-…" },
+    { "id": "or", "adapter": "openrouter", "apiKey": "sk-or-..." },
     {
         "id": "gpu",
         "adapter": "local",
         "baseUrl": "http://localhost:8000/v1",
-        "options": { "models": "…" }
+        "options": { "models": "..." }
     }
 ]
 ```
 
-There are two adapters: `openrouter` and `local` — any OpenAI-compatible server on your own hardware. For a `local`
+There are two adapters: `openrouter`, and `local` for any OpenAI-compatible server on your own hardware. For a `local`
 server, `options.models` lists the models it serves, comma-separated, and `options.embeddingModel` its embedding model.
-The model IDs to use are shown in the dashboard under **Connections → Models** when you choose your own server; write
+The model IDs to use are shown in the dashboard under **Connections -> Models** when you choose your own server; write
 `<ID>=<name>` when your server serves a model under another name. Whatever your server doesn't serve goes through
 OpenRouter. See [Open-weight models](/remigent/your-own-models). Put the list on one line in `.env`.
 
 ### Git and tool credentials
 
-Repositories connected through the **Remigent GitHub App** need nothing here: the runner receives a short-lived token
-for each job. For any other git host — GitLab, Gitea or your own server — the credentials stay on the runner: give it
-a token or an SSH deploy key per host:
+Repositories connected through the Remigent GitHub App need nothing here: the runner receives a short-lived token
+for each job and renews it before it expires, so a long job keeps its access. If the connection is lost while a job
+runs, the job stops and the dashboard asks you to reconnect the host in **Connections -> Repositories**. For any other
+git host (GitLab, Gitea or your own server) the credentials stay on the runner. Give it a token or an SSH deploy key
+per host:
 
 ```json
-[{ "baseUrl": "https://git.example.com", "username": "remigent", "token": "…" }]
+[{ "baseUrl": "https://git.example.com", "username": "remigent", "token": "..." }]
 ```
 
-Tokens for MCP tools are listed by the server's name in **Connections → Tools (MCP)**, with a token, extra headers or
+Tokens for MCP tools are listed by the server's name in **Connections -> Tools (MCP)**, with a token, extra headers or
 environment variables:
 
 ```json
-[{ "server": "sentry", "token": "…" }]
+[{ "server": "sentry", "token": "..." }]
 ```
 
 A server that signs in with the vendor's own sign-in (OAuth) needs no entry here: sign the runner in once with
-`docker compose run --rm runner node dist/mcp-login.js <server-address>` — the sign-in stays on this machine and the
+`docker compose run --rm runner node dist/mcp-login.js <server-address>`. The sign-in stays on this machine and the
 runner renews it. See [Tools from other services](/remigent/mcp-tools#self-hosted-runner-sign-in-on-the-runner).
 
-Test secrets are listed per repository — its address or its full name — under the variable name the
+Test secrets are listed per repository (its address or its full name) under the variable name the
 [recipe](/remigent/recipe#test-secrets) gives them:
 
 ```json
-[{ "repo": "team/app", "label": "STRIPE_TEST_KEY", "value": "…" }]
+[{ "repo": "team/app", "label": "STRIPE_TEST_KEY", "value": "..." }]
+```
+
+## Sandbox networks
+
+Every sandbox gets a network of its own, taken from `SANDBOX_SUBNET_POOL`. It has no route to the runner's host or
+to other sandboxes, and its only way out is the egress proxy. HTTPS leaves a sandbox only to an allowed host: the
+proxy checks the server name in the TLS handshake against it.
+
+## Package registries and mirrors
+
+A sandbox reaches the public package registries (npm, PyPI, crates.io and the like), your git host and the hosts in
+the project's [recipe](/remigent/recipe#network-access). `SANDBOX_REGISTRIES` replaces the registry list with your own
+comma-separated host names, and `none` closes every public registry.
+
+To use your own mirror on a private network, name it in `EGRESS_PRIVATE_HOSTS` as `host` or `host:port`. Use a host
+name, not an IP address, and make sure it resolves inside the proxy's container. A port other than 80 or 443 must be
+written out. Then point your projects' package managers at the mirror, for example through `env` in the recipe:
+
+```bash
+SANDBOX_REGISTRIES=none
+EGRESS_PRIVATE_HOSTS=mirror.internal:8080
+```
+
+```yaml
+env:
+    npm_config_registry: http://mirror.internal:8080/
 ```
 
 ## Images and updates
 
 | Image | Tags | What it is |
 |---|---|---|
-| `registry.burakov.net/remigent-runner` | `1`, `1.2`, `1.2.3`, `latest` | the engine and the egress proxy |
-| `registry.burakov.net/remigent-sandbox` | `1`, `1.2`, `1.2.3` | the **standard** sandbox: JavaScript / TypeScript and Python toolchains, plus the verification tools |
-| `registry.burakov.net/remigent-sandbox` | `1-full`, `1.2-full`, `1.2.3-full` | the **full** sandbox: standard plus Go, Rust and load testing |
+| `registry.burakov.net/remigent-runner` | `1`, `1.2`, `1.2.0`, `latest` | the engine and the egress proxy |
+| `registry.burakov.net/remigent-sandbox` | `1`, `1.2`, `1.2.0` | the standard sandbox: JavaScript / TypeScript and Python toolchains, plus the verification tools |
+| `registry.burakov.net/remigent-sandbox` | `1-full`, `1.2-full`, `1.2.0-full` | the full sandbox: standard plus Go, Rust and load testing |
 
 Every image is built for x86-64 and ARM64. The `1` tags follow the latest 1.x release; pin an exact version such as
-`1.2.3` if you prefer to update by hand. The runner pulls the sandbox images itself the first time it needs them.
+`1.2.0` if you prefer to update by hand. The runner pulls the sandbox images itself the first time it needs them.
 
 To update:
 
@@ -202,16 +231,19 @@ after the restart.
 
 gVisor gives every sandbox its own user-space kernel. If your policy requires hardware virtualization, install
 [Kata Containers](https://katacontainers.io/), register it with Docker as a runtime and set `DOCKER_RUNTIME` to that
-runtime's name — for example `kata-runtime`, or `kata-fc` for Kata on Firecracker microVMs. Nothing else changes.
+runtime's name, for example `kata-runtime`, or `kata-fc` for Kata on Firecracker microVMs. Nothing else changes.
 
 ## iOS builds
 
-iOS apps can only be built on macOS. On a Mac, the runner builds in a **macOS virtual machine with Xcode**
-(via [Tart](https://tart.run)) instead of a Docker sandbox, so it runs directly on the Mac rather than in Docker:
+iOS apps can only be built on macOS. On a Mac, the runner builds in a macOS virtual machine with Xcode
+(via [Tart](https://tart.run)) instead of a Docker sandbox, so it runs directly on the Mac rather than in Docker.
+The VMs' closed-by-default network needs macOS 26, a current Tart and softnet 0.25.0 or newer, and the VM image needs
+gitleaks, osv-scanner and Semgrep in `/opt/homebrew/bin`.
 
 <Steps>
     <Step title="Prepare the Mac">
-        Install [Tart](https://tart.run) and Node.js 24, and create an SSH key the runner will use to reach the VM.
+        Install [Tart](https://tart.run) and Node.js 24.16 or newer, and create an SSH key the runner will use to reach
+        the VM.
     </Step>
     <Step title="Configure the runner">
         In `.env`, set `SANDBOX_DRIVER=tart`, `TART_IMAGE` (default: Cirrus Labs' macOS image with Xcode),
@@ -229,7 +261,7 @@ Projects whose recipe declares `platform: macos` are then sent only to this runn
 
 ## Revoking a runner
 
-Revoke a runner in **Connections → Compute → Runners**. It stops receiving work immediately, and the work it
+Revoke a runner in **Connections -> Compute**, under **Runners**. It stops receiving work immediately, and the work it
 held is handed to another runner. A revoked runner is refused the next time it starts; to move to a new machine,
 enroll a new runner there and revoke the old one.
 
@@ -238,14 +270,13 @@ enroll a new runner there and revoke the old one.
 | What you see | What to do |
 |---|---|
 | `EGRESS_ADMIN_TOKEN is still the template placeholder` / `must be at least 32 characters` | Set a random token: `openssl rand -hex 32`. |
-| `Docker runtime "runsc" is not registered with the daemon` | Run `sudo bash scripts/install-host.sh` — or install gVisor, run `sudo runsc install` and restart Docker. |
+| `Docker <version> is too old: Remigent needs 28.0 or newer` | Update Docker Engine, then run `sudo bash scripts/install-host.sh` to check the host. |
+| `Docker runtime "runsc" is not registered with the daemon` | Run `sudo bash scripts/install-host.sh`, or install gVisor, run `sudo runsc install` and restart Docker. |
 | `REMIGENT_RUNNER_ID and REMIGENT_RUNNER_SECRET are required` | Paste the values from enrollment into `.env`. |
-| `runner enrollment refused` | The runner was revoked or the secret is wrong — enroll a new runner. |
-| `runner_outdated` — "pull the current image and restart it" | Your runner is older than Remigent supports. [Update it](#images-and-updates): `git pull && docker compose pull && docker compose up -d`. |
-| The runner is **unhealthy** in `docker compose ps` | It hasn't reached Remigent for over 24 hours — check outbound HTTPS from the server. |
+| `runner enrollment refused` | The runner was revoked or the secret is wrong. Enroll a new runner. |
+| `runner_outdated`: "pull the current image and restart it" | Your runner is older than Remigent supports. [Update it](#images-and-updates): `git pull && docker compose pull && docker compose up -d`. |
+| The runner is **unhealthy** in `docker compose ps` | It hasn't reached Remigent for over 24 hours. Check outbound HTTPS from the server. |
 | The runner never shows as online | Check `docker compose logs runner`; the first lines name the problem. |
 
-<Note>
-    The sandbox never receives your model keys or git credentials. The runner pushes branches and opens
-    pull requests itself, from outside the sandbox. See [Security & privacy](/remigent/security-and-privacy).
-</Note>
+The sandbox never receives your model keys or git credentials. The runner pushes branches and opens pull requests
+itself, from outside the sandbox. See [Security & privacy](/remigent/security-and-privacy).

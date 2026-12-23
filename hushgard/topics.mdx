@@ -1,6 +1,6 @@
 ---
 title: "Topics"
-description: "Hushgard's Topics module — public and private topics, posts, comments, polls, moments, roles, search, and publishing a topic to the whole Hushgard network."
+description: "Hushgard's Topics module: public and private topics, posts, comments, polls, moments, roles, search, and publishing a topic to the whole Hushgard network."
 mode: "wide"
 ---
 
@@ -9,22 +9,22 @@ threads around a subject. When your organization has it, a **Topics** tab appear
 
 ## Public and private topics
 
-When you create a topic, choose:
+When you create a topic, choose its languages (the creator and topic admins can change them later) and:
 
 | Kind | Who can read it | Encryption |
 | --- | --- | --- |
-| **Public** | *Anyone in your org can read and search it.* | **Not end-to-end encrypted** — its text and files are stored as they are, so they can be searched on the server. |
+| **Public** | *Anyone in your org can read and search it.* | **Not end-to-end encrypted**: its text and files are stored as they are, so they can be searched on the server. |
 | **Private** | Only its members (by invitation). | End-to-end encrypted. |
 
 A topic's kind **can't be changed** after it's created.
 
 ## Browsing
 
-The Topics tab has four views — **Feed**, **Following**, **Public** and **Mine** — plus:
+The Topics tab has four views (**Feed**, **Following**, **Public** and **Mine**) plus:
 
 - **Folders** to group the topics you follow,
 - **Bookmarks** for posts and comments you saved,
-- **Moments** — short-lived posts — from the topics you follow or from all public topics, and
+- **Moments** (short-lived posts) from the topics you follow or from all public topics, and
 - **Search** across public topics, and across private posts already on your device.
 
 ## Posts and comments
@@ -58,8 +58,25 @@ anything posted after they're out.
 ## Publish to the network
 
 A topic admin can **Publish to the network** a **public** topic. Any signed-in Hushgard user, from any
-organization, can then find and **read** it — read-only — and **Report** it to Hushgard, which reviews
-reports and can take a topic off the network. Only your own organization's members can take part.
+organization, can then find and read it, and **Report** the whole topic to Hushgard, which reviews reports and can
+take a topic off the network.
+
+If your organization accepts [guests](/hushgard/organization-settings#working-with-other-organizations), people of
+other organizations can also follow the topic (new posts, notifications) and comment; only your members publish.
+Admins see them in the member list and can remove or ban them. If your AI assistant reads the topic they are told
+before following, and their organization can forbid it. The topics you follow elsewhere are under
+**From other organizations** in **Following**.
+
+## Notifications and reports
+
+Members and followers get a notification for new posts and can turn it off per topic.
+
+Any reader can report a post or comment. The topic's moderators and your organization's owners, admins and
+moderators see who reported it, and can dismiss the report, delete the item, or remove or ban its author. In a
+private topic they see the text only if the reporter shares it.
+
+If Hushgard takes a topic down from the network, people outside your organization lose access within about a minute
+of the next activity. Members keep it.
 
 ## The AI assistant in topics
 
@@ -67,6 +84,6 @@ If your organization uses the [AI assistant](/hushgard/ai-assistant), each topic
 whether the assistant may index it.
 
 <Note>
-    Your organization's **retention** setting deletes old chat messages, but not topics — posts and
+    Your organization's **retention** setting deletes old chat messages, but not topics: posts and
     comments stay until they're deleted.
 </Note>

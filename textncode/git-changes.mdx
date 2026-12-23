@@ -11,8 +11,13 @@ apply as they do in a terminal.
 
 Ctrl+3 opens it. The repositories are the open folder itself, or those directly inside it. With several, a list on
 top shows each one with its branch, `*` when something changed, and how many commits wait: the number at the arrow
-down is to be pulled, the one at the arrow up to be pushed. Click one to see its changes, or several with Ctrl and
-Shift.
+down is to be pulled, the one at the arrow up to be pushed. A repository with changes counts its files right after its
+name: `(+2 -1 ~3)` is two new files, one deleted and three changed otherwise. Click one to see its changes, or several
+with Ctrl and Shift. The sync button turns while git talks to the server, and the refresh button while the repositories
+are read again.
+
+After a click, the keys work in the list: Up and Down choose the repository above or below, Shift with them adds it,
+Ctrl+A (Cmd+A) chooses all of them, and Enter moves on to the changes.
 
 Below, every chosen repository with changes has its message field, its **Commit** button and its files in groups:
 merge, staged, changes and untracked. One without changes is a single row. A row has buttons to stage the file, to
@@ -21,6 +26,11 @@ command of git that text\ncode knows.
 
 A changed test waits under its file, and the arrow in front of the file shows it. The buttons of the file leave the
 test alone, so it is staged by itself or with its folder.
+
+Several files are chosen as in the tree: Shift and a click, Ctrl (Cmd) and a click, Shift with the arrows, or Ctrl+A
+(Cmd+A) for every file shown. The buttons and the menu of a chosen file then act on all chosen files of its group: stage
+five files with one click, or discard them. Esc lets the choice go. The arrows go from row to row, Left and Right close
+and open folders and groups, and Enter shows the changes of a file.
 
 **Look in the folders above** in Settings shows the repository when you have opened a folder inside one.
 

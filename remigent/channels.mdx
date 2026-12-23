@@ -1,50 +1,75 @@
 ---
 title: "Connect channels"
-description: "Connect the channels Remigent takes work and signals from — email, Telegram, issues, Sentry, store reviews, support, analytics and uptime — and how outside input is trusted."
+description: "The channels Remigent takes work and signals from (email, Telegram, issues, Sentry, store reviews, support, analytics and uptime) and how outside input is trusted."
 mode: "wide"
 ---
 
-Channels feed the same [inbox](/remigent/feeding-work) as the dashboard. An **Owner or Admin** connects them in
-**Connections → Channels**; each one is mapped to the project it belongs to (a Sentry project, a store app, a
+Channels feed the same [inbox](/remigent/feeding-work) as the dashboard. An Owner or Admin connects them in
+**Connections -> Channels**; each one is mapped to the project it belongs to (a Sentry project, a store app, a
 repository).
 
 ## Available channels
 
 | Category | Channel | How it connects | Trust |
 | --- | --- | --- | --- |
-| **Your team** | Dashboard inbox — text, screenshots, files | Built in | trusted |
-| | **Email-in** | A Remigent address per workspace or per project — send or forward to it | trusted from members |
-| | **Telegram bot** | Link the bot to your account; it also delivers notifications | trusted |
-| | **GitHub / GitLab issues** labelled `remigent` | Through your repository connection | trusted from members |
-| **Errors & crashes** | **Sentry** — cloud or self-hosted | An auth token and the projects to watch | outside input |
-| **Store reviews** | **Google Play**, **App Store Connect** | API credentials and the app to watch | outside input |
-| **Support** | Any help desk | Forward to the email-in address, or send a generic webhook | outside input |
-| **Product metrics** | **PostHog** | A project API key | data |
-| **Uptime** | Uptime Kuma, Better Stack and others | A generic webhook | data |
-| **Community** | GitHub issues and discussions from people outside your workspace | Through your repository connection | outside input |
-| **Anything else** | Generic webhook | A per-project webhook URL | outside input |
+| Your team | Dashboard inbox (text, screenshots, files) | Built in | trusted |
+| | Email-in | A Remigent address per workspace or per project, which you send or forward to | trusted from members |
+| | Telegram bot | Link the bot to your account; it also delivers notifications | trusted |
+| | GitHub / GitLab issues labelled `remigent` | GitHub: through the GitHub app. GitLab: a GitLab Issues connector whose URL you add as a webhook | see [Trust](#trust) |
+| Errors and crashes | Sentry, cloud or self-hosted | An auth token and the projects to watch | outside input |
+| Store reviews | Google Play, App Store Connect | API credentials and the app to watch | outside input |
+| Support | Any help desk | Forward to the email-in address, or send a webhook | outside input |
+| Product metrics | PostHog | A personal API key with read access to queries, and the project ID | data |
+| Uptime | Uptime Kuma, Better Stack and others | A webhook | data |
+| Community | New GitHub or GitLab issues from anyone | A GitHub Issues or GitLab Issues connector with community issues turned on | outside input |
+| Anything else | Webhook | A webhook URL shown once when you add the connector | signals are data, reports are outside input |
 
-Channel credentials are stored in your workspace's encrypted vault.
+A connector's token or key is entered in the same form that adds it and is stored in your workspace's encrypted vault.
+Removing the connector deletes it. Slack is added here too, as a notification channel only.
 
-If your email-in address leaks, an Owner or Admin rotates it in **Connections → Channels**: the old address — and its
-project addresses — stops working at once, so mail sent there is no longer filed. Members copy the new one.
+If your email-in address leaks, an Owner or Admin rotates it in **Connections -> Channels**: the old address and its
+project addresses stop working at once, so mail sent there is no longer filed. Members copy the new one.
 
 ## Trust
 
-Remigent treats input by where it comes from:
+Your team's input is trusted within each person's [role](/remigent/team-and-permissions). Mail counts as a member's
+when it comes from a member's address and the sender can be verified; otherwise it is outside input. An issue labelled
+`remigent` counts as your team's only when the person who added the label is a member who linked that GitHub or
+GitLab.com account. Every member, whatever their role, links their own under **Account -> Git accounts**: the host asks
+them to sign in once, and Remigent keeps the account name, not a token. A label added by anyone else, and every label on
+a self-managed GitLab, makes the issue outside input; its page in the dashboard says so and links to Account.
 
-- **Your team** — trusted, within each person's [role](/remigent/team-and-permissions).
-- **Outside input** — reviews, support messages, crash reports, issues from strangers. It's first read in isolation,
-    with **no tools, no code and no secrets**, and turned into a structured item; raw outside text never reaches
-    the work that writes code. Outside input can start only **maintenance work** — a bug, a security issue, a
-    performance problem. A feature request from the public becomes a **proposal** for you.
-- **Data** — metrics and uptime signals, used to measure the effect of merged changes.
+Outside input (reviews, support messages, crash reports, issues from strangers) is first read in isolation, with no
+tools, no code and no secrets, and turned into a structured item. The raw text never reaches the work that writes code.
+Outside input can start only maintenance work: a bug, a security issue or a performance problem. A feature request
+from the public becomes a proposal for you.
 
-Duplicates are merged, and Remigent's sense of what is worth doing plus your budget cap keep a flood of reviews from
-turning into a flood of spending. Only the excerpt Remigent needs is stored, for up to **180 days**.
+Metrics and uptime signals are data, used to measure the effect of merged changes.
+
+Duplicates are merged, and your budget cap keeps a flood of reviews from turning into a flood of spending. Only the
+excerpt Remigent needs is stored, for up to 180 days.
+
+## Sending to a webhook
+
+Post JSON to the connector's URL. `signals` carries measurements and `items` carries reports to triage; both are
+optional.
+
+```json
+{
+    "signals": [
+        { "metric": "checkout.errors", "value": 12, "direction": "up_is_bad", "project": "shop" },
+        { "metric": "uptime", "value": 0, "regression": true, "project": "shop" }
+    ],
+    "items": [{ "title": "Export fails", "text": "The CSV export stops at page two.", "project": "shop" }]
+}
+```
+
+`direction` says which way the metric gets worse: `up_is_bad` or `down_is_bad`. Without it, a webhook metric counts as
+a regression only when you send `"regression": true`. A signal may also carry `baseline`, `observedAt` and `details`.
+`project` is a key you map to a project in the connector's settings.
 
 ## After a merge
 
-Errors, reviews, support, metrics and uptime are also what Remigent watches **after you merge**: if a change makes
-them worse within the observation window (72 hours by default), it opens an urgent revert pull request. With no
-channels connected, pull requests say plainly that nothing was observed. See [Verification](/remigent/verification).
+Errors, reviews, support, metrics and uptime are also what Remigent watches after you merge. If a change makes them
+worse within the observation window (72 hours by default), it opens an urgent revert pull request. With no channels
+connected, pull requests say that nothing was observed. See [Verification](/remigent/verification).

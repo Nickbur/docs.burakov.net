@@ -4,17 +4,17 @@ description: "Fit Hushgard into your MDM with managed app configuration, set dev
 mode: "wide"
 ---
 
-For organizations whose IT manages company devices, Hushgard fits into your **mobile device management (MDM)** and lets you set **device policies** for everyone — and wipe a device that's lost or no longer trusted.
+For organizations whose IT manages company devices, Hushgard fits into your **mobile device management (MDM)** and lets you set **device policies** for everyone, and wipe a device that's lost or no longer trusted.
 
-Device management is part of the **Enterprise controls** module, together with [single sign-on and provisioning](/hushgard/sso) — see [Plans & buying](/hushgard/pricing).
+Device management is part of the **Enterprise controls** module, together with [single sign-on and provisioning](/hushgard/sso). See [Plans & buying](/hushgard/pricing).
 
 ## Managed app configuration
 
-Hushgard's iPhone and Android apps read **managed app configuration** — the standard way an MDM such as Microsoft Intune, Jamf or Workspace ONE configures an app on managed devices (AppConfig on iOS, managed configurations on Android Enterprise). From your MDM you can preset:
+Hushgard's iPhone and Android apps read **managed app configuration**, the standard way an MDM such as Microsoft Intune, Jamf or Workspace ONE configures an app on managed devices (AppConfig on iOS, managed configurations on Android Enterprise). From your MDM you can preset:
 
 - your **organization** and its server, so people don't have to find it;
 - the **sign-in domain**, and whether sign-in must go through your [single sign-on](/hushgard/sso);
-- **this organization only** — no other Hushgard accounts on a managed device;
+- **this organization only**: no other Hushgard accounts on a managed device;
 - which **features** are available.
 
 Values set by your MDM override the person's own settings. The admin panel lists the configuration keys.
@@ -31,10 +31,10 @@ In the admin panel, **Device policies** apply to every member, on every device r
 | **Offline data limit** | Devices keep at most a set number of days of messages offline. |
 | **Wipe after no contact** | A device that hasn't reached your server for a set number of days erases Hushgard's data and keys the next time it's opened. Off by default. |
 | **Minimum app version** | Older versions must update before they can be used. |
-| **No web access** | Members can use only the desktop and mobile apps — the browser version is closed for your organization, because a browser can't enforce these policies. Off by default. |
+| **No web access** | Members can use only the desktop and mobile apps. The browser version is closed for your organization, because a browser can't enforce these policies. Off by default. |
 
 <Warning>
-    **Wiping removes the encryption key too.** After a wipe — remote or after no contact — a person needs their own [key backup](/hushgard/security#your-key-your-backup) to bring their history back when they sign in again. Make sure your people keep one.
+    **Wiping removes the encryption key too.** After a wipe (remote or after no contact) a person needs their own [key backup](/hushgard/security#your-key-your-backup) to bring their history back when they sign in again. Make sure your people keep one.
 </Warning>
 
 <Note>
@@ -43,6 +43,6 @@ In the admin panel, **Device policies** apply to every member, on every device r
 
 ## Devices and remote wipe
 
-In the admin panel, each member's page lists their **devices and sessions**. **Sign out and wipe** ends that device's session and erases Hushgard's data and keys on it — at once if the device is online, otherwise the moment it next connects, however long it was away. Either way its high-security credential is revoked on the spot, so the device drops out of every high-security chat even while it's offline.
+In the admin panel, each member's page lists their **devices and sessions**. **Sign out and wipe** ends that device's session and erases Hushgard's data and keys on it: at once if the device is online, otherwise the moment it next connects, however long it was away. Either way its high-security credential is revoked on the spot, so the device drops out of every high-security chat even while it's offline.
 
-Members can do this for their own lost phone too, from **Active sessions** in [Account & settings](/hushgard/account-and-settings) on any other device — that's part of every plan.
+Members can do this for their own lost phone too, from **Active sessions** in [Account & settings](/hushgard/account-and-settings) on any other device. That's part of every plan.

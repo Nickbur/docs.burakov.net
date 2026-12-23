@@ -1,53 +1,72 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common Remigent situations — work that doesn't start, a runner that's offline, missing pull requests, blocked network access, and paused projects."
+description: "Fixes for common Remigent situations: work that doesn't start, a runner that's offline, missing pull requests, blocked network access and paused work."
 mode: "wide"
 ---
 
 ## Work isn't starting
 
-Check, in this order:
+A waiting item shows why it waits, so read its reason first. Then check, in this order:
 
-1. **Is the constitution confirmed?** Autonomy stays off until the onboarding interview is complete — the dashboard
+1. Is the constitution confirmed? Autonomy stays off until the onboarding interview is complete, and the dashboard
     shows how much is confirmed.
-2. **Is there budget left?** When the monthly cap is reached, work stops until you raise the cap or the month resets.
+2. Is there budget left? When the monthly cap is reached, work stops until you raise the cap or the month resets.
     See [Budget & forecasts](/remigent/budget).
-3. **Is compute connected and online?** A managed sandbox key must be valid; a self-hosted runner must show as
-    online.
-4. **Is it waiting for you?** An open escalation parks the part of the work it concerns — check **Questions**.
-5. **Is it worth its cost?** Maintenance runs only while its value beats its cost. A quiet fleet is Remigent doing its
-    job, not a fault.
-6. **Is the project active?** Projects over your plan's limit are paused — see below.
+3. Is compute connected and online? A managed sandbox key must be valid; a self-hosted runner must show as online.
+4. Is it waiting for you? An open question parks the part of the work it concerns, so check **Questions**.
+5. Is it waiting for other work? Two changes to the same files never run at once, and work that has to come first
+    goes first. The item's page names what it waits for, often a pull request waiting for your merge.
+6. Is it worth its cost? Maintenance runs only while its value beats its cost, so a quiet fleet is expected.
+7. Is the project active? Projects over your plan's limit are paused, see below.
 
 ## An item isn't starting even though budget is left
 
 Verification is never cut to save money: if the checks an item needs don't fit the remaining budget, it doesn't
 start. Raise the cap, or move it up in priority so other work makes room.
 
+## Autonomous work is paused
+
+A run of reverts, overridden verdicts, failed runs or blockers, or a jump in model spend, pauses Remigent's autonomous
+work in the workspace and asks you whether to resume. Answer the question or choose **Resume autonomy** on the banner.
+Meanwhile, work a person filed still runs, and so do reverts.
+
+When the platform operator pauses a workspace or the whole platform, nothing runs until the pause is lifted. In both
+cases each waiting item says which pause holds it.
+
 ## The self-hosted runner shows as offline
 
-- Check the stack is running (`docker compose ps`) and look at the runner's logs.
-- The runner needs **outbound HTTPS** to Remigent — no inbound ports, but a firewall blocking outbound traffic will
-    keep it offline.
-- If it was revoked, enroll a new runner and update `REMIGENT_RUNNER_ID` / `REMIGENT_RUNNER_SECRET`.
+Check the stack is running (`docker compose ps`) and look at the runner's logs. The runner needs outbound HTTPS to
+Remigent: it takes no inbound ports, but a firewall blocking outbound traffic keeps it offline. If it was revoked,
+enroll a new runner and update `REMIGENT_RUNNER_ID` / `REMIGENT_RUNNER_SECRET`. See
+[Self-hosted runner](/remigent/self-hosted-runner).
 
-See [Self-hosted runner](/remigent/self-hosted-runner).
+## The runner refuses to start on an older Docker
+
+The runner prints `Docker <version> is too old: Remigent needs 28.0 or newer, whose isolated gateway mode keeps
+sandboxes away from the host's own services. Update Docker Engine.` Update Docker Engine on the host, then run
+`sudo bash scripts/install-host.sh` to check it.
+
+## "The work filled the sandbox's disk limit"
+
+A run on a self-hosted runner that writes more than the sandbox may (16 GB by default) stops and is not retried. Raise
+`SANDBOX_DISK_MB` in the runner's `.env` or make the build write less, then try the item again.
 
 ## A build fails in the sandbox but works on my machine
 
-- **A network call is blocked.** The sandbox reaches only package registries and your git host. Add the extra host
+- A network call is blocked. The sandbox reaches only package registries and your git host, so add the extra host
     to `egress` in the [recipe](/remigent/recipe#network-access).
-- **A service is missing.** Declare Postgres, Redis, MySQL or MongoDB under `services`.
-- **A secret is missing.** Attach it to the recipe as a [test secret](/remigent/recipe#test-secrets).
-- **It takes too long.** Raise `timeouts` in the recipe.
+- A service is missing. Declare Postgres, Redis, MySQL or MongoDB under `services`.
+- A secret is missing. Attach it to the recipe as a [test secret](/remigent/recipe#test-secrets).
+- It takes too long. Raise `timeouts` in the recipe.
 
 ## No pull request appeared
 
-- **Git permissions.** On GitHub, check the Remigent app is still installed on the repository; on GitLab.com, that
-    Remigent is still authorized under **User settings → Applications**. On other
-    hosts, check the service-account token can open pull requests — a deploy key alone can't.
-- **Branch protection** is respected, never bypassed — a batch merge waits if your rules require reviews.
-- **The judge didn't pass it.** When fixes run out, the item stops with a blocker report instead of a pull request.
+- Git access. If the connection was revoked or expired, the run stops and Remigent asks you to reconnect: open
+    **Connections -> Repositories** and choose **Reconnect**. On GitHub, check the Remigent app is still installed on
+    the repository; on GitLab.com, that Remigent is still authorized under **User settings -> Applications**. On other
+    hosts, check the service-account token can open pull requests, since a deploy key alone can't.
+- Branch protection is respected, never bypassed, so a batch merge waits if your rules require reviews.
+- The judge didn't pass it. When fixes run out, the item stops with a blocker report instead of a pull request.
     Find it on the **Inbox** page's **Work** tab.
 
 ## A project is paused
@@ -55,11 +74,6 @@ See [Self-hosted runner](/remigent/self-hosted-runner).
 After a downgrade, or when a payment failed and the 7-day grace period ended, projects over your plan's limit become
 read-only. Choose which projects stay active, or update the subscription in **Plan**. Nothing is deleted. See
 [Pricing](/remigent/pricing).
-
-## Autonomous work stopped across the whole fleet
-
-When failures correlate across several products — a burst of reverts, overridden verdicts or cost spikes — Remigent stops
-autonomous work fleet-wide and escalates to you. Answer the escalation to resume.
 
 ## iOS builds don't run
 

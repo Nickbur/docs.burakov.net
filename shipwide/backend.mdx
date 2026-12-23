@@ -1,12 +1,12 @@
 ---
 title: "Backend"
-description: "shipwide_api — Fastify + Drizzle + PostgreSQL + Redis. Modules, auth, routes, scripts and ops."
+description: "shipwide_api: Fastify + Drizzle + PostgreSQL + Redis. Modules, auth, routes, scripts and ops."
 mode: "wide"
 ---
 
-The backend half of the kit — Fastify + Drizzle + PostgreSQL + Redis. Single-app: one
+The backend half of the kit is Fastify + Drizzle + PostgreSQL + Redis. Single-app: one
 deployment serves one product. Every route follows the shared
-[wire contract](/shipwide/architecture#shared-wire-contract) — versioning, field format, errors and
+[wire contract](/shipwide/architecture#shared-wire-contract): versioning, field format, errors and
 token auth (Bearer, or DPoP-bound).
 
 ## Module architecture
@@ -15,111 +15,112 @@ Each feature is organized into three layers:
 
 ```
 src/modules/<feature>/
-├── <feature>.service.ts   — pure business logic, no HTTP. All functions exported.
-├── <feature>.handlers.ts  — Fastify handlers. ALL exported, even if not mounted by default.
-├── <feature>.routes.ts    — THIN default wiring. Delegates to handlers, never reimplements.
-└── <feature>.schemas.ts   — Zod schemas. All exported.
+|-- <feature>.service.ts   - pure business logic, no HTTP. All functions exported.
+|-- <feature>.handlers.ts  - Fastify handlers. ALL exported, even if not mounted by default.
+|-- <feature>.routes.ts    - THIN default wiring. Delegates to handlers, never reimplements.
+`-- <feature>.schemas.ts   - Zod schemas. All exported.
 ```
 
 Supporting layers: `src/config` (zod env + constants), `src/db` (Drizzle client, schema,
 migrate, seed), `src/plugins` (cors, rate-limit, auth, swagger, error handler), `src/shared`
 (errors, crypto, uuidv7, username rules, email, serializers), `src/jobs`.
 
-<Note>
-    Every service function, handler, schema and type is exported and ready to use — including
-    handlers that no default route mounts yet, so you can wire them into your own routes as you
-    build.
-</Note>
+Every service function, handler, schema and type is exported and ready to use, including
+handlers that no default route mounts, so you can wire them into your own routes as you
+build.
 
-## Auth model — passwordless only
+## Auth model: passwordless only
 
-One model: a six-digit email code. **Sign-in and sign-up are the same act** — the first valid
+One model: a six-digit email code. Sign-in and sign-up are the same act: the first valid
 code for an unknown address creates the account. No password, no register/login split, no
 reset, no separate email verification.
 
-- `POST /v1/auth/code` — emails a code. **204 for any address** (not an enumeration oracle).
-    10-min life, 5 attempts, single use, hashed at rest, constant-time compare. Wrong guesses are
-    counted with an atomic Redis `INCR`, so guesses sent in parallel can't stretch the limit — the
-    fifth wrong one burns the code.
-- `POST /v1/auth/code/verify` — **sign in** · **create-and-sign-in** (username auto-generated
-    from the email) · **`deletion_pending`** (soft-deleted → `restoreToken`).
+- `POST /v1/auth/code` emails a code. 204 for any address (not an enumeration oracle). 10-minute life, 5
+    attempts, single use, hashed at rest, constant-time compare. Wrong guesses are counted with an atomic Redis `INCR`,
+    so guesses sent in parallel can't stretch the limit: the fifth wrong one burns the code. One address is sent at most
+    5 codes an hour, whichever route asks (sign-in, the admin panel, an email change), so it takes at most 25
+    guesses an hour; a resend waits 30 seconds. Per IP, `/v1/auth/code` takes 30 requests and `/v1/auth/code/verify` 60
+    in 10 minutes.
+- `POST /v1/auth/code/verify` signs in, creates the account and signs in (username auto-generated
+    from the email), or answers `deletion_pending` with a `restoreToken` for a soft-deleted account.
 - Google / Apple sign-in available alongside: the account is found by the provider id, else linked by
-    an address the provider **verified** (an unverified one never adopts an existing account), else
-    created. A match that is pending deletion answers the same **`deletion_pending`** as a code.
-    Apple on the web and desktop (`/apple/web` → Apple → `/apple/web/callback` → `/apple/web/exchange`)
-    issues a single-use OAuth `state` (10 minutes, kept in Redis); a callback with a missing, unknown or
+    an address the provider verified (an unverified one never adopts an existing account), else
+    created. A match that is pending deletion answers the same `deletion_pending` as a code.
+    Apple on the web and desktop (`/apple/web`, then Apple, then `/apple/web/callback` and
+    `/apple/web/exchange`) issues a single-use OAuth `state` (10 minutes, kept in Redis); a callback with a missing, unknown or
     reused one is refused with `400 invalid_oauth_state`, which closes login CSRF.
 - Access 15 min, refresh 30 days, HS256, rotation on every refresh; each pair bound to a
     `sessions` row; live-session check cached in Redis with a DB fallback. An expired access token
     answers `401 token_expired`, any other bad one `401 invalid_token`.
-- **Signing-key rotation without a mass sign-out:** every token carries a `kid`. To rotate
-    `JWT_SECRET`, move the old value into `JWT_PREVIOUS_SECRETS` (comma-separated) — tokens it signed
+- Signing-key rotation without a mass sign-out: every token carries a `kid`. To rotate
+    `JWT_SECRET`, move the old value into `JWT_PREVIOUS_SECRETS` (comma-separated). Tokens it signed
     keep verifying until they expire; remove it after the refresh lifetime.
-- **Refresh-token reuse detection:** a refresh token is single-use. Rotation locks the session
-    row, so presenting a token that was already rotated — a replay — revokes the whole session
-    (`401 refresh_token_reused`). One exception, a **2-minute grace window**: the token the last
+- Refresh-token reuse detection: a refresh token is single-use. Rotation locks the session
+    row, so presenting a token that was already rotated (a replay) revokes the whole session
+    (`401 refresh_token_reused`). One exception, a 2-minute grace window: the token the last
     rotation spent may be presented again for a replacement pair, so a rotation whose response was
     lost (dropped connection, killed app) never signs the user out. Two concurrent refreshes both get
     an answer, but only the later pair stays valid: the re-issue retires the first one. The window is
     pinned to that rotation; a re-issue never extends it. The app and the admin panel queue their
     refreshes across tabs, so a legitimate client never relies on it in normal use.
-- **Why a session ended:** every revocation (sign-out, a revoked device, "sign out other devices",
+- Why a session ended: every revocation (sign-out, a revoked device, "sign out other devices",
     admin revoke, account deletion) leaves a tombstone in `revoked_sessions`, kept until the account
     is erased. A refresh of a revoked session answers `401 session_revoked`, of an erased account
-    `401 account_gone` — even past the token's expiry — and an ordinary expiry `401 token_expired`;
+    `401 account_gone` (even past the token's expiry), and an ordinary expiry `401 token_expired`;
     the app tells the user which on the sign-in screen and wipes the device's data for a gone account.
-- **DPoP — sessions bound to the device ([RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449)):**
+- DPoP, sessions bound to the device ([RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449)):
     the app and the admin panel hold a non-exportable P-256 key and sign a short proof for every
     request. A sign-in or refresh with a proof binds the session to that key; from then on its tokens
     work only as `Authorization: DPoP <access>` plus a fresh `DPoP` proof, so a token copied off the
     device is useless. A bad proof on a sign-in or refresh is a `422` (never a sign-out); a valid proof
-    of another key is `401 dpop_key_mismatch` and revokes nothing — except for the token in the grace
+    of another key is `401 dpop_key_mismatch` and revokes nothing. The exception is the token in the grace
     window: grace is for the holder whose answer got lost, so another key there means a second holder,
     and the session is revoked as reuse. Clients without a key stay on Bearer;
     `DPOP_REQUIRED` (comma-separated `client_id`s, empty by default) makes binding mandatory once every
     live build of an app sends proofs.
-- **Revocation is immediate and complete:** sign-out, device revoke and "sign out everywhere" delete
-    the session rows and evict exactly the access tokens they held — including one a concurrent
-    refresh just issued. A session past its refresh lifetime is no longer listed and is removed by
+- Revocation is immediate and complete: sign-out, device revoke and "sign out everywhere" delete
+    the session rows and evict exactly the access tokens they held, including one a concurrent
+    refresh issued a moment earlier. A session past its refresh lifetime is no longer listed and is removed by
     `purge`.
 
-<Note>
-    Authentication is passwordless by design — there is intentionally no password, no reset,
-    and no separate email-verification step.
-</Note>
-
-**Test / review accounts:** `TEST_ACCOUNTS=email:6digits,…` — a fixed code for App Store /
+Test / review accounts: `TEST_ACCOUNTS=email:6digits,...` gives a fixed code for App Store /
 Google Play review and CI. Verifies only against a pre-seeded `is_test` account, so a fixed
-code never creates one. Every fixed-code sign-in is logged at `warn`.
+code never creates one. Five wrong codes lock the account's sign-in for 10 minutes. Every fixed-code sign-in is
+logged at `warn`.
 
 ## What's in the box
 
 | Area | Routes |
 |------|--------|
-| Auth | `POST /v1/auth/code` · `/code/verify` · `/restore` · `/token/refresh` · `/sign-out` · `/google` · `/apple/mobile` · `/apple/web` · `/apple/web/callback` · `/apple/web/exchange` |
-| Account | `GET/PATCH /v1/account/me` · `POST /avatar` · `GET /username/check` · `POST /username` · `POST /email` · `/email/confirm` · `GET/POST /export` · `DELETE /v1/account` |
-| Sessions | `GET /v1/sessions` · `/current` · `DELETE /v1/sessions` · `/:id` · `PUT /:id` |
-| Upload | `POST /v1/upload` · `/upload/chunk/start` · `/chunk/:uploadId/:chunkIndex` · `GET /chunk/:uploadId/status` · `POST /chunk/:uploadId/complete` · `DELETE /chunk/:uploadId/abort` · `DELETE /file/:id` · `GET /files/:filename` |
+| Auth | `POST /v1/auth/code`, `/code/verify`, `/restore`, `/token/refresh`, `/sign-out`, `/google`, `/apple/mobile`, `/apple/web`, `/apple/web/callback`, `/apple/web/exchange` |
+| Account | `GET/PATCH /v1/account/me`, `POST /avatar`, `GET /username/check`, `POST /username`, `POST /email`, `/email/confirm`, `GET/POST /export`, `DELETE /v1/account` |
+| Sessions | `GET /v1/sessions`, `/current`, `DELETE /v1/sessions`, `/:id`, `PUT /:id` |
+| Upload | `POST /v1/upload`, `/upload/chunk/start`, `/chunk/:uploadId/:chunkIndex`, `GET /chunk/:uploadId/status`, `POST /chunk/:uploadId/complete`, `DELETE /chunk/:uploadId/abort`, `DELETE /file/:id`, `GET /files/:filename` |
 | Push | `POST /v1/push/test` (verify delivery to the signed-in user's own devices) |
-| Support | `POST /v1/support` — the website's support form: **no session**, 5 per IP / 10 min, honeypot + fill-time bot check, emailed to `MAIL_REPLY_TO` (not stored) · signed-in tickets: `POST /v1/support/tickets` · `GET /v1/support/tickets` · `/:id` · `POST /:id/reply`. See [Support & tickets](/shipwide/support) |
-| Notes | `GET /v1/notes` · `PUT /:id` (upsert by client id with the client's `createdAt` / `updatedAt`) · `DELETE /:id?deletedAt=` (final, idempotent) — the sync protocol (`shared/syncUpsert.ts`: the latest edit wins, deletes leave a tombstone) behind the app's offline-first Notes example. See [Offline-first data](/shipwide/offline-sync#sync-protocol) |
-| Subscriptions | `POST /v1/subscriptions/webhook` (RevenueCat) · `GET /me` · `POST /sync` · `GET /premium-example` (entitlement-gated) — off until configured |
-| Admin | `GET /v1/admin/auth/methods` · `POST /auth/code` · `/auth/code/verify` · `/auth/login` · `/auth/mfa/verify` · signed in: `GET /me` · TOTP (`/auth/mfa/setup` · `/enable` · `/recovery-codes`, `DELETE /auth/mfa`) · `stats` · `users` (+`:id`, role, delete/restore/purge, sessions, entitlements) · `sessions` · `tickets` · `uploads` · `POST /push` · `audit` · `app-settings` (version policy) · `ops/health` · `ops/purge`. Security model: [Admin](/shipwide/admin#security-model-api-side) |
-| Health | `GET /v1/health` · `/version` (this API's build) · `/app-version` (client version policy `{ latest, minSupported }`) |
+| Support | `POST /v1/support` (the website's support form): no session, 5 per IP / 10 min, honeypot + fill-time bot check, emailed to `MAIL_REPLY_TO` (not stored); signed-in tickets: `POST /v1/support/tickets`, `GET /v1/support/tickets`, `/:id`, `POST /:id/reply`. See [Support & tickets](/shipwide/support) |
+| Notes | `GET /v1/notes`, `PUT /:id` (upsert by client id with the client's `createdAt` / `updatedAt`), `DELETE /:id?deletedAt=` (final, idempotent). Both follow the sync protocol (`shared/syncUpsert.ts`: the latest edit wins, deletes leave a tombstone) behind the app's offline-first Notes example. See [Offline-first data](/shipwide/offline-sync#sync-protocol) |
+| Subscriptions | `POST /v1/subscriptions/webhook` (RevenueCat), `GET /me`, `POST /sync`, `GET /premium-example` (entitlement-gated). Off until configured |
+| Admin | `GET /v1/admin/auth/methods`, `POST /auth/code`, `/auth/code/verify`, `/auth/login`, `/auth/mfa/verify`, signed in: `GET /me`, TOTP (`/auth/mfa/setup`, `/enable`, `/recovery-codes`, `DELETE /auth/mfa`), `stats`, `users` (+`:id`, role, delete/restore/purge, sessions, entitlements), `sessions`, `tickets`, `uploads`, `POST /push`, `audit`, `app-settings` (version policy), `ops/health`, `ops/purge`. Security model: [Admin](/shipwide/admin#security-model-api-side) |
+| Health | `GET /v1/health`, `/version` (this API's build), `/app-version` (client version policy `{ latest, minSupported }`) |
 
-Interactive reference at `/docs` (Swagger UI). Other mechanics: **username** (auto from email,
+In development the API serves an interactive reference at `/docs` (Swagger UI); a production server doesn't. Other mechanics: username (auto from email,
 live availability, 30-day change cooldown; old names stay reserved in `username_history`),
-**email change** by code, **avatar upload** (`POST /v1/account/avatar`, multipart `file`: JPEG, PNG
-or WebP up to 2 MB, 30 per hour; the previous picture is deleted, and `PATCH /me` accepts only the
-account's own upload or `null` as `avatar`), **data export** (`GET /v1/account/export` — the whole
-account as one JSON document for GDPR access / portability: profile, sign-in methods, username
-history, sessions, subscriptions, support tickets, uploads and the Notes example's data; 10 per
-hour per account), **account deletion** that feels instant (sessions killed now) with
-physical purge after `PURGE_AFTER_DAYS` — and a way back: signing in during that window returns
-`deletion_pending` with a `restoreToken`, which `POST /v1/auth/restore` exchanges to restore the
-account and sign in.
+email change by a code sent to the new address (the previous address gets a notice that answers to the support
+inbox; `429 rate_limited` once the new address had its 5 codes for the hour), avatar upload
+(`POST /v1/account/avatar`, multipart `file`: JPEG, PNG or WebP up to 2 MB, 30 per hour; the previous picture is
+deleted, and `PATCH /me` accepts only the account's own upload or `null` as `avatar`), data export
+(`GET /v1/account/export`: the whole account as one JSON document for GDPR access and portability: profile, sign-in
+methods, username history, sessions with their device ids and addresses, subscriptions, support tickets, uploads and
+the Notes example's data; 10 per hour per account), account deletion that feels instant (the account is marked
+deleted, then its sessions are ended) with physical purge after `PURGE_AFTER_DAYS`, and a way back: the deletion email
+links to `SITE_URL/account/restore?token=...`, where the app offers the restore, and signing in during that window
+returns `deletion_pending` with a `restoreToken`; `POST /v1/auth/restore` exchanges either token (single use) to restore
+the account and sign in. A restore link works only for the deletion it was sent for: after a restore, an older link
+does nothing to a later deletion. Erasing an account also deletes it at RevenueCat and OneSignal, where you have
+configured them; a deletion a service doesn't accept is tried again by later purge runs. The purge also clears what the admin audit trail says about the erased person (labels,
+details, an erased admin's address and origin) while keeping what was done.
 
-**Uploads.** A single-shot upload streams to disk, never into memory. A chunked upload is resumable:
+Uploads: a single-shot upload streams to disk, never into memory. A chunked upload is resumable:
 `GET /chunk/:uploadId/status` lists the chunks the server holds, and `useFileUpload` resumes a
 paused or failed upload into the same `uploadId`, sending only what is missing. The server checks
 every step against the declaration: the chunk count must fit the size (`invalid_chunk_count`), a
@@ -127,59 +128,65 @@ chunk index must be one of the declared ones (`invalid_chunk_index`), a chunk ma
 the declaration allows (`invalid_chunk_size`), and on completion the bytes must add up to the
 declared size (`size_mismatch`). The declared type is read canonically before the allowlist check
 and stored that way: lower-cased, without parameters, and with other names for the same type
-resolved — Chrome and Edge on Windows send a `.zip` as `application/x-zip-compressed`, which is
-stored as `application/zip`. A file claiming an image or PDF type — by its declared type or its
-extension — must start with that format's signature (`file_type_mismatch`). One account holds at
-most 20 unfinished uploads (`409 too_many_uploads`); one with no new chunk for a day is abandoned
-and swept by `purge`. `GET /files/:filename` streams the file with byte ranges (`206` / `416`) and
-validators (`ETag`, `Last-Modified`): an interrupted download resumes with `If-Range` — from the
-same copy only — and a cached copy is confirmed with `304`. Every response carries `nosniff` and a
+resolved. Chrome and Edge on Windows send a `.zip` as `application/x-zip-compressed`, which is
+stored as `application/zip`. A file claiming an image or PDF type (by its declared type or its
+extension) must start with that format's signature (`file_type_mismatch`). One account holds at
+most 20 unfinished uploads (`409 too_many_uploads`) and `UPLOAD_MAX_BYTES_PER_USER` bytes in all (1 GiB by default,
+`0` for no limit; finished files at their size, unfinished ones at the size they declared; the avatar counts, but
+changing it is never refused):
+past it an upload is refused with `413 storage_quota_exceeded`. An upload with no new chunk for a day is abandoned and
+swept by `purge`; deleting an unfinished one removes its chunks too. `GET /files/:filename` streams the file with byte ranges (`206` / `416`) and
+validators (`ETag`, `Last-Modified`): an interrupted download resumes with `If-Range` (from the
+same copy only) and a cached copy is confirmed with `304`. Every response carries `nosniff` and a
 CSP with `sandbox` (PDFs: without `sandbox`); types a browser could run as active content (SVG
 above all) download as attachments.
 
 ## App version policy & upgrade gate
 
-The app publishes a version policy the client honours — set it in **Admin → Settings**, no deploy:
+The app publishes a version policy the client honours. Set it in **Admin -> Settings**, no deploy:
 
-- **Latest version** → a soft "update available" dot (bottom bar, side menu and About) and an
+- **Latest version** shows a soft "update available" dot (bottom bar, side menu and About) and an
     **Update** store-link button on About when the installed build is older. A nudge.
-- **Min. supported version** → a **hard gate**: a build below it is blocked with a
-    non-dismissable "Update required" screen. Enforced two ways — the app checks
-    `/v1/app-version` on launch + hourly, **and** every request sends `X-App-Version` so the API
-    answers **`426 Upgrade Required`** for a stale build (the app's interceptor then shows the
+- **Min. supported version** is a hard gate: a build below it is blocked with a
+    non-dismissable "Update required" screen. It is enforced two ways: the app checks
+    `/v1/app-version` on launch + hourly, and every request sends `X-App-Version` so the API
+    answers `426 Upgrade Required` for a stale build (the app's interceptor then shows the
     block). Recovery endpoints (`/health`, `/version`, `/app-version`) are never gated, and a
-    request without the header isn't either — so tooling and monitors keep working.
+    request without the header isn't either, so tooling and monitors keep working.
 
 Leave a field empty to disable that half. Bump **Latest** each release; raise **Min. supported**
 only to force everyone off a broken build (e.g. a bad billing or security release).
 
-**API deprecation.** Separately, `API_DEPRECATION` / `API_SUNSET`, when set, add the RFC 8594
-`Deprecation` / `Sunset` headers to every response — a standards-compliant way to signal that the
+API deprecation is separate: `API_DEPRECATION` / `API_SUNSET`, when set, add the RFC 8594
+`Deprecation` / `Sunset` headers to every response, the standard way to signal that the
 API version is winding down. Unset by default.
 
 ## Scripts
 
 | Script | What it does |
 |--------|--------------|
-| `switch_to_dev` / `switch_to_prod` | copy `env/env.dev\|prod` → `.env` |
+| `switch_to_dev` / `switch_to_prod` | copy `env/env.dev\|prod` to `.env` |
 | `serve` | apply pending migrations (`db:migrate`), then tsx watch |
 | `fix` | run by hand: Prettier `--write`, then `eslint --fix` |
-| `build` | the quality gate: Prettier check (4-space style) + ESLint (type-aware; `no-console` is an error — log through the logger) + the [copy and style check](/shipwide/app#copy-and-style-check) + `tsc` type-check of all of `src/`, tests included + Vitest with a coverage gate (80% overall, 90% for `src/shared/`, auth and the `*.service.ts` / `*.logic.ts` files, 80% for any single file; the tests sit next to the code they exercise — `src/modules/<module>/*.test.ts`, shared helpers in `src/test/`; no database or Redis needed — they run an in-process PGlite Postgres and a fake Redis, and drive the routes through `app.inject`; one file on its own: `npx vitest run <file> --coverage.enabled=false`) + `tsc -p tsconfig.build.json` → `dist/`, tests left out (the Dockerfile compiles the same way). The pre-commit hook formats and lint-fixes staged files — see [Code quality](/shipwide/quickstart#code-quality-all-four-parts) |
+| `build` | the quality gate: Prettier check (4-space style) + ESLint (type-aware; `no-console` is an error, so log through the logger) + the [copy and style check](/shipwide/app#copy-and-style-check) + `tsc` type-check of all of `src/`, tests included + Vitest with a coverage gate (80% in total, 90% for `src/shared/`, auth and the `*.service.ts` / `*.logic.ts` files, 80% for any single file; the tests sit next to the code they exercise: `src/modules/<module>/*.test.ts`, shared helpers in `src/test/`; no database or Redis needed, since they run an in-process PGlite Postgres and a fake Redis, and drive the routes through `app.inject`; one file on its own: `npx vitest run <file> --coverage.enabled=false`) + `tsc -p tsconfig.build.json` into `dist/`, tests left out (the Dockerfile compiles the same way). The pre-commit hook formats and lint-fixes staged files. See [Code quality](/shipwide/quickstart#code-quality-all-four-parts) |
 | `start` | run compiled |
-| `db:generate` / `db:migrate` / `db:push` / `db:studio` | migration from schema / apply / push schema / Drizzle Studio. `db:generate`, `db:push` and `db:studio` compile first — drizzle-kit reads the compiled schema (`dist/db/schema/index.js`); `postdb:generate` then formats the new migration automatically |
+| `db:generate` / `db:migrate` / `db:push` / `db:studio` | migration from schema / apply / push schema / Drizzle Studio. `db:generate`, `db:push` and `db:studio` compile first, because drizzle-kit reads the compiled schema (`dist/db/schema/index.js`); `postdb:generate` then formats the new migration automatically |
 | `seed` | test/review accounts |
 | `purge` | physically delete accounts past the soft-delete window, tickets past retention, expired sessions and chunked uploads abandoned for a day (daily cron) |
-| `admin:password -- 'pw'` | print a `scrypt$…` hash for `ADMIN_PASSWORD` |
+| `admin:password -- 'pw'` | print a `scrypt$...` hash for `ADMIN_PASSWORD` |
 | `encrypt:backfill [-- --dry-run]` | encrypt TOTP secrets stored before `DATA_ENCRYPTION_KEY` was set, or re-encrypt them after a key rotation (prod: `node dist/scripts/encryptAtRest.js`) |
 | `re-install-deps` | clean reinstall |
-| `setup-https` | local mkcert cert pair for HTTPS dev — see [HTTPS in dev](/shipwide/https-dev) |
-| `license-check` | production-dependency licences → `licenses.json` (gitignored) |
+| `setup-https` | local mkcert cert pair for HTTPS dev. See [HTTPS in dev](/shipwide/https-dev) |
+| `license-check` | production-dependency licences into `licenses.json` (gitignored) |
 
 ## Operational notes
 
-- The container boots **`migrate → seed → serve`**.
-- Run **purge** daily on cron; in the prod image use the compiled path: `node dist/jobs/purge.js`.
-- Email: point `SMTP_*` at a transactional provider (Postmark works). Set **SPF, DKIM, DMARC** —
+- The container applies the migrations, runs the seed, then serves, as the unprivileged `node` user, with a health
+    check on `/v1/health` (each dependency gets two seconds, then counts as down: 503). Uploaded files live in
+    `/app/uploads`: mount a volume there.
+- Run `purge` daily: the compose file's `purge` service does; elsewhere use cron with the compiled path,
+    `node dist/jobs/purge.js`.
+- Email: point `SMTP_*` at a transactional provider (Postmark works). Set SPF, DKIM and DMARC:
     with passwordless auth, a code in spam means nobody can sign in.
 - CORS: `CORS_ORIGINS` = exact web origin(s); the native app origins (`capacitor://localhost`
     iOS, `https://localhost` Android, `tauri://localhost` macOS/Linux, `http://tauri.localhost`

@@ -1,38 +1,35 @@
 ---
 title: "Billing & subscriptions"
-description: "Subscriptions and in-app purchases with RevenueCat + Paddle — env-only activation, mock mode."
+description: "Subscriptions and in-app purchases with RevenueCat and Paddle: env-only activation, mock mode."
 mode: "wide"
 ---
 
-How billing works across the kit, how you turn it on with **env only** (no code changes), and
-how to test it with **no RevenueCat account at all**.
+Billing turns on with **env only** (no code changes), and you can test it with **no RevenueCat account at all**.
 
-## Architecture — the server is the source of truth
+## Architecture: the server is the source of truth
 
-Two layers, one identity (`app_user_id` = the account's immutable `user.id`, the same id push uses):
+There are two layers and one identity (`app_user_id` is the account's immutable `user.id`, the same id push uses):
 
-- **On device** — the RevenueCat SDK makes purchases and gives an instant, offline copy of the
-    user's entitlements (fast UI gating).
-- **On the server** — RevenueCat posts a **webhook** for every purchase/renewal/cancellation. The
-    API stores the result in the `entitlements` table. This is what server-enforced features trust;
-    the device's copy is only ever a cache of it.
+- **On device**, the RevenueCat SDK makes purchases and gives an instant, offline copy of the user's entitlements for
+    fast UI gating.
+- **On the server**, RevenueCat posts a **webhook** for every purchase, renewal and cancellation. The API stores the
+    result in the `entitlements` table. Server-enforced features trust this table, and the device's copy is only a cache
+    of it.
 
 ```
- device SDK ─purchase─▶ App Store / Play / Stripe ─▶ RevenueCat ─webhook─▶ API `entitlements`
-     │                                                                          │
-     └── instant UI gating (store.isPro)      server-enforced gating (requireEntitlement) ─┘
+device SDK --purchase--> App Store / Play / Stripe --> RevenueCat --webhook--> API `entitlements`
+    |                                                                                |
+    +-- instant UI gating (store.isPro)        server-enforced gating (requireEntitlement)
 ```
 
-<Note>
-    Everything is **off until configured**, exactly like OneSignal/Sentry: no keys ⇒ the webhook
-    401s, the paywall hides, `requireEntitlement` denies. The kit builds and runs unchanged.
-</Note>
+Billing is **off until configured**, like OneSignal and Sentry: with no keys the webhook answers 401, the paywall
+hides and `requireEntitlement` denies. The kit builds and runs unchanged.
 
-Subscriptions **and** lifetime (non-consumable) unlocks both collapse to one `entitlements` row
-per `(user, entitlement)`. "Active" is derived, never stored: `expires_at` is `NULL` (lifetime) or
-in the future. There is **no consumable/credit ledger** — deliberately out of scope.
+Subscriptions **and** lifetime (non-consumable) purchases both become one `entitlements` row per
+`(user, entitlement)`. "Active" is derived and never stored: `expires_at` is `NULL` (lifetime) or in the future. There
+is **no consumable or credit ledger**, which is outside the kit's scope.
 
-## Activation — env only
+## Activation: env only
 
 **Client (`shipwide_app`, `.env`)**
 
@@ -40,10 +37,10 @@ in the future. There is **no consumable/credit ledger** — deliberately out of 
 |---|---|
 | `VITE_REVENUECAT_IOS_KEY` | Apple public SDK key |
 | `VITE_REVENUECAT_ANDROID_KEY` | Google public SDK key |
-| `VITE_REVENUECAT_WEB_KEY` | RevenueCat Web public key — used on web **and** Tauri desktop (the engine behind it — Web Billing/Stripe or Paddle — is a dashboard choice) |
+| `VITE_REVENUECAT_WEB_KEY` | RevenueCat Web public key, used on the web **and** Tauri desktop (the engine behind it, Web Billing on Stripe or Paddle, is a dashboard choice) |
 | `VITE_REVENUECAT_ENTITLEMENT_ID` | The entitlement premium features gate on (default `pro`) |
-| `VITE_REVENUECAT_MOCK` | `true` = fake billing provider (see Mock mode) |
-| `VITE_BILLING_MANAGE_URL` | Where web-billing subscribers manage their plan when the billing service names no page of its own. "Manage billing" opens the page the billing service gives for the very subscription first (RevenueCat's `managementURL`: the Paddle customer portal, where the plan can be cancelled), this one otherwise. Optional — unset with no such page shows a plain hint. The button follows the store the plan was bought in: an App Store or Google Play plan opens that store's own settings on any device, a promotional grant shows no button |
+| `VITE_REVENUECAT_MOCK` | `true` turns on the fake billing provider (see Mock mode) |
+| `VITE_BILLING_MANAGE_URL` | Optional. Where web-billing subscribers manage their plan when the billing service names no page of its own. "Manage billing" first opens the page the billing service gives for that subscription (RevenueCat's `managementURL`: the Paddle customer portal, where the plan can be cancelled), and this one otherwise. With neither, it shows a plain hint. The button follows the store the plan was bought in: an App Store or Google Play plan opens that store's own settings on any device, and a promotional grant shows no button. |
 
 **API (`shipwide_api`, `.env`)**
 
@@ -51,169 +48,178 @@ in the future. There is **no consumable/credit ledger** — deliberately out of 
 |---|---|
 | `REVENUECAT_WEBHOOK_AUTH` | Shared secret the webhook must present in its `Authorization` header |
 | `REVENUECAT_SECRET_KEY` | *(optional)* enables `POST /sync` and granting or revoking a free period from the admin panel |
-| `PADDLE_API_KEY`, `PADDLE_ENVIRONMENT` | *(optional, web sales through Paddle)* a deleted account's Paddle subscription stops renewing; see [When an account is deleted](#when-an-account-is-deleted) |
+| `PADDLE_API_KEY`, `PADDLE_ENVIRONMENT` | *(optional, web sales through Paddle)* a deleted account's Paddle subscription stops renewing, see [When an account is deleted](#when-an-account-is-deleted) |
 
-Product ids never appear in code — the paywall lists whatever packages your current RevenueCat
-offering holds. The entitlement id is `pro` on both sides: `VITE_REVENUECAT_ENTITLEMENT_ID` in the
-app and `DEFAULT_ENTITLEMENT_ID` in `shipwide_api/src/config/constants.ts` on the server. Beyond
-that one id, the server stores whatever entitlement ids RevenueCat sends, so extra tiers need no
-server change. Keep `pro` and you never edit code — only env plus the dashboard checklist below.
+Product ids never appear in code: the paywall lists whatever packages your current RevenueCat offering holds. The
+entitlement id is `pro` on both sides: `VITE_REVENUECAT_ENTITLEMENT_ID` in the app and `DEFAULT_ENTITLEMENT_ID` in
+`shipwide_api/src/config/constants.ts` on the server. Beyond that one id, the server stores whatever entitlement ids
+RevenueCat sends, so extra tiers need no server change. Keep `pro` and you never edit code, only env plus the dashboard
+checklist below.
 
 ## Dashboard checklist (the part env can't do)
 
-Store IAP inherently needs dashboard setup — true of every IAP integration, not just this kit.
-The kit's promise is **no code changes**, not "no setup".
+Store IAP needs dashboard setup in any integration. The kit's promise is **no code changes**, so the dashboards are
+still yours to set up.
 
 <Steps>
     <Step title="RevenueCat">
-        Create a project; add an app per platform you sell on (Apple, Google, Web). Copy each public
-        SDK key → the three `VITE_` vars; a secret key → `REVENUECAT_SECRET_KEY`.
+        Create a project and add an app per platform you sell on (Apple, Google, Web). Copy each public SDK key into the
+        three `VITE_` vars, and a secret key into `REVENUECAT_SECRET_KEY`.
     </Step>
     <Step title="Stores">
-        App Store Connect + Google Play Console — create the subscription products and the
-        non-consumable (one-time) products for lifetime unlocks, agreements/banking, a subscription
-        group, license testers.
+        In App Store Connect and Google Play Console, create the subscription products and the non-consumable
+        (one-time) products for lifetime access, sign the agreements and banking forms, make a subscription group and
+        add license testers.
     </Step>
     <Step title="Web billing engine">
-        For the web/Tauri build, connect a RevenueCat web engine: **Web Billing** (Stripe-backed) or
-        **Paddle** (a Merchant of Record handling global sales tax/VAT, available where Stripe isn't).
-        The client (`@revenuecat/purchases-js`) is the same either way — the engine is a dashboard
-        choice; follow RevenueCat's guide for the one you pick.
+        For the web and Tauri build, connect a RevenueCat web engine: **Web Billing** (Stripe-backed) or **Paddle** (a
+        Merchant of Record that handles global sales tax and VAT, available where Stripe isn't). The client
+        (`@revenuecat/purchases-js`) is the same either way. Follow RevenueCat's guide for the engine you pick.
     </Step>
     <Step title="Entitlement, offering, webhook">
-        Create an entitlement `pro` and an offering; attach the store products. Set the webhook URL to
-        `https://<your-api>/v1/subscriptions/webhook` with the Authorization value equal to
-        `REVENUECAT_WEBHOOK_AUTH`.
+        Create an entitlement `pro` and an offering, and attach the store products. Set the webhook URL to
+        `https://<your-api>/v1/subscriptions/webhook` with the Authorization value equal to `REVENUECAT_WEBHOOK_AUTH`.
     </Step>
 </Steps>
 
-## Server & client surface
+## Server and client surface
 
 Server module: `shipwide_api/src/modules/subscriptions/`.
 
 | Route | Auth | Use |
 |---|---|---|
-| `POST /v1/subscriptions/webhook` | RevenueCat shared secret | Ingest events → upsert `entitlements` (idempotent, order-safe) |
+| `POST /v1/subscriptions/webhook` | RevenueCat shared secret | Ingest events and upsert `entitlements` (idempotent, order-safe) |
 | `GET /v1/subscriptions/me` | user session | The caller's entitlements (server truth) |
-| `POST /v1/subscriptions/sync` | user session | Pull authoritative state from RevenueCat now — the app calls it right after a purchase or restore, so access never waits on webhook lag. Without a secret key it just returns the stored rows |
+| `POST /v1/subscriptions/sync` | user session | Pull authoritative state from RevenueCat now. The app calls it right after a purchase or restore, so access doesn't wait on webhook lag. Without a secret key it returns the stored rows. |
 | `GET /v1/subscriptions/premium-example` | session + `requireEntitlement('pro')` | Reference for server-side gating |
 
-The webhook is **idempotent** (a Redis key per event id drops RevenueCat's retries) and
-**order-safe** (an older event never overwrites newer state). Gate any server route with the
-exported `requireEntitlement(entitlementId)` preHandler. It is a module-local factory, not a shared
-decorator, so the whole feature stays removable. Admins read a user's entitlements at
+The webhook is **idempotent** (a Redis key per event id drops RevenueCat's retries) and **order-safe** (an older event
+never overwrites newer state). A failed renewal keeps access through the store's grace period: the entitlement runs
+until the grace end the store reports, and the app sees `inBillingRetry`. In production a sandbox purchase (TestFlight,
+a Play test track, App Review) grants access only to an account marked as a test account; outside production every
+account's
+sandbox purchase counts, so you can test.
+
+When RevenueCat transfers purchases from one account to another (someone restores them while signed in to a second
+account), access moves with them: the old account loses what came from the store and the new one gets it. With
+`REVENUECAT_SECRET_KEY` set, the API reads both accounts from RevenueCat, so anything the old account still holds
+there stays, and the new one has access right away. Without the key the old account's store entitlements end at the
+moment of the transfer, a granted free period aside.
+
+Gate any server route with the exported `requireEntitlement(entitlementId)` preHandler. It is a module-local factory
+and not a shared decorator, so the whole feature stays removable. Admins read a user's entitlements at
 `GET /v1/admin/users/:id/entitlements`, shown on the account's detail page in the admin panel.
 
 On the client (paths under `shipwide_app/src/`):
 
-- `useRevenueCat()` (`composables/`) — one wrapper, three providers chosen per platform: native
-    (`@revenuecat/purchases-capacitor`), web/Tauri (`@revenuecat/purchases-js`) and mock. The
-    SDKs are dynamically imported, so an unconfigured build loads neither.
-- `useSubscriptionStore()` — `isPro`, `inBillingRetry` (premium, but a payment failed), `has(id)`.
-- `RevenueCatInitializer.vue` (mounted in `App.vue`) — loads the signed-in account's entitlements
-    from `GET /v1/subscriptions/me` on start, on every sign-in and whenever the app returns to the
-    foreground, **with or without a billing SDK**: a plan granted on the server or bought on another
-    platform reaches every device, and free-tier caps apply even in a build without RevenueCat keys.
-    The store's last known plan is persisted (encrypted, `services/localStorage/subscription.ts`), so
-    an offline start applies it too; sign-out forgets it. When billing is configured it also configures
-    the SDK and mirrors auth (`logIn`/`logOut` with the immutable `user.id`); the SDK only buys and
-    restores. `getOfferings()`, `purchase()` and `restore()` throw when the store fails or doesn't answer, so the
-    paywall says so and never claims there are no plans or nothing to restore. Whom a purchase belongs to is
-    `subscriptionStore.buyerId` (the signed-in user; nobody on a self-hosted instance), and the paywall waits for
-    billing to start before it asks for the plans, so a link or a reload straight to it still lists them. The latest auth change wins: a sign-out cancels a load still in flight, so a previous
-    account's entitlements never land after it.
-- Reference UI — `views/pages/subscription/Subscription.vue` (paywall + manage in one, opened from
-    Settings) and `PremiumExample.vue` at `/subscription/premium-example` (client + server gating).
-    Each plan on the paywall states its real terms, read from the store product
-    (`helpers/revenuecat/billingTerms.ts`): one-time or renewing, the renewal period and any free trial,
-    followed by the store's own auto-renewal and trial disclosure (App Store, Google Play or web;
-    `subscription.json`) — what App Store guideline 3.1.2 and Google Play's subscription policy require
-    next to the buy button. Reword the disclosures for your business, keep their substance. A free
-    trial shows only when this account can still take it: on iOS the app asks StoreKit
-    (`composables/useRevenueCat.ts`), and an unknown answer hides the trial; Google Play and Web Billing
-    list only the offers the account may take. The kit's paywall is headed just "Pro" and promises
-    nothing, because the kit has no Pro features of its own: add a list of what Pro gives in your app
-    under the heading.
+- `useRevenueCat()` (`composables/`) is one wrapper with three providers chosen per platform: native
+    (`@revenuecat/purchases-capacitor`), web and Tauri (`@revenuecat/purchases-js`), and mock. The SDKs are imported
+    dynamically, so an unconfigured build loads neither.
+- `useSubscriptionStore()` gives `isPro`, `inBillingRetry` (premium, but a payment failed) and `has(id)`.
+- `RevenueCatInitializer.vue` (mounted in `App.vue`) loads the signed-in account's entitlements from
+    `GET /v1/subscriptions/me` on start, on every sign-in and whenever the app returns to the foreground, **with or
+    without a billing SDK**. A plan granted on the server or bought on another platform reaches every device, and
+    free-tier caps apply even in a build without RevenueCat keys. The store's last known plan is persisted (encrypted,
+    `services/localStorage/subscription.ts`), so an offline start applies it too, and sign-out forgets it. When billing
+    is configured it also configures the SDK and mirrors auth (`logIn` and `logOut` with the immutable `user.id`). The
+    SDK only buys and restores. `getOfferings()`, `purchase()` and `restore()` throw when the store fails or doesn't
+    answer, so the paywall says so and never claims there are no plans or nothing to restore. `purchase()` answers
+    `{ status: 'purchased', entitlements }`, or `{ status: 'canceled' }` when the buyer backs out of the store sheet:
+    the paywall then shows nothing and asks the server nothing. Whom a purchase belongs
+    to is `subscriptionStore.buyerId` (the signed-in user, or nobody on a self-hosted instance), and the paywall waits
+    for billing to start before it asks for the plans, so a link or a reload straight to it still lists them. The
+    latest auth change wins: a sign-out cancels a load still in flight, so a previous account's entitlements never
+    land after it.
+- Reference UI: `views/pages/subscription/Subscription.vue` (paywall and manage view in one, opened from Settings) and
+    `PremiumExample.vue` at `/subscription/premium-example` (client and server gating). Each plan on the paywall states
+    its real terms, read from the store product (`helpers/revenuecat/billingTerms.ts`): one-time or renewing, the
+    renewal period and any free trial, followed by the store's own auto-renewal and trial disclosure (App Store, Google
+    Play or web, `subscription.json`). App Store guideline 3.1.2 and Google Play's subscription policy require that
+    next to the buy button, so reword the disclosures for your business and keep their substance. A free trial shows
+    only when this account can still take it: on iOS the app asks StoreKit (`composables/useRevenueCat.ts`), and an
+    unknown answer hides the trial. Google Play and Web Billing list only the offers the account may take. The kit's
+    paywall is headed "Pro" and promises nothing, because the kit has no Pro features of its own. Add a list of what
+    Pro gives in your app under the heading.
 
-**Pro gate:** `useProGate()` (`composables/useProGate.ts`) gates any action in the UI. It offers
-two checks: `ensurePro()` for a Pro-only action and `ensureUnderLimit(count, limit)` for a
-free-tier cap. Each takes an optional `{ title, message }` and returns `true` to proceed.
-Otherwise it shows an upsell alert (**See plans** → `/subscription`) and returns `false`. The pure
-check behind it, `withinFreeLimit()` (`helpers/proGate.ts`), is unit-tested. There's an example in
-[Offline-first data](/shipwide/offline-sync#gate-it-behind-pro).
+**Pro gate:** `useProGate()` (`composables/useProGate.ts`) gates any action in the UI. It offers two checks:
+`ensurePro()` for a Pro-only action and `ensureUnderLimit(count, limit)` for a free-tier cap. Each takes an optional
+`{ title, message }` and returns `true` to proceed. Otherwise it shows an upsell alert (**See plans** opens
+`/subscription`) and returns `false`. The pure check behind it, `withinFreeLimit()` (`helpers/proGate.ts`), is
+unit-tested. There's an example in [Offline-first data](/shipwide/offline-sync#gate-it-behind-pro).
 
 When the **server** refuses an action with `402` (its `requireEntitlement` check), call
-`presentUpsell({ title?, message? })` from the same composable: it shows the same alert no matter
-what the client believes — a stale entitlement or a not-yet-loaded store never turns a refused
-save into a silent no-op.
+`presentUpsell({ title?, message? })` from the same composable. It shows the same alert whatever the client believes,
+so a stale entitlement or a store that hasn't loaded never turns a refused save into a silent no-op.
 
-<Note>
-    The gate **fails open** only until the store knows a plan: before the server's first answer, with
-    no last known plan kept on the device, every user passes, so a paying user is never blocked on a
-    cold start. It gates the UI only; enforce paid limits on the server with `requireEntitlement`.
-</Note>
+<Warning>
+    The gate **fails open** until the store knows a plan: before the server's first answer, with no last known plan kept
+    on the device, every user passes, so a paying user is never blocked on a cold start. It gates the UI only. Enforce
+    paid limits on the server with `requireEntitlement`.
+</Warning>
 
 ## When an account is deleted
 
 A subscription bought on the web through Paddle stops renewing when its account is deleted, and runs to the end of the
-period already paid: nothing is refunded. RevenueCat can't cancel a Paddle subscription, so the API asks Paddle itself
+period already paid. Nothing is refunded. RevenueCat can't cancel a Paddle subscription, so the API asks Paddle itself
 (`modules/subscriptions/subscriptions.webCancel.ts`), with a server-side Paddle key that may read transactions and
 subscriptions and write subscriptions (`PADDLE_API_KEY`, `PADDLE_ENVIRONMENT`). A cancel Paddle didn't answer is tried
 again on every purge run, and the account isn't erased until it goes through. Restoring the account doesn't resume the
 subscription: the user decides that on the plan's billing page.
 
 App Store and Google Play subscriptions are cancelled by the user in the store, and the deletion screens say so.
-RevenueCat's own Web Billing and Stripe aren't cancelled automatically: if you sell through them, cancel by hand or
+RevenueCat's own Web Billing and Stripe aren't cancelled automatically. If you sell through them, cancel by hand or
 extend `subscriptions.webCancel.ts`, and adjust `account.settings.deleteWarning` in the app.
+
+## Erasing an account
+
+When a deleted account is erased for good, its RevenueCat subscriber is deleted too, with `REVENUECAT_SECRET_KEY`
+set. If RevenueCat doesn't accept the deletion, later purge runs try again.
 
 ## Granting a free period
 
-An operator can give any account the premium entitlement (`pro` by default) for free — a
-goodwill gesture, a reviewer, a beta tester — and take it back:
+An operator can give any account the premium entitlement (`pro` by default) for free (a goodwill gesture, a reviewer,
+a beta tester) and take it back:
 
-- **Where:** Admin → **Accounts** → open the account → its **Subscription** card → grant a free
-    period, or revoke a grant.
-- **How it works:** the grant is made through RevenueCat as a promotional entitlement, so the
-    user's devices see it like a purchase, and it lands in the `entitlements` table with the
-    store `promotional`. `requireEntitlement` and `isPro` treat it like any paid entitlement.
-- **Needs** `REVENUECAT_SECRET_KEY` in the API env. Every grant and revoke is written to the
-    admin audit log.
+- **Where:** Admin, **Accounts**, open the account, then its **Subscription** card: grant a free period, or revoke a
+    grant.
+- **How it works:** the grant is made through RevenueCat as a promotional entitlement, so the user's devices see it
+    like a purchase, and it lands in the `entitlements` table with the store `promotional`. `requireEntitlement` and
+    `isPro` treat it like any paid entitlement.
+- **Needs** `REVENUECAT_SECRET_KEY` in the API env. Every grant and revoke is written to the admin audit log.
 
-## Mock mode — develop with no account
+## Mock mode: develop with no account
 
-<Tip>
-    Set `VITE_REVENUECAT_MOCK=true` (also implicit in dev with no key). The mock provider serves fake
-    offerings and simulates purchase/restore, so the entire paywall → unlock → manage flow works
-    locally before any store/RevenueCat account exists. Nothing reaches a real store.
-</Tip>
+Set `VITE_REVENUECAT_MOCK=true` (dev builds with no key use it too). The mock provider serves fake offerings and
+simulates purchase and restore, so the whole flow from paywall to purchase to manage works locally before any store or
+RevenueCat account exists. Nothing reaches a real store.
 
 ## Sandbox testing checklist
 
-The full money flow only runs against real Apple/Google and Stripe/Paddle accounts — their rule,
-not the kit's. Once the dashboards are set up:
+The full money flow only runs against real Apple, Google, Stripe or Paddle accounts, which is their rule and not the
+kit's. Once the dashboards are set up:
 
-- Mark your QA account as a test account (Admin → **Accounts** → open the account → **Mark as
-    test account**), so it's easy to filter out of real customers.
-- **iOS:** sign into a StoreKit sandbox tester and buy a plan. The paywall flips to the manage
-    view, and `GET /v1/subscriptions/me` shows the entitlement active.
-- **Android:** a license tester; same checks.
-- **Web:** buy through your engine's sandbox (Stripe test card `4242 4242 4242 4242`, or Paddle's
-    sandbox); same checks.
-- Cancel in the store → the webhook turns `will_renew` off; access continues until `expires_at`.
-- Trigger a billing issue → the manage view shows the payment-problem banner.
+- Mark your QA account as a test account (Admin, **Accounts**, open the account, **Mark as test account**): in
+    production a sandbox purchase grants access only to a test account, and test accounts are easy to filter out of real
+    customers. Give App Review the fixed-code review account (`TEST_ACCOUNTS`) to sign in with: a reviewer's own account
+    gets nothing from a sandbox purchase.
+- **iOS:** sign into a StoreKit sandbox tester and buy a plan. The paywall flips to the manage view, and
+    `GET /v1/subscriptions/me` shows the entitlement active.
+- **Android:** a license tester, with the same checks.
+- **Web:** buy through your engine's sandbox (Stripe test card `4242 4242 4242 4242`, or Paddle's sandbox), with the
+    same checks.
+- Cancel in the store: the webhook turns `will_renew` off, and access continues until `expires_at`.
+- Trigger a billing issue: the manage view shows the payment-problem banner.
 - **Restore purchases** on a fresh install brings the entitlement back.
-- Call `GET /v1/subscriptions/premium-example` with and without the entitlement — `402` vs `200`.
+- Call `GET /v1/subscriptions/premium-example` without and with the entitlement: `402`, then `200`.
 
-## Platform notes & compliance
+## Platform notes and compliance
 
-- **Compliance:** Apple and Google require digital subscriptions to be sold through their IAP
-    inside their apps. Web billing (Web Billing/Stripe or Paddle) is for the **web** build only;
-    the iOS/Android builds must not surface a web purchase path — RevenueCat routes per platform
-    automatically.
-- **Compatibility:** the kit is on **Capacitor 8**, so the native SDK is pinned to
-    `@revenuecat/purchases-capacitor` 13.x, which requires Capacitor 8. The web SDK
-    (`@revenuecat/purchases-js`) is independent of Capacitor and versioned separately.
-- **Tauri desktop** runs the web build in a webview, so it uses the web provider's embedded
-    checkout. Where a webview limits that checkout, open a RevenueCat **Web Purchase Link** in the
-    system browser instead; the user returns to the app through the kit's [deep links](/shipwide/deep-links)
-    (`shipwide_app/src/services/deepLinks.ts`).
+- **Compliance:** Apple and Google require digital subscriptions to be sold through their IAP inside their apps. Web
+    billing (Web Billing on Stripe, or Paddle) is for the **web** build only. The iOS and Android builds must not show a
+    web purchase path, and RevenueCat routes per platform.
+- **Compatibility:** the kit is on **Capacitor 8**, so the native SDK is pinned to `@revenuecat/purchases-capacitor`
+    13.x, which requires Capacitor 8. The web SDK (`@revenuecat/purchases-js`) is independent of Capacitor and
+    versioned separately.
+- **Tauri desktop** runs the web build in a webview, so it uses the web provider's embedded checkout. Where a webview
+    limits that checkout, open a RevenueCat **Web Purchase Link** in the system browser. The user returns to the app
+    through the kit's [deep links](/shipwide/deep-links) (`shipwide_app/src/services/deepLinks.ts`).

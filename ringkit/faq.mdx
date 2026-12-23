@@ -22,9 +22,9 @@ mode: "wide"
     </Accordion>
     <Accordion title="How do I get the code after buying?">
         You are given read access to the private repository and install straight from it:
-        `npm i github:Nickbur/ringkit#v1.0.0`. Updates land there for as long as the subscription
-        runs; if it lapses you may keep shipping the versions you already built. CI access, a
-        pinned tarball and moving to a new version:
+        `npm i github:Nickbur/ringkit#v9.0.0` for Capacitor 9, or `#v8.0.0` for Capacitor 8. Updates
+        land there for as long as the subscription runs; if it lapses you may keep shipping the
+        versions you already built. CI access, a pinned tarball and moving to a new version:
         [Installing and updating](/ringkit/quickstart#installing-and-updating).
     </Accordion>
     <Accordion title="What support is included?">
@@ -32,7 +32,7 @@ mode: "wide"
         repository's `CONTRIBUTING.md` lists what to include in a report. Need a contractual
         response time? Write to `support@burakov.net` to arrange it. **Never** file a security
         problem as an issue: even in a private repository, issues are visible to every licensee.
-        Email `security@burakov.net` instead, as described in the plugin's `SECURITY.md`.
+        Email `support@burakov.net` instead, as described in the plugin's `SECURITY.md`.
     </Accordion>
 </AccordionGroup>
 
@@ -40,9 +40,10 @@ mode: "wide"
 
 <AccordionGroup>
     <Accordion title="Which versions does RingKit support?">
-        **Capacitor 8** and iOS 15+. The Android library builds with the default `minSdkVersion` 24,
-        and calls run on Android 8.0+ (API 26). On older Android, web and desktop `isAvailable()`
-        returns `false`, so keep in-app ringing there.
+        **Capacitor 9** with RingKit 9.x (iOS 16+) and **Capacitor 8** with RingKit 8.x (iOS 15+).
+        Calls run on Android 8.0+ (API 26), which is also Capacitor 9's minimum. On Capacitor 8 the
+        Android library builds with its default `minSdkVersion` 24; below Android 8.0, and on web and
+        desktop, `isAvailable()` returns `false`, so keep in-app ringing there.
     </Accordion>
     <Accordion title="Do I need Firebase / a specific push provider?">
         No. RingKit produces the VoIP token and consumes the push, but your backend sends it. On iOS
@@ -70,7 +71,7 @@ mode: "wide"
         `getReliabilityInfo().notificationsEnabled`.
     </Accordion>
     <Accordion title="The call shows as a banner instead of a full screen">
-        While the phone is unlocked and in use this is normal Android behaviour. On a locked phone
+        While someone is using the phone and it isn't locked, this is normal Android behaviour. On a locked phone
         with Android 14+, check `fullScreenIntentAllowed` and offer
         `openFullScreenIntentSettings()`.
     </Accordion>

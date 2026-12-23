@@ -16,11 +16,12 @@ import { RingKit } from '@nickbur/ringkit';
 |--------|-------------|
 | `register()` | Register for VoIP pushes and emit `registration`. Call it on every launch, after attaching listeners. It also delivers an answer or end that happened before your JS was listening. |
 | `reportIncomingCall(opts)` | Show an incoming call. `{ callId, handle, hasVideo?, chatId?, avatarUrl? }`. A second report with the same `callId` while it rings is ignored. |
-| `startCall(opts)` | Report an **outgoing** call to CallKit or Telecom. `{ callId, handle, hasVideo?, chatId? }` |
+| `startCall(opts)` | Report an **outgoing** call to CallKit or Telecom. `{ callId, handle, hasVideo?, chatId? }`. Resolves once the OS has started the call, after `callStarted`. |
 | `reportCallConnected({ callId })` | Mark the call connected (required for outgoing calls). |
 | `endCall({ callId })` | End the call or dismiss the ring. Emits no `callEnded`. |
-| `setMuted({ callId, muted })` | Mute or unmute on the CallKit screen (iOS). No-op on Android, where a self-managed call has no system mute, so keep the mute in your media layer. |
-| `setSpeakerphone({ enabled, callId? })` | Switch between loudspeaker and earpiece (in-call audio module). |
+| `setMuted({ callId, muted })` | Mute or unmute on the CallKit screen (iOS). Android has no mute to set for a VoIP call, so keep the mute in your media layer; there an unmute also releases a mute from a headset, car kit or the system, which turns off the system microphone. |
+| `setHeld({ callId, held })` | Hold or resume a call. `callHeld` / `callUnheld` follow. On Android this is how your app resumes a call a cellular call held. |
+| `setSpeakerphone({ enabled, callId? })` | Loudspeaker on, or off it to a connected headset, else the earpiece; a call already off the loudspeaker keeps its route (in-call audio module). |
 | `setProximityMonitoring({ enabled })` | Screen blackout near the ear: iOS proximity monitoring, an Android proximity wake lock (released when the call ends). |
 | `getAudioDevices()` | `{ devices: AudioDevice[]; selectedId: string \| null }` |
 | `setAudioDevice({ deviceId })` | Select earpiece, speaker, Bluetooth or headset. |
@@ -28,7 +29,7 @@ import { RingKit } from '@nickbur/ringkit';
 | `isAvailable()` | `{ available: boolean }`. `true` on iOS and Android 8.0+. |
 | `getReliabilityInfo()` | Android delivery signals: manufacturer, battery exemption, autostart, notifications, full-screen permission. |
 | `openBatteryOptimizationSettings()` | Open the battery optimization settings (Android). |
-| `openAutoStartSettings()` | `{ opened: boolean }`. Open the manufacturer's autostart screen (Android). |
+| `openAutoStartSettings()` | `{ opened: boolean }`. Open the manufacturer's autostart screen, or the app's details screen where no known one opens (Android). |
 | `openFullScreenIntentSettings()` | `{ opened: boolean }`. Open Android 14+'s full-screen switch for your app. `opened` is `false` before Android 14, on iOS and on web. |
 | `removeAllListeners()` | Detach all listeners. |
 
@@ -41,20 +42,25 @@ import { RingKit } from '@nickbur/ringkit';
 |-------|---------|------------|
 | `registration` | `{ token, platform, apsEnvironment? }` | The VoIP token is ready. Register it with your push provider. |
 | `callAnswered` | `{ callId, chatId?, hasVideo? }` | The user answered (call screen, notification, headset, car or watch). Join the call. |
-| `callEnded` | `{ callId, chatId?, hasVideo? }` | The call ended outside your code: decline, hang-up from the call UI, headset or car, ring timeout, cancel push, or a refusal by the OS. |
+| `callEnded` | `{ callId, chatId?, hasVideo? }` | The call ended outside your code: decline, hang-up from the call UI, headset or car, ring timeout (`ringTimeoutMs`), cancel push, or a refusal of an incoming call by the OS. |
 | `callStarted` | `{ callId, chatId?, hasVideo? }` | An outgoing `startCall` was accepted by the OS. |
 | `callMuted` | `{ callId, muted }` | Mute changed outside your code: the CallKit screen on iOS; a Bluetooth headset, car kit or the system on both platforms. On Android it fires only when the system mute changes, never on an audio route change. |
 | `audioSessionActivated` | `{ callId }` | Safe to start media (`getUserMedia` or SFU connect). |
 | `audioSessionDeactivated` | `{ callId }` | Stop media. On iOS it fires after the call has ended and names the call the session was activated for. |
 | `audioSessionError` | `{ callId, context, error }` | Configuring, activating or routing the session failed (non-fatal). |
-| `callHeld` | `{ callId, chatId? }` | The OS or user put the call on hold. Mute outgoing media. |
+| `callHeld` | `{ callId, chatId? }` | The OS, another call or your `setHeld` put the call on hold. Mute outgoing media. |
 | `callUnheld` | `{ callId, chatId? }` | The call was taken off hold. Restore media. |
 | `audioRouteChanged` | `{ callId, route }` | The active route changed (Bluetooth connected, speaker toggled). `route`: `earpiece`, `speaker`, `bluetooth`, `headset` or `unknown`. |
 
-`callAnswered` and `callEnded` are kept until a listener is attached, on both platforms. On Android
-an action taken while the app was closed is also saved, and delivered on `register()` if it is
-younger than `androidPendingActionTtlMs`. When the OS refuses an outgoing call on iOS, the
-`startCall` promise rejects; when it refuses an incoming report, `reportIncomingCall` rejects.
+`callAnswered` and `callEnded` are kept until a listener is attached, on both platforms. On iOS they
+also wait for a web layer that isn't up yet (a killed app woken by a VoIP push, see
+[iOS setup](/ringkit/ios#when-the-app-was-killed)); on Android an action taken while the app was
+closed is saved, and delivered on `register()` if it is younger than `androidPendingActionTtlMs`.
+
+`startCall` rejects, with no event and nothing left in `getActiveCalls()`, when the OS refuses the
+call or its `callId` belongs to a live call, on both platforms; the call can still go on in your
+app without the OS. On iOS `reportIncomingCall` rejects when CallKit refuses the call (Do Not
+Disturb, a blocked caller); Android rings such a call without Telecom instead.
 
 ## Key types
 

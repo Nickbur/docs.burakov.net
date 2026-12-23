@@ -27,8 +27,14 @@ or hide the rows that are the same, different, or on one side only.
   large folder.
 - What `.gitignore` leaves out stays out, and so does the list in Settings, Compare: `node_modules`, `target`,
   `dist`, `build` and `.DS_Store` at first. **left out** shows those rows, faded.
-- The comparison follows the disk. When another program changes a file, the row changes a moment later.
+- The comparison follows the disk. When another program changes a file, the row changes a moment later. **Compare
+  again** reads every file anew.
+- A file or a folder that can't be read says `unreadable`. Nothing in a folder that one side can't read is copied or
+  deleted for the other side.
 - A double click on a file opens the two files side by side; on a file only one side has, it opens that file.
+
+Rows are chosen as in the tree, with a click, Ctrl and Shift, and the same keys go through them: the arrows, Home and End,
+Left and Right for folders, Enter to open a file and Ctrl+A (Cmd+A) for every row shown.
 
 Alt+Right copies the chosen rows to the right, and Alt+Left to the left (Ctrl+Option+Right and Ctrl+Option+Left on
 macOS). **Right like left** and **Left like right** make the whole side the same as the other one. Both ask first and
@@ -86,7 +92,9 @@ same lines in different ways. Changes to different lines merge, so they are both
 ## Save as patch
 
 **Save as patch** writes the difference as a unified diff that `git apply` and `patch` read: of the two files, or of
-every file of the two folders. Files that aren't text are named in it as different.
+every file of the two folders. The lines keep their endings and their encoding, so the patch fits the files as they
+are. Files that aren't text are named in it as different. A file larger than 32 MB is left out, and the notice names
+it; when a file can't be read, no patch is saved.
 
 ## From outside
 

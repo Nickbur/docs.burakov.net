@@ -1,6 +1,6 @@
 ---
 title: "Paint roads as you travel"
-description: "How Fogline turns your movements into painted roads — Start and Pause, road stretches, how positions are matched to roads, and what counts as a road."
+description: "How Fogline turns your movements into painted roads: Start and Pause, road stretches, how positions are matched to roads, and what counts as a road."
 mode: "wide"
 ---
 
@@ -14,23 +14,23 @@ it's on: when you reopen the app, it carries on painting without another tap.
 The road network is divided into **stretches of about 40 metres**. As you move, positions from your phone's GPS
 are matched to the nearest stretch **within 45 metres**, and that stretch is painted.
 
-- When two positions in a row land on the **same road**, the stretches between them are painted too — so a
+- When two positions in a row land on the **same road**, the stretches between them are painted too, so a
     road is filled in continuously even if positions come in a few seconds apart.
 - Driving and walking work the same way, in either direction.
 - Positions with poor GPS accuracy, and the small jumps GPS makes while you're standing still, are ignored.
-- Matching happens on your phone. While the map is open, stretches are painted in as you move. In the
-    background, Fogline keeps your recent positions on the phone and paints them in batches — then deletes them.
+- Matching happens on your phone, as positions arrive, with the map open or in the background. A position is
+    dropped once it's matched: none is stored.
 
 ## What counts as a road
 
-Every kind of mapped road and path counts — streets and highways, but also **footpaths, service roads,
-tracks and steps** — except roads that are proposed, under construction, race tracks and bus-only guideways.
-That's why your coverage can feel low: the footpaths in a park count as much as the main avenue.
+Every kind of mapped road and path counts (streets and highways, but also **footpaths, service roads,
+tracks and steps**), except roads that are proposed, under construction, race tracks and bus-only guideways.
+A footpath in a park counts as much as the main avenue, so your coverage can look low.
 
-## Good to know
+## Where painting can miss
 
-- Fogline paints only where it has **road data** — Kyiv, the Kyiv region and the other regions of Ukraine. See
+- Fogline paints only where it has **road data**: Kyiv, the Kyiv region and the other regions of Ukraine. See
     [Regions & offline maps](/fogline/offline-maps).
-- GPS isn't perfect: drift can occasionally paint a road you only passed near, and riding a train or bus next
+- GPS isn't perfect: drift sometimes paints a road you only passed near, and riding a train or bus next
     to a road can paint it.
 - In a tunnel, the stretches are filled in only if you come out on the same road.

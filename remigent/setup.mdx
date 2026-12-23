@@ -1,39 +1,39 @@
 ---
 title: "Set up a workspace"
-description: "Set up Remigent as a workspace owner — connect git, model keys and compute, add projects, take the onboarding interview, and set the budget."
+description: "Set up Remigent as a workspace owner: connect git, model keys and compute, add projects, take the onboarding interview and set the budget."
 mode: "wide"
 ---
 
-Setting up takes two kinds of work: **forms** for the mechanics (connections, keys, budget) and an **interview** for
-judgment (your vision, taste and priorities). Autonomy stays off until both are done. You can stop at any point and
-resume later — the dashboard shows how far you've got.
+Setting up takes two kinds of work: forms for the mechanics (connections, keys, budget) and an interview about your
+vision, taste and priorities. Autonomy stays off until both are done. You can stop at any point and resume later. The
+dashboard shows how far you've got.
 
 ## 1. Sign in
 
 Open [app.remigent.com](https://app.remigent.com) and sign in with your email and a one-time code. Your workspace is
-created with you as its **Owner** — the account that holds the plan and pays for it.
+created with you as its Owner, the account that holds the plan and pays for it.
 
 ## 2. Connect your git host
 
-In **Connections → Repositories**:
+In **Connections -> Repositories**:
 
 | Host | How it connects |
 | --- | --- |
-| **GitHub** | Install the Remigent app on your account or organization and pick the repositories. It gets narrow, revocable permissions — enough to push branches and open pull requests. |
-| **GitLab.com** | Sign in with GitLab and pick the repositories. GitLab has no narrower permission that lets an app open merge requests, so it asks for the `api` scope (plus `read_user`, to know whose account it is). You can revoke it at any time in GitLab under **User settings → Applications**. |
-| **Self-hosted GitLab, Gitea, any other server** | A service-account token for pull requests, plus a deploy key for git over SSH. |
+| GitHub | Install the Remigent app on your account or organization and pick the repositories. Its permissions are narrow and revocable: enough to push branches and open pull requests. |
+| GitLab.com | Sign in with GitLab and pick the repositories. GitLab has no narrower permission that lets an app open merge requests, so it asks for the `api` scope (plus `read_user`, to know whose account it is). You can revoke it at any time in GitLab under **User settings -> Applications**. |
+| Self-hosted GitLab, Gitea, any other server | A service-account token for pull requests, plus a deploy key for git over SSH. |
 
 Remigent never asks for a broad personal access token. With a [self-hosted runner](/remigent/self-hosted-runner), the
 token and deploy key for any host other than the GitHub app stay in the runner's own configuration instead. Your
-**14-day Studio trial** starts when you connect your first git account — one trial per git account and per burakov
+14-day Studio trial starts when you connect your first git host. There is one trial per git account and one per burakov
 account; see [Pricing](/remigent/pricing).
 
 ## 3. Choose where code runs
 
-Your code always runs on **your** compute. The **Owner** picks the mode in **Settings → Where the work runs**:
+Your code always runs on your compute. The Owner picks the mode in **Settings -> Where the work runs**:
 
-- **Managed** — in **Connections → Compute**, add your **E2B**, **Daytona** or **Modal** API key;
-- **Self-hosted** — in **Connections → Compute**, enroll a **self-hosted runner**.
+- Managed: in **Connections -> Compute**, add your E2B, Daytona or Modal API key.
+- Self-host: in **Connections -> Compute**, enroll a self-hosted runner.
 
 See [Compute & sandboxes](/remigent/compute).
 
@@ -42,35 +42,35 @@ See [Compute & sandboxes](/remigent/compute).
 Remigent runs only on open-weight models. Bring your OpenRouter key, an OpenAI-compatible server on your own hardware
 that serves the models the dashboard lists, or both. Where they go depends on the mode:
 
-- **Managed** — add it in **Connections → Models**; it's kept encrypted in Remigent's vault;
-- **Self-hosted** — put it in the runner's configuration (`REMIGENT_PROVIDERS`); it never reaches Remigent. See
+- Managed: add them in **Connections -> Models**. You enter the key in the same form that adds the connection, it is
+    kept encrypted in Remigent's vault, and removing the connection deletes it.
+- Self-host: put them in the runner's configuration (`REMIGENT_PROVIDERS`). They never reach Remigent. See
     [Self-hosted runner](/remigent/self-hosted-runner#models).
 
-Remigent selects the models itself — there is nothing to choose. When you add your own server, the dashboard shows the
-models it needs to serve; if it doesn't serve all of them, connect OpenRouter too. See [Open-weight models](/remigent/your-own-models).
+Remigent selects the models itself. When you add your own server, the dashboard shows the models it needs to serve; if
+it doesn't serve all of them, connect OpenRouter too. See [Open-weight models](/remigent/your-own-models).
 
 ## 5. Add projects
 
-A **project** is one product, made of one or more repositories. In **Projects**, choose **Add project** and pick its
+A project is one product, made of one or more repositories. In **Projects**, choose **Add project** and pick its
 repositories.
 When one repository holds several products, give each project the paths it owns; paths no project claims are treated
-as your **shared platform**. See [Projects & your fleet](/remigent/projects-and-fleet).
+as your shared platform. See [Projects & your fleet](/remigent/projects-and-fleet).
 
 ## 6. Take the onboarding interview
 
-Remigent studies each repository first — its code, dependencies, tests and docs — then interviews you, one question at
-a time, each with a recommended answer you can accept or change:
+Remigent studies each repository first (its code, dependencies, tests and docs), then interviews you, one question at
+a time, each with a recommended answer you can accept or change. The questions cover:
 
-- your **product vision**, invariants, taste and priorities — this becomes the **constitution**;
+- your product vision, invariants, taste and priorities, which become the constitution;
 - how you commit and name branches;
-- each repository's **verification recipe** — how to build, test and run it (see
-    [Verification recipe](/remigent/recipe));
-- which **expert profiles** may work on what (for example "anything touching auth also gets a security review");
-- which documentation Remigent keeps true as **living docs** — an FAQ, help pages, the UI copy, a changelog, a public
-    docs site. Each is either kept to **what is built** or describes **the finished product** ahead of the build;
-- how strict to be about **tests with every code change** — expected, or required.
+- each repository's [verification recipe](/remigent/recipe), which says how to build, test and run it;
+- which expert profiles may work on what (for example "anything touching auth also gets a security review");
+- which documentation Remigent keeps true as living docs: an FAQ, help pages, the UI copy, a changelog, a public
+    docs site. Each is either kept to what is built or describes the finished product ahead of the build;
+- whether tests with every code change are expected or required.
 
-Beside the interview, **practice packs** offer ready sets of proven rules — *strict tests*, *multi-repo product*,
+Beside the interview, practice packs offer ready sets of rules: *strict tests*, *multi-repo product*,
 *one reference mechanism*, *living docs*, *clean structure*. Adopt a whole pack in one choice or pick its entries;
 each one you adopt becomes a confirmed rule like any other answer.
 
@@ -81,20 +81,18 @@ it.
 
 | Setting | Where | Default |
 | --- | --- | --- |
-| **Monthly spending cap** | **Budget** | — (required) |
-| **Daily attention budget** | **Settings** | 30 min a day |
-| **Commit authorship** | **Settings** | `remigent[bot]` |
-| **Language of plans and pull requests** — for the constitution, pull requests and commits | **Settings** | English |
-| **Observation after merge** | **Constitution** → budgets | 72 hours |
-| **Notifications** — your own channels | the **Notifications** page (the bell); workspace defaults in **Settings** | in-app and email |
+| Monthly spending cap | **Budget** | required, no default |
+| Daily attention budget | **Settings** | 30 min a day |
+| Commit authorship | **Settings** | `remigent[bot]` |
+| Language of plans and pull requests (also used for the constitution and commits) | **Settings** | English |
+| Observation after merge | **Constitution**, in budgets | 72 hours |
+| Notifications, your own channels | the **Notifications** page (the bell); workspace defaults in **Settings** | in-app and email |
 
 ## 8. Autonomy switches on
 
 Once the constitution is confirmed and the budget is set, Remigent starts working. Its first pull request in each
-repository adds a `.remigent/` directory — the constitution's read-only copy and the recipe — for you to review and
+repository adds a `.remigent/` directory with the constitution's read-only copy and the recipe, for you to review and
 merge like any other change.
 
-## Next
-
-- Connect error tracking, store reviews and support — see [Connect channels](/remigent/channels).
-- Invite your team — see [Team & permissions](/remigent/team-and-permissions).
+You can then [connect error tracking, store reviews and support](/remigent/channels) and
+[invite your team](/remigent/team-and-permissions).

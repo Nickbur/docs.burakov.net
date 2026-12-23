@@ -4,65 +4,64 @@ description: "The GitHub Actions pipeline that builds and deploys the web app an
 mode: "wide"
 ---
 
-The app ships with a GitHub Actions workflow, `.github/workflows/deploy.yml` in `shipwide_app`.
-It runs the same `npm run build` you run locally — Prettier and ESLint checks, type-check, unit
-tests, then the build — so nothing reaches production that wouldn't pass on your machine.
+The app ships with a GitHub Actions workflow, `.github/workflows/deploy.yml` in `shipwide_app`. It builds with the
+production settings (`env/env.prod`) and runs the same `npm run build` you run locally: Prettier and ESLint checks,
+type-check, unit tests, then the build. Nothing reaches production that wouldn't pass on your machine.
 
 ## What runs when
 
 | Job | Runs on | Trigger | Output |
 |-----|---------|---------|--------|
-| **Build Web** | Ubuntu | Every push to `main`, and manual runs | The web/PWA build (`dist/`, kept as the `web-dist` artifact for 7 days), then deployed to your server |
-| **Build Android** | Ubuntu (JDK 21) | Manual runs (**Run workflow**) | A release APK (`android-apk` artifact) |
+| **Build Web** | Ubuntu | Every push to `main`, and manual runs | The web/PWA build (`dist/`, kept as the `web-dist` artifact for 7 days), copied to your server when a deploy target is set |
+| **Build Android** | Ubuntu (JDK 21) | Manual runs (**Run workflow**) | A release APK (`android-apk` artifact), signed when your upload key is set |
 | **Build Desktop (Tauri)** | macOS, Windows, Linux | Manual runs (**Run workflow**) | `.dmg`, `.msi` / `.exe`, `.AppImage` / `.deb` bundles (`tauri-<os>` artifacts) |
 
-All jobs use Node 24. Manual runs start from the repository's **Actions** tab → **Build & Deploy**
-→ **Run workflow**.
+All jobs use Node 24. Manual runs start from the repository's **Actions** tab, **Build & Deploy**, **Run workflow**.
 
-## Secrets and variables
+## Settings and secrets
 
-Set these under the repository's **Settings → Secrets and variables → Actions**. `VITE_*` values
-are inlined into the build, so only public values belong in them — see
-[Configuration](/shipwide/configuration).
+Every job first runs `npm run switch_to_prod`, so the build takes its settings from `env/env.prod`: the client id,
+store and legal links, app links. Fill that file in for your app. A value still left as `REPLACE_ME_*` switches its
+feature off rather than shipping a placeholder.
 
-| Name | Kind | Used for |
-|------|------|----------|
-| `VITE_BACKEND_URL` | Secret | Your production API — every job |
-| `VITE_APP_NAME` | Variable | The app's local namespace (defaults to `shipwide`) — every job |
-| `VITE_SENTRY_DSN` | Secret | Error tracking in the web build (optional) |
-| `VITE_ONESIGNAL_APP_ID` | Secret | Push in the web build (optional) |
-| `VITE_GOOGLE_CLIENT_ID` | Secret | Google sign-in in the web build (optional) |
-| `DEPLOY_HOST` · `DEPLOY_USER` · `DEPLOY_KEY` · `DEPLOY_PATH` | Secrets | Where the web build is deployed |
+The values below come from the repository's **Settings, Secrets and variables, Actions** and take precedence over
+`env/env.prod`. `VITE_*` values are inlined into the build, so only public values belong in them (see
+[Configuration](/shipwide/configuration)).
+
+| Name | Used for |
+|------|----------|
+| `VITE_BACKEND_URL` | Your production API, in every job |
+| `VITE_SENTRY_DSN` | Error tracking in the web build (optional) |
+| `VITE_ONESIGNAL_APP_ID` | Push in the web build (optional) |
+| `VITE_GOOGLE_CLIENT_ID` | Google sign-in in the web build (optional) |
+| `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_KEY`, `DEPLOY_PATH` | Where the web build is copied |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Signing the Android APK (optional) |
 
 ## Deploying the web build
 
-After a successful build, the web job copies `dist/` to your server over SSH — `DEPLOY_HOST` and
-`DEPLOY_USER` with the private key in `DEPLOY_KEY`, into `DEPLOY_PATH`. Serve that folder as a
-static site; its origin must be in the API's `CORS_ORIGINS` ([Deployment](/shipwide/deployment)).
-If you host the web app elsewhere (a CDN, Cloudflare Pages, Netlify…), replace the deploy step
-with your host's own action — the build before it stays the same.
+After a successful build, the web job copies `dist/` to your server over SSH: `DEPLOY_HOST` and `DEPLOY_USER`, with the
+private key in `DEPLOY_KEY`, into `DEPLOY_PATH`. Until `DEPLOY_HOST` is set the step is skipped and the build stays
+available as the `web-dist` artifact. Serve the folder as a static site; its origin must be in the API's
+`CORS_ORIGINS` ([Deployment](/shipwide/deployment)). If you host the web app elsewhere (a CDN, Cloudflare Pages,
+Netlify), replace the deploy step with your host's own action; the build before it stays the same.
 
 ## Mobile and desktop builds
 
-- **Android** — the job produces a release APK for testing. It is unsigned unless the signing
-    variables are set (see [Signing a build yourself](#signing-a-build-yourself)); store builds come
-    from Codemagic.
-- **Desktop** — the Tauri job builds on all three operating systems at once and keeps each
-    platform's installers as an artifact.
-- **iOS** — built, signed and uploaded by Codemagic, or archived from Xcode by hand (see
+- **Android**: the job builds a release APK for testing. With the four `ANDROID_*` secrets set (the upload keystore in
+    base64 plus its passwords and alias) the APK is signed; without them it is unsigned and installs only after you
+    sign it. Store builds come from Codemagic.
+- **Desktop**: the Tauri job builds on all three operating systems at once and keeps each platform's installers as an
+    artifact.
+- **iOS**: built, signed and uploaded by Codemagic, or archived from Xcode by hand (see
     [Deployment](/shipwide/deployment)).
 
-<Tip>
-    The workflow builds without a lockfile: the repositories don't commit `package-lock.json`, so
-    every run resolves dependencies fresh and applies each repo's `allowScripts` decisions. See
-    [Install scripts](/shipwide/install-scripts).
-</Tip>
+The workflow builds without a lockfile: the repositories don't commit `package-lock.json`, so every run resolves
+dependencies fresh and applies each repo's `allowScripts` decisions. See [Install scripts](/shipwide/install-scripts).
 
 ## Store releases (Codemagic)
 
-`codemagic.yaml` in `shipwide_app` builds, signs and uploads the mobile apps on
-[Codemagic](https://codemagic.io), which has the macOS machines iOS needs. A version tag starts both
-workflows:
+`codemagic.yaml` in `shipwide_app` builds, signs and uploads the mobile apps on [Codemagic](https://codemagic.io),
+which has the macOS machines iOS needs. A version tag starts both workflows:
 
 ```bash
 git tag v1.2.0 && git push --tags
@@ -73,14 +72,13 @@ git tag v1.2.0 && git push --tags
 | `android-release` | Mac mini M2 | Signed App Bundle (`.aab`) | Google Play, internal testing track |
 | `ios-release` | Mac mini M2 | Signed `.ipa` | App Store Connect, TestFlight |
 
-Each run takes the version from the tag through `npm run bump` (version `1.2.0`, build number
-`10200` — major × 10000 + minor × 100 + patch, so every release needs a new version), runs the full
-`npm run build` with the production env (`npm run switch_to_prod`), then builds the native app.
-Promote a build to production in Play Console and App Store Connect.
+Each run takes the version from the tag through `npm run bump` (version `1.2.0`, build number `10200`: major x 10000 +
+minor x 100 + patch, so every release needs a new version), runs the full `npm run build` with the production env
+(`npm run switch_to_prod`), then builds the native app. Promote a build to production in Play Console and App Store
+Connect.
 
-The file holds nothing app-specific: the Android application ID and the iOS bundle ID come from
-the native projects, everything else from Codemagic settings with fixed names. A fork keeps the file
-unchanged.
+The file holds nothing app-specific: the Android application ID and the iOS bundle ID come from the native projects,
+everything else from Codemagic settings with fixed names. A fork keeps the file unchanged.
 
 ### Codemagic settings
 
@@ -88,34 +86,33 @@ Add the repository as an app in Codemagic, then:
 
 | Setting | Where | What |
 |---------|-------|------|
-| `codemagic` | Integrations → Developer Portal | An App Store Connect API key with the **App Manager** role. Codemagic uses it to create the signing certificate and profiles and to upload builds. |
-| `store_credentials` | Team variable group, shared by all your apps | `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` — the JSON key of a Google Cloud service account invited to Play Console with **Release apps to testing tracks**. `CERTIFICATE_PRIVATE_KEY` — an RSA private key in PEM: Codemagic creates your Apple Distribution certificate from it on the first iOS build and reuses it afterwards. |
-| `app_release` | App variable group | `ANDROID_KEYSTORE` — your upload keystore in base64; `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; `PLAY_DRAFT` — `true` until the app has a published release on Google Play (Play accepts only draft releases before that), then `false`. |
+| `codemagic` | Integrations, Developer Portal | An App Store Connect API key with the **App Manager** role. Codemagic uses it to create the signing certificate and profiles and to upload builds. |
+| `store_credentials` | Team variable group, shared by all your apps | `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS`: the JSON key of a Google Cloud service account invited to Play Console with **Release apps to testing tracks**. `CERTIFICATE_PRIVATE_KEY`: an RSA private key in PEM; Codemagic creates your Apple Distribution certificate from it on the first iOS build and reuses it afterwards. |
+| `app_release` | App variable group | `ANDROID_KEYSTORE`: your upload keystore in base64; `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; `PLAY_DRAFT`: `true` until the app has a published release on Google Play (Play accepts only draft releases before that), then `false`. |
 
-Mark every variable **Secure**. Create the keys once and keep offline copies — a lost upload key
-means a reset request to Google:
+Mark every variable **Secure**. Create the keys once and keep offline copies: a lost upload key means a reset request
+to Google. Keys and certificates never go into the repository (`.gitignore` excludes `*.jks`, `*.keystore`, `*.p8`,
+`*.p12`, `*.mobileprovision`).
 
 ```bash
 keytool -genkeypair -keystore upload.p12 -storetype PKCS12 -alias upload -keyalg RSA -keysize 2048 -validity 10000
-base64 < upload.p12 | tr -d '\n'   # → ANDROID_KEYSTORE
-ssh-keygen -t rsa -b 2048 -m PEM -f cert_key -q -N ""   # cert_key → CERTIFICATE_PRIVATE_KEY
+base64 < upload.p12 | tr -d '\n'   # -> ANDROID_KEYSTORE
+ssh-keygen -t rsa -b 2048 -m PEM -f cert_key -q -N ""   # cert_key -> CERTIFICATE_PRIVATE_KEY
 ```
 
 <Note>
-    Google Play accepts API uploads only for an app that already has a build. Upload the first
-    `.aab` by hand in Play Console (build it as below) — this also enrolls the app in Play App
-    Signing with your upload key. On the iOS side, create the app record in App Store Connect before
-    the first tag.
+    Google Play accepts API uploads only for an app that already has a build. Upload the first `.aab` by hand in Play
+    Console (build it as below); this also enrolls the app in Play App Signing with your upload key. On the iOS side,
+    create the app record in App Store Connect before the first tag.
 </Note>
 
 ### Signing a build yourself
 
-`android/app/build.gradle` signs release builds when these variables are set, and leaves them
-unsigned otherwise:
+`android/app/build.gradle` signs release builds when these variables are set, and leaves them unsigned otherwise:
 
 ```bash
 npm run switch_to_prod && npm run build
 cd android
-ANDROID_KEYSTORE_PATH="$PWD/../upload.p12" ANDROID_KEYSTORE_PASSWORD=… ANDROID_KEY_ALIAS=upload ANDROID_KEY_PASSWORD=… \
-    ./gradlew bundleRelease   # → app/build/outputs/bundle/release/app-release.aab
+ANDROID_KEYSTORE_PATH="$PWD/../upload.p12" ANDROID_KEYSTORE_PASSWORD=... ANDROID_KEY_ALIAS=upload ANDROID_KEY_PASSWORD=... \
+    ./gradlew bundleRelease   # -> app/build/outputs/bundle/release/app-release.aab
 ```

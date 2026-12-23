@@ -8,10 +8,10 @@ RingKit is not a drop-in replacement, so migrating means rewriting your call wir
 RingKit's type definitions (`dist/esm/definitions.d.ts` in the package) and the
 [API reference](/ringkit/api).
 
-## From `@capgo/capacitor-callkit-voip` or a community fork
+## From an older CallKit VoIP plugin
 
-These plugins registered for VoIP and reported the call from native on push, so the concepts map
-directly:
+`capacitor-callkit-voip`, `capacitor-plugin-callkit-voip` and their forks registered for VoIP and
+reported the call from native on push, so the concepts map directly:
 
 | Old concept | RingKit |
 |-------------|---------|
@@ -20,15 +20,15 @@ directly:
 | Incoming call reported from native on push | Same on iOS (RingKit's own PushKit delegate). On Android RingKit rings with its own call screen and registers the call with Telecom: declare `RingKitMessagingService` or call `RingKitIncomingCall.present(...)` (see [Android setup](/ringkit/android)) |
 | Answered / ended callbacks | `callAnswered` / `callEnded` events with `{ callId, chatId?, hasVideo? }` |
 | `endCall(...)` | `endCall({ callId })` |
-| (usually none) | `getReliabilityInfo()` + battery, autostart and full-screen helpers, `getActiveCalls()`, `setMuted(...)`, the in-call audio module |
+| (usually none) | `getReliabilityInfo()` + battery, autostart and full-screen helpers, `getActiveCalls()`, `setMuted(...)`, `setHeld(...)`, the in-call audio module |
 
 <Steps>
     <Step title="Swap the package">
         Remove the old plugin, then install RingKit from the private repository your license gives
-        you access to (Capacitor 8):
+        you access to. Its major version is your Capacitor version (`#v8.0.0` for Capacitor 8):
 
         ```bash
-        npm i github:Nickbur/ringkit#v1.0.0
+        npm i github:Nickbur/ringkit#v9.0.0
         npx cap sync
         ```
     </Step>
@@ -55,9 +55,9 @@ directly:
     </Step>
 </Steps>
 
-## From `@capgo/capacitor-incoming-call-kit`
+## From `@capgo/capacitor-incoming-call-kit` or `capacitor-incoming-call-kit`
 
-That plugin gives you the call *screen*; you already wired push yourself. To get the full cycle,
+These plugins give you the call *screen*; you already wired push yourself (at least PushKit on iOS). To get the full cycle,
 replace `showIncomingCall(...)` with RingKit's `register()` + `reportIncomingCall(...)` (or the
 native `present(...)` on Android for the killed-app path), and move your PushKit / FCM token
 handling onto RingKit's `registration` event so RingKit handles the wake from a killed app.

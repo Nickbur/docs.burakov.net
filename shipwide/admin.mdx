@@ -1,13 +1,13 @@
 ---
 title: "Admin"
-description: "shipwide_admin — a Vue 3 SPA operator panel on its own origin, gated behind a network boundary."
+description: "shipwide_admin: a Vue 3 SPA operator panel on its own origin, gated behind a network boundary."
 mode: "wide"
 ---
 
-The operator admin panel — a Vue 3 SPA on its own origin, run against `shipwide_api`. It reads
-every account's data and every support thread, so serve it **separately** from the app and put
+The operator admin panel is a Vue 3 SPA on its own origin, run against `shipwide_api`. It reads
+every account's data and every support thread, so serve it separately from the app and put
 it behind a network gate (Cloudflare Access, IP allowlist). Single-app: no product registry or
-multi-app machinery — the surface is what a single-app operator needs (accounts, sessions,
+multi-app machinery: the surface is what a single-app operator needs (accounts, sessions,
 support tickets, uploads, push, audit, ops).
 
 ## Screens
@@ -16,59 +16,59 @@ Twelve screens, all in the side navigation or one click from it:
 
 | Screen | What you do there |
 |--------|-------------------|
-| **Dashboard** | What the system is doing right now: open tickets, active accounts, new sign-ups today, live sessions, uploads, accounts awaiting purge. |
-| **Accounts** | Search and filter everyone with an account — active or deleted, user or admin. |
-| **Account detail** | One account: profile, second factor, sessions, subscription and entitlements, username history. Make or remove an admin, mark a test/review account, sign it out everywhere, delete, restore or purge it, and [grant a free period](/shipwide/billing#granting-a-free-period). |
-| **Support** | The ticket inbox — filter by status and topic, search by subject. See [Support & tickets](/shipwide/support). |
-| **Ticket** | One thread: reply (the user gets it by email and push), change the status, or delete the ticket. |
-| **Sessions** | Every live session across the app, the website and this panel; revoke any of them. |
-| **Uploads** | Files users uploaded — moderate content and clear out failed or stuck uploads. |
-| **Push** | Send a notification to one account or broadcast it to every subscribed device. |
-| **Audit** | Every change made through the panel, with who made it and what it changed. |
-| **Ops** | API health and the configuration it runs with; run the retention purge by hand. |
-| **Settings** | The app version policy (latest and minimum supported version) — see "App version policy & upgrade gate" in [Backend](/shipwide/backend). |
-| **Your account** | Set up or turn off the second factor (TOTP) for your own sign-in and get new recovery codes. |
+| Dashboard | What the system is doing right now: open tickets, active accounts, new sign-ups today, live sessions, uploads, accounts awaiting purge. |
+| Accounts | Search and filter everyone with an account, active or deleted, user or admin. |
+| Account detail | One account: profile, second factor, sessions, subscription and entitlements, username history. Make or remove an admin, mark a test/review account, sign it out everywhere, delete, restore or purge it, and [grant a free period](/shipwide/billing#granting-a-free-period). |
+| Support | The ticket inbox. Filter by status and topic, search by subject. See [Support & tickets](/shipwide/support). |
+| Ticket | One thread: reply (the user gets it by email and push), change the status, or delete the ticket. |
+| Sessions | Every live session across the app, the website and this panel; revoke any of them. |
+| Uploads | Files users uploaded: open one (from the API), moderate content and clear out unfinished uploads. |
+| Push | Send a notification to one account or broadcast it to every subscribed device. |
+| Audit | Every change made through the panel, with who made it and what it changed. |
+| Ops | API health and the configuration it runs with; run the retention purge by hand (its report names any account kept for the next run). |
+| Settings | The app version policy (latest and minimum supported version). See "App version policy & upgrade gate" in [Backend](/shipwide/backend). |
+| Your account | Set up or turn off the second factor (TOTP) for your own sign-in and get new recovery codes. |
 
 ## Design & i18n
 
-- **Design system is the Shipwide site's** — same tokens/buttons/badges/`<dialog>`/header/footer,
+- Design system is the Shipwide site's: same tokens/buttons/badges/`<dialog>`/header/footer,
     plus an `Admin` mark beside the brand so it's never mistaken for the public site.
-- **Table states** come from one component, `TableState`: a skeleton that appears only after a load
+- Table states come from one component, `TableState`: a skeleton that appears only after a load
     has taken 300 ms, an error with a retry button, and two kinds of empty. With nothing there yet,
     each screen says what will appear; when the filters hide everything, it says so and offers
     "Reset filters", which each list screen wires to its own defaults (`filtered` / `@reset`).
-- **Multilingual (en + ru to start).** Language + theme switch from the header and sign-in
+- Multilingual (en + ru to start). Language + theme switch from the header and sign-in
     screen, both remembered; dates and relative times follow the chosen language.
-- **The language picker scales** to dozens of languages — endonyms, a filter box once there are
+- The language picker scales to dozens of languages: endonyms, a filter box once there are
     more than eight, and a list that scrolls.
-- **Add a language** by dropping `<code>.json` into `src/i18n/locales/` + one line in
+- Add a language by dropping `<code>.json` into `src/i18n/locales/` + one line in
     `src/i18n/locales.ts` (`rtl: true` for RTL). The i18n machinery carries no product text, so a
     new language is just JSON.
-- **Bundles load on demand** — only English (the fallback) is in the main chunk; every other
+- Bundles load on demand. Only English (the fallback) is in the main chunk; every other
     language loads as a separate chunk (`import.meta.glob` + `setLocaleMessage`).
-- **RTL wired** — a `rtl` flag drives `dir`; CSS uses flexbox + logical flow.
+- RTL wired: a `rtl` flag drives `dir`; CSS uses flexbox + logical flow.
 
 ## Quick start
 
 ```bash
 npm install
-npm run switch_to_dev        # env/env.dev → .env (points at localhost:3001)
+npm run switch_to_dev        # env/env.dev -> .env (points at localhost:3001)
 npm run serve                # http://localhost:5176
 ```
 
-Vite inlines `VITE_*` at build time → switch to prod **before** building. The API must allow
+Vite inlines `VITE_*` at build time, so switch to prod before building. The API must allow
 this origin: `ADMIN_URL` in the API env is added to CORS, so `ADMIN_URL` and the port here must
 agree.
 
-**Scripts:** `switch_to_dev|prod` · `serve` (Vite :5176, `strictPort`) · `fix` (Prettier +
-`eslint --fix`) · `build` (the quality gate: Prettier check + ESLint + the [copy and style check](/shipwide/app#copy-and-style-check) + `vue-tsc` + tests → `dist/`) ·
-`setup-https` ([HTTPS in dev](/shipwide/https-dev)) · `license-check` (production-dependency
-licences) · `re-install-deps` (clean reinstall).
+**Scripts:** `switch_to_dev|prod`, `serve` (Vite :5176, `strictPort`), `fix` (Prettier +
+`eslint --fix`), `build` (the quality gate: Prettier check + ESLint + the [copy and style check](/shipwide/app#copy-and-style-check) + `vue-tsc` + tests, then `dist/`),
+`setup-https` ([HTTPS in dev](/shipwide/https-dev)), `license-check` (production-dependency
+licences), `re-install-deps` (clean reinstall).
 
-**Tests:** `*.test.ts` next to the code — unit tests for the API client, token refresh, encrypted
+**Tests:** `*.test.ts` next to the code: unit tests for the API client, token refresh, encrypted
 storage, i18n and stores, and component tests that mount every screen with the network mocked
 (Vitest + `@vue/test-utils` in happy-dom; shared helpers in `src/test/`). `build` measures coverage
-and fails below 80% overall, 90% for `config`, `core`, `i18n`, `modules`, `router` and `stores`, or 80%
+and fails below 80% in total, 90% for `config`, `core`, `i18n`, `modules`, `router` and `stores`, or 80%
 for any single file.
 One file on its own: `npx vitest run <file> --coverage.enabled=false`.
 
@@ -76,81 +76,91 @@ One file on its own: `npx vitest run <file> --coverage.enabled=false`.
 
 The sign-in screen offers only what `GET /v1/admin/auth/methods` reports:
 
-1. **Root credentials** — `ADMIN_LOGIN` + `ADMIN_PASSWORD` (API env). Independent of mail —
-    works when everything else is broken. The password can be plaintext or a `scrypt$…` hash
+1. Root credentials: `ADMIN_LOGIN` + `ADMIN_PASSWORD` (API env). Independent of mail, so it
+    works when everything else is broken. The password can be plaintext or a `scrypt$...` hash
     (`npm run admin:password -- 'pw'` in the API prints one). Per-login lockout plus a per-IP
     rate limit; leave both vars empty to switch this route off.
-2. **Emailed one-time code** — staff-only passwordless route at `/v1/admin/auth/code`. The first
+2. Emailed one-time code: a staff-only passwordless route at `/v1/admin/auth/code`. The first
     admin comes from `ADMIN_EMAILS`: a listed address is made admin (or created) when it signs in.
 
-If TOTP is enrolled, neither route returns a session directly — both hand back a 5-minute
-challenge; a recovery code works in the same box.
+If TOTP is enrolled, neither route returns a session directly. Both hand back a 5-minute
+challenge; a recovery code works in the same box, and the panel then says how many are left.
 
 ### Security model (API side)
 
-- **Short-lived sessions** — both routes land on an admin session (`client_id: admin`): 15-minute
+- Short-lived sessions: both routes land on an admin session (`client_id: admin`): 15-minute
     access and 12-hour refresh by default (`ADMIN_ACCESS_LIFETIME_MINUTES` /
     `ADMIN_REFRESH_LIFETIME_HOURS` in the API env).
-- **TOTP is offered, never forced** — standard RFC 6238 codes, implemented on `node:crypto`. Once
+- TOTP is offered, never forced. Standard RFC 6238 codes, implemented on `node:crypto`. Once
     enrolled on an account (on **Your account**), every sign-in demands it. The secret is encrypted
     at rest (AES-256-GCM under `DATA_ENCRYPTION_KEY`) and bound to its own account row, so it can't
     be moved to another one. Recovery codes are stored hashed, so they still work if that key is
-    ever lost — a TOTP check without the key answers `503 mfa_key_unavailable`.
-- **Roles** are `user` and `admin`. `requireRole` reads the role fresh from the database on every
+    ever lost; a TOTP check without the key answers `503 mfa_key_unavailable`. Setting it up shows a QR code drawn in
+    the panel itself (no outside service sees the secret), the secret with a copy button and an `otpauth:` link for a
+    phone. You get ten recovery codes, each ten letters and digits shown as `ABCDE-FGHJK`, typed in any case, with or
+    without the dash. Each authenticator code works once, a recovery code too, even when two sign-ins race with it.
+    Turning the factor off or renewing the recovery codes takes a current authenticator code or a recovery code, so
+    a lost phone doesn't lock you out: turn the factor off and set it up again on the new one. Five wrong codes lock
+    those actions for 15 minutes, so a stolen panel session can't guess its way to switching the factor off.
+- Roles are `user` and `admin`. `requireRole` reads the role fresh from the database on every
     request, so a demotion takes effect on the next call.
-- **Every change is audited** — each mutating admin action is written to the `admin_audit` table,
-    shown on the **Audit** screen. Reads aren't recorded.
+- Every change is audited: each mutating admin action is written to the `admin_audit` table, shown on the **Audit**
+    screen. Reads aren't recorded. When an account is erased, the trail keeps what was done to it and drops what names
+    the person (its address, ticket subjects, push headings).
+- Destructive actions ask first: a broadcast push, raising the minimum supported version (a version above the
+    latest is refused, here and by the API), revoking a session, signing an account out everywhere, deleting and
+    purging. The panel marks its own session and warns before you revoke it.
 
 ## Architecture
 
 ```
 src/
-├── config/          # everything product-specific, driven by VITE_*
-├── i18n/            # vue-i18n setup + en/ru locale files
-├── core/            # the reusable half — assumes nothing about the product
-│   ├── api/         # axios client, error classification, wire types
-│   ├── auth/        # token pair, refresh coordinator
-│   ├── storage/     # AES-GCM over IndexedDB
-│   ├── ui/          # formatting
-│   └── composables/ # confirm dialog
-├── modules/         # every API call, in one file
-├── stores/          # auth + chrome (Pinia)
-├── components/      # header, footer, dialog, toasts, table pieces
-├── views/           # one per screen
-└── styles/          # the design system, ported from the site
+|-- config/          # everything product-specific, driven by VITE_*
+|-- i18n/            # vue-i18n setup + en/ru locale files
+|-- core/            # the reusable half, assumes nothing about the product
+|   |-- api/         # axios client, error classification, wire types
+|   |-- auth/        # token pair, refresh coordinator
+|   |-- storage/     # AES-GCM over IndexedDB
+|   |-- ui/          # formatting
+|   `-- composables/ # confirm dialog, delayed flag, list state
+|-- modules/         # every API call, in one file
+|-- stores/          # auth + chrome (Pinia)
+|-- components/      # header, footer, dialog, toasts, table pieces
+|-- views/           # one per screen
+`-- styles/          # the design system, ported from the site
 ```
 
-<Note>
-    **`core/` never names the product** — it keeps the reusable half free of assumptions about which
-    API it administers or what the product is called, so you rebrand by editing `.env`, not code.
-    Anything that would be a hardcoded string lives in `src/config/`.
-</Note>
+`core/` never names the product. It keeps the reusable half free of assumptions about which
+API it administers or what the product is called, so you rebrand by editing `.env`. Anything
+that would be a hardcoded string lives in `src/config/`.
 
 ### Pieces that are easy to get wrong
 
-- **One axios instance, not a factory.** Refresh goes through `core/auth/refreshCoordinator.ts`:
+- One axios instance. Refresh goes through `core/auth/refreshCoordinator.ts`:
     one rotation at a time per tab and across tabs (a Web Lock), a pair another tab already rotated
     is adopted instead of spending a stale token, and only a refusal (400/401/403) signs the operator
-    out — once, with one "session expired" notice, however many requests were waiting. A refusal
+    out, once, with one "session expired" notice, however many requests were waiting. A refusal
     signs out that tab only (`auth.dropRefusedSession()`, memory only): the stored session may be a
-    newer one another tab signed in with, so only an explicit sign-out wipes storage. The API
+    newer one another tab signed in with, so only an explicit sign-out wipes storage. A tab whose
+    session is gone from storage (signed out in another tab, even offline, or signed in there as
+    someone else) signs out the same way, without spending its refresh token. The API
     revokes the whole session when one refresh token is presented twice (outside its 2-minute grace
     window for lost responses).
-- **Sessions are DPoP-bound** (`core/auth/dpop.ts`): every request, sign-in included, carries a
+- Sessions are DPoP-bound (`core/auth/dpop.ts`): every request, sign-in included, carries a
     proof signed by a non-exportable key in the browser, shared by its tabs; sign-out forgets the key
     its session was bound to, never one another tab has signed in with since. Token expiry is
     judged by the server's clock (`core/auth/serverClock.ts`, from the `Date` header).
-- **Refresh happens before expiry**, not only on a 401 — admin sessions are short and the panel
+- Refresh happens before expiry as well as on a 401, because admin sessions are short and the panel
     sits open between bursts.
-- **Tokens in an encrypted IndexedDB store** (non-exportable `CryptoKey` + canary), loaded into
+- Tokens in an encrypted IndexedDB store (non-exportable `CryptoKey` + canary), loaded into
     memory before the app mounts. Keeps credentials out of plaintext at rest; not an XSS defence.
-- **The router gate is not a security boundary** — the API authorises every request and re-reads
+- The router gate is not a security boundary. The API authorises every request and re-reads
     the role each time. The gate only stops a dashboard that will never load.
-- **Every `VITE_*` is declared in `src/vite-env.d.ts`** — a typo arrives as `undefined`, not a
+- Every `VITE_*` is declared in `src/vite-env.d.ts`. A typo arrives as `undefined`, not a
     type error.
-- **TypeScript pinned to 6.x, not 7.x** — TS 7 drops the JS `tsc` that `vue-tsc` 3 patches, so
+- TypeScript is pinned to 6.x: TS 7 drops the JS `tsc` that `vue-tsc` 3 patches, so
     `build` throws under TS 7.
-- **i18n in composition mode** — `errors.*` keys mirror the API's error codes; `en`/`ru` are kept
+- i18n runs in composition mode. `errors.*` keys mirror the API's error codes; `en`/`ru` are kept
     at exact key parity.
 
 ## Environment
@@ -159,11 +169,11 @@ src/
 |----------|---------|-------|
 | `VITE_API_URL` | `http://localhost:3001` | The API this panel administers |
 | `VITE_CLIENT_ID` | `admin` | Storage namespace / session label |
-| `VITE_BRAND` | `Shipwide` | Header and footer — set to your product name |
-| `VITE_SITE_URL` | — | Linked from the footer; empty hides the link |
-| `VITE_DOCS_URL` | — | Your documentation, linked from the footer; empty hides the link |
+| `VITE_BRAND` | `Shipwide` | Header and footer; set to your product name |
+| `VITE_SITE_URL` | none | Linked from the footer; empty hides the link |
+| `VITE_DOCS_URL` | none | Your documentation, linked from the footer; empty hides the link |
 
-Vite inlines these at build time → a change means a rebuild (and for Docker, the right
+Vite inlines these at build time, so a change means a rebuild (and for Docker, the right
 `--build-arg`).
 
 ## Deployment
@@ -179,13 +189,13 @@ docker run -p 8080:80 shipwide-admin
 nginx serves the SPA, falls through to `index.html`, caches hashed assets forever / `index.html`
 never, sends `noindex` + `DENY` and a Content-Security-Policy naming the `VITE_API_URL` origin (the
 Dockerfile fills it in; the theme script in `index.html` is allowed by its hash, which
-`src/securityHeaders.test.ts` recomputes — when you edit that script, update the hash in both
+`src/securityHeaders.test.ts` recomputes; when you edit that script, update the hash in both
 `nginx.conf` and `public/_headers`). On a static host that reads `_headers` (Cloudflare Pages, Netlify)
 the same headers come from `public/_headers`: the build writes the `VITE_API_URL` origin into
 `dist/_headers` (`src/build/pagesHeaders.ts`), and `src/headers.test.ts` fails the build when
-`public/_headers` drifts from `nginx.conf` — hashed `/assets/*` files are cached for good there too, and the
+`public/_headers` drifts from `nginx.conf`. Hashed `/assets/*` files are cached for good there too, and the
 build writes `assets/404.html` so a missing one is a 404, not the panel's `index.html`. The build also fails
 when the minified CSS has lost a standard `backdrop-filter` (`src/build/cssOutput.ts`): write `backdrop-filter`
-alone — the minifier adds the prefix older Safari needs. Outside the image: (1) point `ADMIN_URL` in the API env at
-this origin or CORS refuses it; (2) put a **network gate** in front — nothing here needs to be
+alone, and the minifier adds the prefix older Safari needs. Outside the image: (1) point `ADMIN_URL` in the API env at
+this origin or CORS refuses it; (2) put a network gate in front: nothing here needs to be
 publicly reachable.

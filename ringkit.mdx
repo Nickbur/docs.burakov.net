@@ -10,13 +10,14 @@ app, the phone rings with a call screen, and the answer is routed back into your
 | Platform | What RingKit does |
 |----------|-------------------|
 | **iOS** | PushKit (VoIP token) and CallKit, reported from the plugin's own PushKit delegate, so the system call screen appears while the app is terminated |
-| **Android** | A high-priority FCM data message starts RingKit's own call screen with the ringtone. The call is also registered with Telecom as a self-managed call |
+| **Android** | A high-priority FCM data message starts RingKit's own call screen with the ringtone. The call is also registered with Telecom |
 | **Web / desktop** | A safe no-op (`isAvailable()` is `false`), so you keep your in-app ringing |
 
 It works with the push you already send (raw FCM/APNs, OneSignal, SIP, or HMS on Huawei) and
 manages the in-call audio session.
 
-**Requires** Capacitor 8 and iOS 15+. Calls on Android need Android 8.0+ (API 26).
+**Requires** Capacitor 9 (iOS 16+) or Capacitor 8 (iOS 15+), with the RingKit release of the same major
+version. Calls on Android need Android 8.0+ (API 26).
 
 <CardGroup cols={2}>
     <Card title="Quickstart" icon="rocket" href="/ringkit/quickstart">
@@ -49,7 +50,7 @@ manages the in-call audio session.
 
 - The path from a killed app: the VoIP token, the wake push, the call screen, and an answer that
     survives a cold start.
-- On Android, RingKit's own call screen with self-managed Telecom registration, a watchdog for
+- On Android, RingKit's own call screen with Telecom registration, a watchdog for
     calls Telecom never brings up, and shortcuts to the battery, autostart and full-screen
     settings.
 - `raw` and `onesignal` payload presets with dot-path key overrides, so your backend can keep its

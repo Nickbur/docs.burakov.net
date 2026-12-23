@@ -1,17 +1,17 @@
 ---
 title: "FAQ"
-description: "Pricing, models, merging, and the honest edges."
+description: "Questions about pricing, models, merging and the limits of Remigent."
 mode: "wide"
 ---
 
 <AccordionGroup>
     <Accordion title="How do I start?">
-        Sign in at [app.remigent.com](https://app.remigent.com) and connect a git account — that starts a 14-day Studio
+        Sign in at [app.remigent.com](https://app.remigent.com) and connect your git host. That starts a 14-day Studio
         trial with no card, once per git account and per burakov account. See the [Quickstart](/remigent/quickstart).
     </Accordion>
     <Accordion title="Does Remigent merge or deploy on its own?">
-        No. Every change stops at a pull request in your own git host, and merging is always your
-        decision. Deployment is up to your own CI/CD — Remigent never touches production.
+        No. Every change stops at a pull request in your own git host. Remigent merges only what a person accepts in the
+        merge queue, through your git host and within branch protection. It never deploys: that is up to your own CI/CD.
     </Accordion>
     <Accordion title="How is this different from an AI coding assistant?">
         An assistant waits for you to drive it, one prompt at a time, in one repository. Remigent runs a
@@ -24,26 +24,25 @@ mode: "wide"
         your own hardware through any OpenAI-compatible server. See
         [Open-weight models](/remigent/your-own-models).
     </Accordion>
-    <Accordion title="Why not Claude or GPT?">
-        A closed model bought by the token through an API is usually the most expensive way to use it, and its lab can
-        reprice, change or retire it at any time. Remigent's quality comes from being tuned and tested on the models it
-        runs — that only holds on models that can't change underneath it, and that you can also run on your own
-        hardware. See [Open-weight models](/remigent/your-own-models).
+    <Accordion title="Why only open-weight models?">
+        A closed model bought by the token through an API costs more, and its lab can reprice, change or retire it at any
+        time. Remigent is tuned and tested on the models it runs, which holds only for models that can't change
+        underneath it and that you can also run on your own hardware. See [Open-weight models](/remigent/your-own-models).
     </Accordion>
     <Accordion title="What does it cost?">
-        A flat monthly fee by the number of active projects — from Free to Agency — never per token or per
+        A flat monthly fee by the number of active projects, from Free to Agency, never per token or per
         pull request. Model and compute usage is billed to you by your own providers, and a hard monthly
         cap keeps model spend in check. See [Pricing](/remigent/pricing).
     </Accordion>
     <Accordion title="Can my code stay on my own machine?">
-        Yes — run a [self-hosted runner](/remigent/self-hosted-runner). Your source code, its index, the hidden checks,
+        Yes, with a [self-hosted runner](/remigent/self-hosted-runner). Your source code, its index, the hidden checks,
         traces that contain code, model keys and git credentials then never leave your machine. Remigent receives what
         it needs to coordinate the work: job status, plans and summaries (which can name file paths), pull request
         links, cost and usage, decisions and escalations.
     </Accordion>
     <Accordion title="Which languages and stacks are supported?">
         JavaScript/TypeScript (Node, Vue, React, Ionic, Astro), Python, Rust and Go get the full verification.
-        Other stacks — PHP, Java and more — are verified through their builds, tests and behaviour, including the
+        Other stacks, such as PHP and Java, are verified through their builds, tests and behaviour, including the
         running web UI and API where they apply. iOS builds need a self-hosted runner on a Mac. See
         [Verification](/remigent/verification).
     </Accordion>
@@ -57,8 +56,8 @@ mode: "wide"
         signals show a regression, and the defect becomes a permanent check across your fleet.
     </Accordion>
     <Accordion title="Will it keep spending when there's nothing useful to do?">
-        No. Maintenance work runs only while its value is worth its cost and the budget allows — below that
-        line Remigent genuinely stops.
+        No. Maintenance work runs only while its value is worth its cost and the budget allows. Below that line
+        Remigent stops.
     </Accordion>
     <Accordion title="Is my code used to train AI models?">
         Never. See [Security & privacy](/remigent/security-and-privacy).

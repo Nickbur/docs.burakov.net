@@ -1,100 +1,102 @@
 ---
 title: "App"
-description: "shipwide_app — Vue 3 + Ionic + Capacitor + Tauri. One codebase for web, mobile and desktop."
+description: "shipwide_app: Vue 3 + Ionic + Capacitor + Tauri. One codebase for web, mobile and desktop."
 mode: "wide"
 ---
 
-The client half of the kit — Vue 3 + Ionic + Capacitor (iOS/Android) + Tauri (desktop), one
+The client half of the kit: Vue 3 + Ionic + Capacitor (iOS/Android) + Tauri (desktop), one
 codebase across web, mobile and desktop.
 
 ## What you're starting from
 
-Every exported composable, component, api function and type is ready to use — pull it in as
+Every exported composable, component, api function and type is ready to use. Pull it in as
 you need it. The account screens are built and working (profile, sessions, account settings with
-data export and account deletion — see [Account screens](#account-screens)); your product's own
+data export and account deletion, see [Account screens](#account-screens)); your product's own
 screens go on top, and the kit supplies the plumbing behind them.
 
 ## Layout
 
 ```
 src/
-├── composables/use<Feature>.ts   — reusable logic (upload, onesignal, brute-force, sentry, pro gate…)
-├── features/notes/               — the offline-first Notes example (deletable)
-├── views/
-│   ├── pages/_base/              — Login, Logout, Splash
-│   ├── pages/onboarding/         — onboarding incl. username selection
-│   ├── pages/account/, _settings/— account: profile, sessions, account + app settings
-│   └── components/               — ready-made components
-├── services/
-│   ├── networkRequests/api/      — api client: core/ (authenticatedAPI, publicAPI on a shared
-│   │                               httpClient, errorHandler) + one file per area (auth, account, sessions, upload…)
-│   ├── localStorage/             — encrypted storage layer + per-domain helpers
-│   └── offline/                  — offline-first SQLite + sync layer
-├── stores/                       — Pinia (accountStore, systemStore, settingsStore…)
-├── helpers/security/             — token management, JWT utils
-├── router/, i18n/, types/, styles/
+|-- composables/use<Feature>.ts   - reusable logic (upload, onesignal, brute-force, sentry, pro gate...)
+|-- features/notes/               - the offline-first Notes example (deletable)
+|-- views/
+|   |-- pages/_base/              - Login, Logout, Splash
+|   |-- pages/onboarding/         - onboarding incl. username selection
+|   |-- pages/account/, _settings/- account: profile, sessions, account + app settings
+|   `-- components/               - ready-made components
+|-- services/
+|   |-- networkRequests/api/      - api client: core/ (authenticatedAPI, publicAPI on a shared
+|   |                               httpClient, errorHandler) + one file per area (auth, account, sessions, upload...)
+|   |-- localStorage/             - encrypted storage layer + per-domain helpers
+|   `-- offline/                  - offline-first SQLite + sync layer
+|-- stores/                       - Pinia (accountStore, systemStore, settingsStore...)
+|-- helpers/security/             - token management, JWT utils
+|-- router/, i18n/, types/, styles/
 ```
 
-<Warning>
-    **Layering rule:** pages/composables call the **api layer**; they never build request URLs or
-    reimplement requests. (Reimplementing a request is what once let the chunk upload drift onto a
-    stale prefix.)
-</Warning>
+Layering rule: pages and composables call the api layer. They never build request URLs or
+reimplement requests.
 
 ## Shell & navigation
 
-The app shell is three coordinated pieces — **reskin** them, don't recreate them:
+The app shell is three coordinated pieces. Reskin them; don't recreate them.
 
-- **Side menu** (`views/core/SideMenu.vue`) — the drawer: your nav items plus Settings and
+- Side menu (`views/core/SideMenu.vue`) is the drawer: your nav items plus Settings and
     **Log out** (`composables/useLogout.ts`: a confirmation, then pending offline changes are pushed
     and any that are still unsynced are named in a second warning; then `views/pages/_base/Logout.vue`
     runs the logout hooks, ends the session on the server and wipes the device). Use `useLogout()` for
     any other Log out button you add. Documentation, Privacy and Terms live on the About page. On
-    desktop (≥1105px) it docks permanently via `ion-split-pane`.
-- **Bottom tab bar** (`views/core/BottomTabBar.vue`) — a **per-page `<ion-footer>`**: add
+    desktop (1105px and wider) it docks permanently via `ion-split-pane`.
+- Bottom tab bar (`views/core/BottomTabBar.vue`) is a per-page `<ion-footer>`: add
     `<BottomTabBar />` inside each main/section page. It is intentionally NOT a global fixed
-    element — placing it per page lets Ionic manage safe-area, keyboard and the drawer backdrop
+    element. Placing it per page lets Ionic manage safe-area, keyboard and the drawer backdrop
     natively, and it rides page transitions correctly. It hides itself on desktop (the docked side
     menu replaces it).
-- **Back button** (`views/components/BackButton.vue`) — put it in the header of every
-    **sub-page** (`<ion-buttons slot="start"><BackButton /></ion-buttons>`) instead of
+- Back button (`views/components/BackButton.vue`): put it in the header of every
+    sub-page (`<ion-buttons slot="start"><BackButton /></ion-buttons>`) instead of
     `ion-back-button`. It routes through `composables/useGoBack.ts`: a cached native pop when there
-    is history, an instant `root`/`replace` swap when there is not — so the target page never
+    is history, an instant `root`/`replace` swap when there is not, so the target page never
     slide-animates in or re-creates. Without history (a cold start, a deep link) it goes to the page
-    the browser came from, else the section root (`/account/sessions` → `/account`), else
-    `HOME_PATH` (exported from `router/paths.ts` — set it to your app's home): never back into
+    the browser came from, else the section root (`/account/sessions` goes to `/account`), else
+    `HOME_PATH` (exported from `router/paths.ts`, set it to your app's home), never back into
     sign-in, never "back" to the page itself. Main-section pages (bottom-bar destinations) carry no
     back button.
-- **Screen states** (`views/components/ContentPlaceholder.vue`, `ErrorState.vue`,
-    `EmptyStateCTA.vue`, `composables/useDelayedFlag.ts`): every screen that shows data has a
-    loading, an empty and an error state. While the first load runs, show `ContentPlaceholder`
+- Screen states (`views/components/ContentPlaceholder.vue`, `ErrorState.vue`,
+    `LoadNotice.vue`, `EmptyStateCTA.vue`, `composables/useDelayedFlag.ts`): every screen that
+    shows data has a loading, an empty and an error state. While the first load runs, show
+    `ContentPlaceholder`
     behind `useDelayedFlag(loading)`: a load under 300 ms shows nothing, a slower one shows rows
     shaped like the coming content, so the layout doesn't jump. A failed load shows `ErrorState`
     with the screen's own message and a Retry button, never an empty list standing in for the
-    failure. `EmptyStateCTA` is the first-use state. A spinner appears only inside a button while
-    its action runs. Sessions, Support, Subscription, Account and Notes are the worked examples.
+    failure. When loaded content is already on screen and only a refresh or one part of it failed,
+    keep the content and add `LoadNotice` above it, a one-line message with a Retry button.
+    `ContentPlaceholder` draws list rows by default; its `shape` prop also draws `cards`,
+    `bubbles`, a `profile` head or a media `grid`. `EmptyStateCTA` is the first-use state, and its
+    default slot takes a second action such as clearing a filter. A spinner appears only inside a
+    button while its action runs. Sessions, Support, Subscription, Account and Notes are the worked
+    examples. For a long name that must stay on one line, add the `sw-truncate` class and put the
+    full text in `title`.
 
-<Note>
-    **Desktop content width:** padded pages (`<ion-content class="ion-padding">`) cap their inner
-    content to a centered column above 768px so it doesn't stretch edge-to-edge; drop
-    `.ion-padding` (or override the rule in `styles/core/app.scss`) to go full-width.
-</Note>
+Desktop content width: padded pages (`<ion-content class="ion-padding">`) cap their inner
+content to a centered column above 768px so it doesn't stretch edge-to-edge. Drop
+`.ion-padding` (or override the rule in `styles/core/app.scss`) to go full-width.
 
-**System bars follow the app theme** (`helpers/systemBars.ts`, run on every theme apply):
-status/navigation bar icons match the **app's** theme on iOS and Android — not the OS one, since
+System bars follow the app theme (`helpers/systemBars.ts`, run on every theme apply):
+status/navigation bar icons match the app's theme on iOS and Android (not the OS one), since
 Settings can force Light/Dark. On Android the status bar is painted with the header colour
-(Ionic's `--ion-toolbar-background`, laid over the page if translucent — set
+(Ionic's `--ion-toolbar-background`, laid over the page if translucent; set
 `--sw-header-background` if your header is painted some other way) and the navigation bar with the
 tab bar's surface, `--sw-tab-bar-background` (defaults to `--sw-surface`; override it to reskin
 both); on the web the `theme-color` meta follows too.
 
 <Warning>
     Android edge-to-edge is owned by `@capawesome/capacitor-android-edge-to-edge-support`, which
-    requires `SystemBars.insetsHandling: "disable"` in `capacitor.config.ts`. Keep it — otherwise
+    requires `SystemBars.insetsHandling: "disable"` in `capacitor.config.ts`. Keep it, otherwise
     Capacitor pads the web view itself and the bars fall back to the OS window colour.
 </Warning>
 
-**Keyboard on Android.** With edge-to-edge (enforced from Android 15) the system no longer shrinks
+With edge-to-edge (enforced from Android 15) the system no longer shrinks
 the window for the on-screen keyboard. `helpers/keyboardInset.ts` (started in `main.ts`) mirrors the
 keyboard height into `--keyboard-inset` and scrolls the focused field into view. The `:root ion-app`
 rule in `styles/core/app.scss` takes that as its bottom offset, so pages, footers and overlays stay
@@ -103,17 +105,22 @@ pieces when you restyle the shell.
 
 ## Sign-in flow
 
-Passwordless only — sign-in and sign-up are the same act. `views/pages/_base/Login.vue` is the
+Passwordless only: sign-in and sign-up are the same act. `views/pages/_base/Login.vue` is the
 single entry point:
 
-1. The user enters an email and gets a six-digit code (or picks **Google** / **Apple**).
+1. The user enters an email and gets a six-digit code (Enter sends it), or picks Google (web, Android, iOS; the
+    desktop app has the email code only) or Apple (iOS). Closing the Google or Apple sheet is not an error.
 2. A valid code signs them in; an unknown address gets an account on the spot. The code field
     opens the number pad, takes six digits and submits on Enter; a shorter code is turned back
     on the device without a request (and isn't counted as a wrong code).
-3. A sign-in — code, Google or Apple — that lands on an account pending deletion
-    (`deletion_pending`) makes the screen offer to **restore** it, then signs in. One handler in
+3. A sign-in (code, Google or Apple) that lands on an account pending deletion
+    (`deletion_pending`) makes the screen offer to restore it, then signs in. One handler in
     `accountStore` reads every sign-in answer, so a reply without a session is a failed sign-in,
-    never a signed-in screen without tokens.
+    never a signed-in screen without tokens. The link in the "account deleted" email (`/account/restore?token=...`)
+    opens this screen, which asks once and restores the account and signs it in the same way. The link works only for
+    the deletion it was sent for. A different account than
+    the one the app last held signs in onto a clean account store: nothing of the previous one (its device list, its
+    last page) shows.
 4. With `VITE_ENABLE_ONBOARDING='true'`, a fresh sign-in goes through onboarding. It holds only
     real steps: an offer to allow notifications (left out when they already are, or when the build has no
     push), then the
@@ -122,12 +129,12 @@ single entry point:
 
 Five wrong codes for one address lock it out on that device for five minutes
 (`composables/useBruteForceProtection.ts`, keyed by the trimmed, lower-cased address). Only a code
-the server rejects counts — a lost connection, a rate limit or a server error never locks anyone
+the server rejects counts: a lost connection, a rate limit or a server error never locks anyone
 out, and neither does asking for a code. A mistyped code keeps the code step (the field clears and
 the same emailed code can still be entered); an expired or burned code goes back to the email step
 for a new one. A failed sign-in names the server's code when there is a
 message for it (`login.error.<code>`), else says "too many requests", "server error" or "no
-connection" by what happened — "no connection" only for a real network failure: a refused request
+connection" by what happened ("no connection" only for a real network failure): a refused request
 for a code without its own message says "Couldn't send the code" (`send_code_failed`), and a code the
 server accepted but couldn't finish signing in with (`user_creation_failed`, `session_creation_failed`,
 `already_exists`) goes back to the email step with "Sign-in didn't finish. Request a new code."
@@ -137,10 +144,10 @@ says why (`helpers/security/signOutNotice.ts`): signed out on another device (`s
 account no longer exists (`account_gone`), the session expired, or a generic "session ended". Under the form, a line says that continuing accepts the Terms of
 Service and the Privacy Policy, each a link to `VITE_LEGAL_TERMS_URL` / `VITE_LEGAL_PRIVACY_URL`.
 
-Errors arrive as `{ code, message }` — switch on the code with `extractApiErrorCode()`, never show
+Errors arrive as `{ code, message }`. Switch on the code with `extractApiErrorCode()`, never show
 `message`. It lives in the import-free `services/networkRequests/api/core/apiErrorCode.ts`, so session
 code can read a code without importing the error handler (which re-exports it). Every request follows the shared [wire contract](/shipwide/architecture#shared-wire-contract)
-(`/v1`, camelCase, ISO-8601, UUIDv7) and carries the access token — DPoP-bound (see *DPoP* below);
+(`/v1`, camelCase, ISO-8601, UUIDv7) and carries the access token, DPoP-bound (see DPoP below);
 a `401` refreshes the token pair (with rotation) and retries. The backend side is in [Backend](/shipwide/backend).
 
 ## Support screen
@@ -154,20 +161,20 @@ it. How tickets flow to the admin inbox and back: [Support & tickets](/shipwide/
 
 Three signed-in screens, reached from the side menu's **Account** entry:
 
-- **Profile** — `views/pages/account/Account.vue` (`/account`): the avatar and display name. It edits
+- Profile, `views/pages/account/Account.vue` (`/account`): the avatar and display name. It edits
     the display name, the username (live availability: taken / reserved / invalid) and the avatar.
     A picked image is centre-cropped to a square JPEG on the device and sent to
     `POST /v1/account/avatar`; it can also be removed. It links to sessions, account settings and app
     settings.
-- **Sessions** — `views/pages/account/SessionManagement.vue` (`/account/sessions`): every signed-in
+- Sessions, `views/pages/account/SessionManagement.vue` (`/account/sessions`): every signed-in
     device, with "this device" marked and when each was last active. It can rename a device, sign one
-    out, or sign out all the others. A new sign-in names its session from `app.name` and the device —
-    "My App · iPhone15,2 · iOS 18.1", "My App Web · macOS" (`sessionLabel` in `helpers/clientMeta.ts`).
-- **Account settings** — `views/pages/_settings/AccountSettings.vue` (`/account/settings`):
+    out, or sign out all the others. A new sign-in names its session from `app.name` and the device:
+    "My App - iPhone15,2 - iOS 18.1", "My App Web - macOS" (`sessionLabel` in `helpers/clientMeta.ts`).
+- Account settings, `views/pages/_settings/AccountSettings.vue` (`/account/settings`):
     - email change by code
     - username and member-since
-    - **Export my data**: `GET /v1/account/export`, saved as a JSON file — a download on the web,
-        the share sheet on mobile
+    - **Export my data**: `GET /v1/account/export`, saved as a JSON file (a download on the web,
+        the share sheet on mobile)
     - **Delete account** behind a confirmation, which signs the device out. Signing in again within
         the server's `PURGE_AFTER_DAYS` window offers to restore the account.
 
@@ -175,7 +182,7 @@ An in-app delete-account path and a data export are what the App Store (guidelin
 Google Play's account-deletion policy expect from any app with sign-up, so keep both reachable
 when you reskin these screens. Their copy lives in `src/i18n/locales/*/account.json`.
 
-## Account time zone + language — kept in sync
+## Account time zone and language stay in sync
 
 `accountStore.syncDeviceProfile()` keeps the account's `timezone` on the device's IANA zone
 (`getDeviceTimezone()` in `helpers/ui/dateFormatter.ts`) and its `locale` on the app's UI
@@ -185,28 +192,28 @@ change; a failure just retries on the next one. Every date the app renders uses 
 anything you build server-side (scheduled emails, reminders) can read both from the account. The
 API accepts IANA names only (`Europe/Berlin`); a bare offset is refused.
 
-## Session storage — encrypted, non-exportable key
+## Session storage: encrypted, non-exportable key
 
-`services/localStorage/core/secure_storage.ts` is a transparent **AES-GCM over IndexedDB** layer:
+`services/localStorage/core/secure_storage.ts` is a transparent AES-GCM over IndexedDB layer:
 
-- The key is a **random, non-exportable `CryptoKey`** — never derived from a device fingerprint,
+- The key is a random, non-exportable `CryptoKey`, never derived from a device fingerprint,
     never stored as raw bytes. WebCrypto (authenticated); no `crypto-js`.
-- A **canary** detects a key/data mismatch and resets the store once, cleanly (a reset = a
+- A canary detects a key/data mismatch and resets the store once, cleanly (a reset = a
     sign-out, since only the session lives here).
 - Works in the web build and in the Capacitor / Tauri WebViews.
 
-It keeps tokens out of plaintext at rest. It is **not** an XSS defence, and it does not bind
-anything to the device — a copy of the storage files plus the key's IndexedDB would open it. Device
+It keeps tokens out of plaintext at rest. It is not an XSS defence, and it does not bind
+anything to the device: a copy of the storage files plus the key's IndexedDB would open it. Device
 binding for the session is DPoP (below). An app that keeps long-lived
 secrets here can hand the store a key from the platform keystore (Keychain / Android Keystore) via
-`setStorageKeyProvider` — a small native plugin of your own; the provider must reject, never return
+`setStorageKeyProvider`, a small native plugin of your own; the provider must reject, never return
 nothing, while the keystore is locked, or the store would reset.
 
 ## How the API reaches the session
 
 The API core (`services/networkRequests/api/core/`) imports neither the stores nor the session code:
 the account store calls the API, so either import would close a loop. It talks to the session through
-a small port, `apiSession.ts` — the access token, a refresh ahead of expiry, recovery after a 401 —
+a small port, `apiSession.ts` (the access token, a refresh ahead of expiry, recovery after a 401),
 which `installApiSession()` (`helpers/security/tokenManagement.ts`) plugs in first thing in
 `main.ts`. Until then the port answers as signed out. The server choice it needs lives apart in
 `helpers/apiServer.ts`, which reads only the system store. The same rule keeps `forceSignOut()` off
@@ -214,7 +221,7 @@ the router: `router/index.ts` hands itself over (`provideSignOutRouter`) when it
 `src/test/http.ts` plugs the real session in the same way for every test that runs the real client.
 
 `build` keeps the app free of import cycles: ESLint's `import-x/no-cycle` fails on any import that
-leads back to the file it is in — a lazy `import()` included, since it hides the same dependency (only
+leads back to the file it is in, a lazy `import()` included, since it hides the same dependency (only
 type-only imports don't count). When a lower layer needs something above it, hand it in as above
 instead of importing it. `main.ts` does the same for the offline layer (`provideEntityLoader`), and
 the home path lives in `router/paths.ts` rather than the route table, which lazy-loads every page.
@@ -226,53 +233,65 @@ meant only for lost responses), it revokes the whole session.
 The web build can have several tabs on one stored session, so refreshing goes through
 `helpers/security/refreshCoordinator.ts` (wired to the account store in `tokenManagement.ts`):
 
-- **One refresh at a time** — per tab and across tabs (a Web Lock). A tab that finds the stored pair
+- One refresh at a time, per tab and across tabs (a Web Lock). A tab that finds the stored pair
     already rotated by another tab adopts it instead of spending its own stale token; a
     `BroadcastChannel` tells the other tabs straight away.
-- **Ahead of expiry, and once after a 401** — the access token is refreshed when it has under five
-    minutes left **by the server's clock** (`helpers/security/serverClock.ts` learns the offset from
+- Ahead of expiry, and once after a 401: the access token is refreshed when it has under five
+    minutes left by the server's clock (`helpers/security/serverClock.ts` learns the offset from
     every response's `Date` header, so a device clock that is minutes off changes nothing; at most
     half the token's lifetime, for short-lived tokens); a 401 brings the pair up to date and replays
     the request once. The chunked file upload, which sends its chunks past the API
     client, does the same for every chunk.
-- **Bounded** — a refresh call gives up after 15 s, and a tab waits at most 45 s for another tab's
+- Bounded: a refresh call gives up after 15 s, and a tab waits at most 45 s for another tab's
     refresh, so one stuck tab never blocks the others.
-- **Only a refusal ends the session** (400/401/403 → `/login`), and only once, however many requests
+- Only a refusal ends the session (400/401/403 goes to `/login`), and only once, however many requests
     were waiting on it. Offline, 5xx or 429 keep it.
-- A refused tab never clears a newer session another tab signed in with — saving the stores included:
+- A sign-out in another tab ends it too. A tab whose account is gone from storage (signed out in another
+    tab, even offline, or signed in there as someone else) drops its session without spending its refresh token,
+    so a tab left open can't bring back a session the user signed out of. Where nothing can be stored (no
+    IndexedDB), the empty store isn't read as a sign-out.
+- A refused tab never clears a newer session another tab signed in with, saving the stores included:
     critical state (the session, the offline-cache owner, the lock, screenshot and crash-report flags) is written from a
     tab's memory only when that tab just changed it, so a tab left behind can't overwrite what another tab
     wrote (`stores/plugins/persistPlugin.ts`).
+- Log out reaches every tab. After the wipe the sign-out page tells the app's other open tabs
+    (`helpers/security/signOutBroadcast.ts`): they stop writing their stores and start over signed out, so a tab left
+    open can't store the signed-out account again when it is hidden or closed. A tab that gave the offline database to
+    another one (it shows "open elsewhere") never writes its stores either: what it holds is out of date.
+- Only the app opens the sign-out page. `/out` wipes the device as it opens, so the router guard lets it through only
+    right after one of the app's own sign-outs (Log out, the app lock, account deletion) called `intendSignOut()`
+    (`helpers/security/signOutIntent.ts`). A link to `/out` in an email or on another site lands on `/` and wipes
+    nothing.
 
-Native builds have one WebView, so the cross-tab part simply has nothing to coordinate there.
+Native builds have one WebView, so the cross-tab part has nothing to coordinate there.
 
 Refusals that should never happen in normal use (a reused refresh token, an unknown one, a DPoP key
-mismatch) are reported to Sentry by code — a spike means stolen tokens or a client bug.
+mismatch) are reported to Sentry by code. A spike means stolen tokens or a client bug.
 
-## DPoP — tokens bound to the device
+## DPoP: tokens bound to the device
 
 `helpers/security/dpop.ts` keeps one ECDSA P-256 key per app, created on first use with WebCrypto as
-**non-exportable** and stored in its own IndexedDB database. Every request the app authorizes —
-the API client, the sign-in calls, every upload chunk — gets a fresh proof (method, URL, random id,
+non-exportable and stored in its own IndexedDB database. Every request the app authorizes
+(the API client, the sign-in calls, every upload chunk) gets a fresh proof (method, URL, random id,
 server time and the access token's hash), so a session signed in on this device works only from it.
 Sign-out (and a forced sign-out) forgets the key the session was bound to, so the next sign-in starts
 with a new one. The key is shared by every tab of the web build, so a tab left open never undoes
 another tab's sign-in: it forgets only its own session's key, signs a sign-in or refresh with the key
 stored now, and picks up the new key for a session another tab signed in with. A device that can't
-keep a key (no IndexedDB) simply stays on Bearer. Use `dpop.authorize(method, url, token)` for any
+keep a key (no IndexedDB) stays on Bearer. Use `dpop.authorize(method, url, token)` for any
 request you send past the API client.
 
 ## Cancelling stale requests
 
 `helpers/requestScope.ts` is the one way to drop work nobody waits for any more:
 
-- `useRequestScope()` in a component — `signal` aborts when the page leaves the stack; `latest()`
+- `useRequestScope()` in a component: `signal` aborts when the page leaves the stack; `latest()`
     starts a "latest wins" chain: each `next()` cancels the previous request (open ticket B while A
     still loads, a new username check while the old one runs). After awaiting, check
-    `signal.aborted` before using the result — a cancelled request resolves with nothing.
+    `signal.aborted` before using the result: a cancelled request resolves with nothing.
 - `timeoutSignal(ms)` / `anySignal([...])` instead of `AbortSignal.timeout` / `AbortSignal.any`,
     which iOS 15 lacks.
-- `isCancelled(error)` — a cancellation is never an error to show or report.
+- `isCancelled(error)`: a cancellation is never an error to show or report.
 - Never pass these signals to a token refresh, a sync or a write queue: those are shared, and cut
     short mid-flight their outcome is unknown.
 
@@ -280,35 +299,35 @@ request you send past the API client.
 
 Two small helpers keep every screen asking and failing the same way:
 
-- `helpers/ui/alertDialogs.ts` — `openConfirmAlert({ header, message, confirmText, destructive })`
+- `helpers/ui/alertDialogs.ts`: `openConfirmAlert({ header, message, confirmText, destructive })`
     resolves `true` only when the action is tapped (`destructive` styles it as dangerous, for a delete
     or a sign-out); `openPromptAlert({ header, confirmText, value, placeholder, type, attributes })`
     gives back the trimmed text, or `null` when dismissed. Both offer the shared "Cancel" unless you
     pass `cancelText`. Build your own `alertController` alert only for something richer: three or more
     choices, several fields, a checkbox, or a button that keeps the alert open.
-- `helpers/bestEffort.ts` — `bestEffort(promise, context, { fallback, report })` for work whose
+- `helpers/bestEffort.ts`: `bestEffort(promise, context, { fallback, report })` for work whose
     failure must not stop the caller (a cache write, a prefetch, a cleanup). Instead of a silent
     `.catch(() => {})` it resolves to `fallback` and leaves a trace: the console in development, a
     Sentry breadcrumb in production (no event of its own, so an offline burst costs no quota).
-    `report: true` sends a full Sentry event — for a failure that matters on its own. For a `try`
+    `report: true` sends a full Sentry event, for a failure that matters on its own. For a `try`
     around several steps, call `traceFailure(error, context, { report })` from the `catch` instead:
     the same trace, and the caller keeps its own fallback. An empty `catch {}` is left only where
-    nothing failed — a capability check, a parse with a fallback, closing what may already be
-    closed. ESLint holds the line: a silent `.catch(() => …)` in `src/` (tests aside) fails `build`;
+    nothing failed: a capability check, a parse with a fallback, closing what may already be
+    closed. ESLint holds the line: a silent `.catch(() => ...)` in `src/` (tests aside) fails `build`;
     a deliberate one carries `// eslint-disable-next-line no-restricted-syntax -- <why>`. The same rule
     rejects `x as unknown as T` in `src/` (tests aside): fix the types, or keep it with a reason the same way.
 
 More shared helpers for screens you add:
 
-- `composables/useUnsavedChangesGuard.ts` — `useUnsavedChangesGuard({ dirty, save, discard })`: leaving a page
+- `composables/useUnsavedChangesGuard.ts`: with `useUnsavedChangesGuard({ dirty, save, discard })`, leaving a page
     over unsaved edits asks Save / Discard / Keep editing (texts in `app.unsaved.*`).
-- `helpers/ui/localeFormat.ts` — dates, ranges, numbers, file sizes, byte rates and durations in the
-    **app's** language, not the device's (`formatDateIntl`, `formatDateRangeIntl`, `formatNumber`,
+- `helpers/ui/localeFormat.ts`: dates, ranges, numbers, file sizes, byte rates and durations in the
+    app's language, not the device's (`formatDateIntl`, `formatDateRangeIntl`, `formatNumber`,
     `formatFileSize`, `formatByteRate`, `formatDuration`, `dateFnsLocale`).
-- Plurals — `|`-separated forms in every locale; the i18n setup carries the Russian rule (one / few /
-    many), and a four-form message puts "exactly one" first — a phrase without the number ("Every day")
-    — then one / few / many.
-- `helpers/haptics.ts` — `hapticsImpactLight()` / `hapticsImpactMedium()` for a tap's feedback (no-op on web).
+- Plurals: `|`-separated forms in every locale; the i18n setup carries the Russian rule (one / few /
+    many), and a four-form message puts "exactly one" first (a phrase without the number, such as "Every day"),
+    then one / few / many.
+- `helpers/haptics.ts`: `hapticsImpactLight()` / `hapticsImpactMedium()` for a tap's feedback (no-op on web).
 
 A failed API request is logged once, by `logError()` in
 `services/networkRequests/api/core/errorHandler.ts`, as an `Error` named `APIError:<type>` with the
@@ -329,7 +348,7 @@ look machine-written:
 - a font every generator reaches for (Inter, Geist, Space Grotesk, Poppins and others) at the head of a font stack;
 - an `eslint-disable` comment without a `-- <reason>`.
 
-Template phrases such as "not just" or "whether you're" only print a warning: a person decides.
+Template phrases such as "not just" or "whether you're" only print a warning: a person decides. {/* unslop-allow: quotes the phrases the check warns about */}
 
 `unslop.config.json` at the root sets what is scanned: `roots`, `extensions`, `exclude`, `copy` (where the word
 checks apply), `rules` (`false` switches a group off: `characters`, `words`, `constructions`, `css`, `fonts`,
@@ -342,7 +361,7 @@ counts as the character itself. One line is waived by a comment with the reason,
 same or the previous line:
 `// unslop-allow: <reason>`, or `/* ... */` in CSS and `<!-- ... -->` in Markdown and templates.
 
-## After a deploy — open tabs catch up
+## After a deploy, open tabs catch up
 
 A tab still running the previous web build asks for chunks whose hashed names are gone once you deploy.
 `helpers/staleBuildRecovery.ts` (installed in `main.ts`) reloads the page for the fresh build:
@@ -356,26 +375,26 @@ A tab still running the previous web build asks for chunks whose hashed names ar
 - It reports through `log()`, so each reload leaves a trace in Sentry. Native builds carry every
     chunk inside the app, so it only ever fires on the web.
 
-## Privacy & security: app lock, screenshots, crash reports
+## App lock, screenshots and crash reports
 
-Settings → **Privacy & security**. The lock and screenshot switches appear only in the native
+Settings -> **Privacy & security**. The lock and screenshot switches appear only in the native
 builds (iOS / Android); the crash-report switch appears wherever Sentry is configured:
 
-- **Lock with Face ID / fingerprint** — `helpers/security/biometricLock.ts` + `views/core/AppLock.vue`
+- **Lock with Face ID / fingerprint**: `helpers/security/biometricLock.ts` + `views/core/AppLock.vue`
     (`@capgo/capacitor-native-biometric`). A signed-in app with the lock on starts behind a
     full-screen lock and locks again after 5 minutes in the background (`APP_LOCK_AFTER_MS`).
     Turning it on or off needs a successful check. iOS falls back to the device passcode; Android
     accepts enrolled biometrics only. **Log out** on the lock screen is the way out when the check
-    can't pass. It is a gate, not a vault — nothing is stored with the biometric APIs.
+    can't pass. The lock only gates the screen: nothing is stored with the biometric APIs.
     `verifyBiometric(reason)` is exported for your own confirmations (e.g. before a sensitive action).
-- **Block screenshots** — `helpers/security/privacyProtection.ts`
+- **Block screenshots**: `helpers/security/privacyProtection.ts`
     (`@capacitor-community/privacy-screen`): screenshots and screen recordings come out blank and
     the app-switcher preview is hidden. Keep `PrivacyScreen.preventScreenshots: true` in
-    `capacitor.config.ts` — without it iOS hides only the preview, not screenshots.
-- **Send crash reports** — shown only when `VITE_SENTRY_DSN` is set, web included. Off closes the
+    `capacitor.config.ts`. Without it iOS hides only the preview, not screenshots.
+- **Send crash reports**: shown only when `VITE_SENTRY_DSN` is set, web included. Off closes the
     running Sentry client at once and keeps it from starting on later launches (`beforeSend` drops
-    anything in between); on takes effect after a restart. Reports carry only the account's opaque id and time zone — never the username
-    or email (`composables/useSentry.ts`) — and Session Replay masks all text and inputs and blocks
+    anything in between); on takes effect after a restart. Reports carry only the account's opaque id and time zone, never the username
+    or email (`composables/useSentry.ts`), and Session Replay masks all text and inputs and blocks
     media.
 
 All three are `settingsStore` flags written through at once (`fingerprintFaceIdProtection`,
@@ -387,22 +406,22 @@ config is in place: `NSFaceIDUsageDescription` in `Info.plist` (reword it for yo
 ## Push notifications
 
 Push is wired end-to-end: on sign-in the app logs the device into OneSignal under the account's
-id (`user.id`, the OneSignal **External ID**) and out again on sign-out — all from
-`views/core/OneSignalInitializer.vue` — and the server targets that alias, so a push reaches every
+id (`user.id`, the OneSignal External ID) and out again on sign-out (all from
+`views/core/OneSignalInitializer.vue`), and the server targets that alias, so a push reaches every
 device the user is signed in on. The app asks for the OS permission once per sign-in (the persisted
 `onesignalPermissionRequested`, reset on sign-out and account deletion), not on every launch; once
 the user answered "Don't allow", the OS itself doesn't show its prompt again. See
 [Push & VoIP](/shipwide/push).
 
-Settings → **Notifications** controls this device:
+Settings -> **Notifications** controls this device:
 
-- **Notifications on this device** — opts this device in or out of OneSignal
+- **Notifications on this device**: opts this device in or out of OneSignal
     (`useOneSignal().setPushSubscribed`); the switch follows only once OneSignal accepted the change,
     otherwise it snaps back with a message. The choice is the `settingsStore.pushNotifications` flag:
     a device switched off stays opted out after every sign-in and is never prompted.
-- **Permission** — whether the OS lets the app show notifications, with **Allow** while it doesn't
+- **Permission**: whether the OS lets the app show notifications, with **Allow** while it doesn't
     (on iOS / Android a refused permission leads to the system settings).
-- **Send test notification** — a push to the account's devices, which reports whether any was
+- **Send test notification**: a push to the account's devices, which reports whether any was
     reached.
 
 The desktop app and a build without `VITE_ONESIGNAL_APP_ID` show a one-line explanation instead of
@@ -410,18 +429,18 @@ the switch.
 
 ## Offline-first data & self-hosted instances
 
-- **Offline-first data** — `services/offline/` keeps a local SQLite database as the UI's source of
+- Offline-first data: `services/offline/` keeps a local SQLite database as the UI's source of
     truth and syncs it with the API in the background. The **Notes** tab is the worked example.
     See [Offline-first data](/shipwide/offline-sync).
-- **Logout hooks** — `registerLogoutHook(key, ({ wipesLocalData }) => …)` (`helpers/security/logoutHooks.ts`)
+- Logout hooks: `registerLogoutHook(key, ({ wipesLocalData }) => ...)` (`helpers/security/logoutHooks.ts`)
     plugs a feature's own clean-up into every way a session ends: cancel scheduled notifications, stop
     background work, reset an in-memory store. Hooks run side by side, at most 5 s each (on Log out
     before the server sign-out), and a failing hook never holds the sign-out up; `wipesLocalData` is `true` for a Log out, account deletion or a backend switch and `false`
     when the server ended the session (the cache is kept for the same account). Data kept outside SQLite
     that belongs to the account goes with `registerTeardown()` instead (see
     [Offline-first data](/shipwide/offline-sync)).
-- **Self-hosted instance mode** — a user can point the app at another deployment of your backend
-    at runtime, with a URL + access token (sign-in screen → **Connect an instance**, or
+- Self-hosted instance mode: a user can point the app at another deployment of your backend
+    at runtime, with a URL + access token (sign-in screen -> **Connect an instance**, or
     Settings). See [Self-hosted instances](/shipwide/self-host).
 
 ## Quick start
@@ -433,13 +452,13 @@ npm run serve:desktop  # Tauri desktop dev (auto-matches Vite's HTTP/HTTPS schem
 npm run build          # Prettier check + ESLint + the copy and style check + vue-tsc + the build-config type-check (vite.config.ts, src/build/) + tests with a coverage gate (TZ=UTC and a 15 s per-test timeout, pinned in vitest.config.ts) + vite build + cap sync (iOS / Android)
 ```
 
-`npm run switch_to_dev` copies `env/env.dev` → `.env`, which points `VITE_BACKEND_URL` at the local
+`npm run switch_to_dev` copies `env/env.dev` to `.env`, which points `VITE_BACKEND_URL` at the local
 backend (`http://localhost:3001`). Add any new var
-to `src/vite-env.d.ts` too — `vite/client` has an index signature, so a typo is not a type
+to `src/vite-env.d.ts` too: `vite/client` has an index signature, so a typo is not a type
 error, it just reads `undefined`.
 
 <Warning>
-    **WebView debugging follows the build type** — Capacitor's default, so `capacitor.config.ts`
+    WebView debugging follows the build type, Capacitor's default, so `capacitor.config.ts`
     deliberately leaves `webContentsDebuggingEnabled` unset: debug builds (Run from Android Studio /
     Xcode) are inspectable via `chrome://inspect` / Safari Web Inspector, release builds (signed
     bundle / Archive) are not.
@@ -453,31 +472,31 @@ error, it just reads `undefined`.
 
 | Variable | What it does |
 |----------|--------------|
-| `VITE_BACKEND_URL` | API base. **Required.** Resolved through `getAvailableServer()`; a non-local origin is auto-upgraded to HTTPS. `npm run build` stops if it is still a `REPLACE_ME_*` placeholder. |
-| `VITE_BACKEND_FALLBACK` | **Optional** backup API. When set, `getAvailableServer()` health-checks both and fails over to it if the primary is down. Leave empty for a single backend — the failover path stays dormant. |
-| `VITE_APP_NAME` | Namespace prefix for **everything local** (encrypted storage, settings, file cache, tab state, deep-link scheme). Changing it orphans existing local data. |
-| `VITE_OFFLINE_DB_NAME` | Name of the offline SQLite database ([Offline-first data](/shipwide/offline-sync)). Empty → falls back to `VITE_APP_NAME`; the templates set `shipwide`. Changing it after launch orphans the local database, unsynced changes included. |
-| `VITE_APP_VERSION` | Optional release tag your deploy pipeline can bake in for Sentry (e.g. a dated release tag). Unset — as in the templates — reports are filed under the `package.json` version, the one the version bump keeps in step with the native builds. |
+| `VITE_BACKEND_URL` | API base. Required. Resolved through `getAvailableServer()`; a non-local origin is auto-upgraded to HTTPS. `npm run build` stops if it is still a `REPLACE_ME_*` placeholder. |
+| `VITE_BACKEND_FALLBACK` | Optional backup API. When set, `getAvailableServer()` health-checks both and uses the first that answers. The chosen server is dropped as soon as it can't be reached, times out or answers 5xx; GET, PUT and DELETE requests (and the token refresh) are sent once more to the other server, a POST or PATCH never is (no duplicate ticket or reply). With no server answering, the primary is used and the request fails as an ordinary network error. Leave empty for a single backend. |
+| `VITE_APP_NAME` | Namespace prefix for everything local (encrypted storage, settings, file cache, tab state, deep-link scheme). Changing it orphans existing local data. |
+| `VITE_OFFLINE_DB_NAME` | Name of the offline SQLite database ([Offline-first data](/shipwide/offline-sync)). Empty falls back to `VITE_APP_NAME`; the templates set `shipwide`. Changing it after launch orphans the local database, unsynced changes included. |
+| `VITE_APP_VERSION` | Optional release tag your deploy pipeline can bake in for Sentry (e.g. a dated release tag). When unset, as in the templates, reports are filed under the `package.json` version, the one the version bump keeps in step with the native builds. |
 | `VITE_APP_ENV` | `production` switches on `isProduction()` (logging, Sentry). |
-| `VITE_CLIENT_ID` | Which app this is, sent on every sign-in. Must match an entry in the API's `CLIENT_IDS`, or sign-in fails with `unknown_client`. The kit's templates set both to `shipwide` — rename them together. (Left empty, the app sends `app`.) |
+| `VITE_CLIENT_ID` | Which app this is, sent on every sign-in. Must match an entry in the API's `CLIENT_IDS`, or sign-in fails with `unknown_client`. The kit's templates set both to `shipwide`, so rename them together. (Left empty, the app sends `app`.) |
 | `VITE_ENABLE_ONBOARDING` | `'true'` routes a fresh sign-in through onboarding. |
 | `VITE_GOOGLE_CLIENT_ID` | Google sign-in. Optional. |
-| `VITE_GOOGLE_IOS_CLIENT_ID` | Google sign-in on iOS (the iOS OAuth client). Optional — the iOS build offers Google only when it is set; also put its reversed id into the URL types of `ios/App/App/Info.plist` (placeholder `com.googleusercontent.apps.REPLACE-ME`). |
+| `VITE_GOOGLE_IOS_CLIENT_ID` | Google sign-in on iOS (the iOS OAuth client). Optional: the iOS build offers Google only when it is set; also put its reversed id into the URL types of `ios/App/App/Info.plist` (placeholder `com.googleusercontent.apps.REPLACE-ME`). |
 | `VITE_WEB_APP_URL` | The web app's public origin (`https://app.example.com`). Used at build time for the `og:image` link preview (`%VITE_WEB_APP_URL%/og.png` in `index.html`). |
-| `VITE_SENTRY_DSN` | Error tracking. Optional — empty disables Sentry. Users can switch reports off (see **Privacy & security** above). |
-| `VITE_ONESIGNAL_APP_ID` | Push. Optional — empty disables OneSignal. (The REST **key** is a server secret — never a `VITE_*`.) |
-| `VITE_LEGAL_PRIVACY_URL` · `VITE_LEGAL_TERMS_URL` | Privacy / Terms links. Optional — placeholders if unset. |
-| `VITE_DOCS_URL` | Your user guide — the "Documentation" item on the About page. Optional — a placeholder if unset. |
-| `VITE_DEVELOPER_URL` | Your website, shown on About as "Developed by …". Optional — empty hides the row. |
-| `VITE_STORE_IOS_URL` · `VITE_STORE_ANDROID_URL` · `VITE_STORE_WEB_URL` | Store links for the About "Update" button and the "Update required" screen, per platform. Optional. |
-| `VITE_APP_LINK_BASE` | The https address app links start with — your web app's origin or a prefix on another site. Empty = only the app's own scheme. See [Deep links](/shipwide/deep-links). |
-| `VITE_APP_SCHEME` | The app's own URL scheme (`myapp://…`). Optional — defaults to `VITE_APP_NAME`. |
+| `VITE_SENTRY_DSN` | Error tracking. Optional: empty disables Sentry. Users can switch reports off (see **Privacy & security** above). |
+| `VITE_ONESIGNAL_APP_ID` | Push. Optional: empty disables OneSignal. (The REST key is a server secret, never a `VITE_*`.) |
+| `VITE_LEGAL_PRIVACY_URL`, `VITE_LEGAL_TERMS_URL` | Privacy / Terms links. Optional: placeholders if unset. |
+| `VITE_DOCS_URL` | Your user guide, the "Documentation" item on the About page. Optional: a placeholder if unset. |
+| `VITE_DEVELOPER_URL` | Your website, shown on About as "Developed by ...". Optional: empty hides the row. |
+| `VITE_STORE_IOS_URL`, `VITE_STORE_ANDROID_URL`, `VITE_STORE_WEB_URL` | Store links for the About "Update" button and the "Update required" screen, per platform. Optional. |
+| `VITE_APP_LINK_BASE` | The https address app links start with: your web app's origin or a prefix on another site. Empty = only the app's own scheme. See [Deep links](/shipwide/deep-links). |
+| `VITE_APP_SCHEME` | The app's own URL scheme (`myapp://...`). Optional: defaults to `VITE_APP_NAME`. |
 
 The `VITE_REVENUECAT_*` billing variables are covered in [Billing](/shipwide/billing). That's the
-complete list — anything else is unused.
+complete list; anything else is unused.
 
-The optional integrations — Google, Sentry, OneSignal, the legal, docs, developer and store links,
-and the RevenueCat keys — are read through `envSetting()` (`src/helpers/env.ts`): a value that is
+The optional integrations (Google, Sentry, OneSignal, the legal, docs, developer and store links,
+and the RevenueCat keys) are read through `envSetting()` (`src/helpers/env.ts`): a value that is
 still the `env.prod` template's `REPLACE_ME_*` placeholder counts as unset, so the integration
 stays off (no Google button, no push, default legal links) instead of running with a bogus key.
 
@@ -485,55 +504,55 @@ stays off (no Google button, no push, default legal links) instead of running wi
 
 | Target | Requirement |
 |--------|-------------|
-| Both | Node **24.16+** |
-| iOS | Xcode **26+**, deployment target 15. Cap 8 generates an **SPM**-based project (no CocoaPods `.xcworkspace`). |
-| Android | SDK **36** (compile/target 36, min 24), JDK **21** (Android Studio's JBR works), Gradle 8.14.3 / AGP 8.13. |
+| Both | Node 24.16+ |
+| iOS | Xcode 26+, deployment target 15. Cap 8 generates an SPM-based project (no CocoaPods `.xcworkspace`). |
+| Android | SDK 36 (compile/target 36, min 24), JDK 21 (Android Studio's JBR works), Gradle 8.14.3 / AGP 8.13. |
 | Desktop | Rust stable; `src-tauri/icons/` generated from `public/pwa-512.png` via `npx tauri icon`. |
 
 One `npm run build` serves every target: the web/PWA deploy gets pre-compressed `.gz`/`.br`
 assets for the HTTP server, and the last step (`cap sync --inline`) copies the bundle into `ios/`
-and `android/` — open Android Studio / Xcode right after it. Android drops the `.gz`/`.br` copies
+and `android/`, so open Android Studio / Xcode right after it. Android drops the `.gz`/`.br` copies
 at packaging (`ignoreAssetsPattern` in `android/app/build.gradle`; AGP would otherwise fail on
 `app.js` + `app.js.gz` as duplicate assets), iOS carries them unused, and the Tauri desktop build
 (`beforeBuildCommand`) only compiles and skips them (Vite sees Tauri's `TAURI_ENV_PLATFORM`).
 
-The `ios/` and `android/` native projects are **committed** (regenerate with
+The `ios/` and `android/` native projects are committed (regenerate with
 `npx cap add <platform>` only for a clean slate); the desktop app lives in `src-tauri/`.
 
-**Store-ready native config** (adjust it to what your app does):
+Store-ready native config (adjust it to what your app does):
 
-- **Android** — `allowBackup="false"` + `fullBackupContent="false"` + `res/xml/data_extraction_rules.xml`: the
+- **Android**: `allowBackup="false"` + `fullBackupContent="false"` + `res/xml/data_extraction_rules.xml`: the
     account's session and local database never go into Google's cloud backup or a device-to-device transfer.
-- **iOS** — `App.entitlements` with `aps-environment` (push) and Sign in with Apple; `Info.plist` with
+- **iOS**: `App.entitlements` with `aps-environment` (push) and Sign in with Apple; `Info.plist` with
     `ITSAppUsesNonExemptEncryption = false` (set it to `true` if you add your own encryption beyond HTTPS / the OS),
     `CFBundleLocalizations` (en, ru), the remote-notification background mode and the camera usage string;
     per-language permission texts in `en.lproj` / `ru.lproj` `InfoPlist.strings`; and the privacy manifest
     `PrivacyInfo.xcprivacy` (the data the kit collects and the required-reason APIs). Keep the manifest and your
     App Store privacy labels in step with what your app adds.
-- **Desktop CSP** — the Tauri webview's `csp` / `devCsp` in `tauri.conf.json` are generated from the same policy
-    as the web deploy's headers (`src/build/securityHeaders.ts` → `desktopPolicy()`); your own third-party hosts go
-    into `src/build/appSecurity.ts`, and a test fails the build when `tauri.conf.json` drifts from it — paste the
+- **Desktop CSP**: the Tauri webview's `csp` / `devCsp` in `tauri.conf.json` are generated from the same policy
+    as the web deploy's headers (`desktopPolicy()` in `src/build/securityHeaders.ts`); your own third-party hosts go
+    into `src/build/appSecurity.ts`, and a test fails the build when `tauri.conf.json` drifts from it. Paste the
     regenerated policy after changing either file or the env's API origin.
 - **Unknown routes** land on `views/pages/_base/NotFound.vue` (a catch-all route) with a way back home.
 
 `isTauri` in `helpers/platform.ts` tells the desktop shell apart (Capacitor reports it as `web`).
 External links go through `openExternalUrl()` (`helpers/appLinks.ts`), which opens them in the
-system browser everywhere — on desktop through `tauri-plugin-opener` (registered in
+system browser everywhere, on desktop through `tauri-plugin-opener` (registered in
 `src-tauri/src/lib.rs`, allowed in `src-tauri/capabilities/default.json`), since the Tauri WebView
 would swallow `window.open`.
 
-**Scripts:** `serve` (dev server on :8100) · `serve:desktop` (Tauri dev) · `fix` (auto-fix by hand:
-Prettier + `eslint --fix`) · `build` (the full gate: Prettier + ESLint + the copy and style check + vue-tsc + the build-config type-check (`tsc -p
-tsconfig.node.json`) + tests + web build + cap sync) · `license-check` (production-dependency licences) · `bump` (version, across
-`package.json` and every native project) — plus `switch_to_dev` / `switch_to_prod`, `setup-https`
+**Scripts:** `serve` (dev server on :8100), `serve:desktop` (Tauri dev), `fix` (auto-fix by hand:
+Prettier + `eslint --fix`), `build` (the full gate: Prettier + ESLint + the copy and style check + vue-tsc + the build-config type-check (`tsc -p
+tsconfig.node.json`) + tests + web build + cap sync), `license-check` (production-dependency licences), `bump` (version, across
+`package.json` and every native project), plus `switch_to_dev` / `switch_to_prod`, `setup-https`
 ([HTTPS in dev](/shipwide/https-dev)) and `re-install-deps` (clean reinstall).
 
-**Tests:** `*.test.ts` next to the code — unit tests for the API client, token refresh, encrypted
+**Tests:** `*.test.ts` next to the code: unit tests for the API client, token refresh, encrypted
 storage, the offline layer (its real SQL runs on an in-memory SQLite), stores, composables and routing,
 and component tests that mount every screen with the network and native plugins mocked (Vitest +
-`@vue/test-utils` in happy-dom, `fake-indexeddb`; shared helpers in `src/test/` — after `render()`, reach
+`@vue/test-utils` in happy-dom, `fake-indexeddb`; shared helpers in `src/test/`; after `render()`, reach
 stores through the returned `store(useXStore)`, the screen's own Pinia). `build` measures
-coverage and fails below 80% overall, 90% for `composables`, `helpers`, `i18n`, `router`, `services`,
+coverage and fails below 80% in total, 90% for `composables`, `helpers`, `i18n`, `router`, `services`,
 `stores` and the TypeScript in `src/features/`, or 80% for any single file (the copy and style check in
 `scripts/unslop-check.mjs` included: its tests sit next to it as `*.test.mjs`). One file on its own: `npx vitest run <file> --coverage.enabled=false`. Keep the tests when
 you build on the kit: they are the quickest way to see that a change broke a shared mechanic.

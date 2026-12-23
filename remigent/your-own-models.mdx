@@ -1,53 +1,49 @@
 ---
 title: "Open-weight models"
-description: "Remigent runs only on open-weight models — through your own OpenRouter key or on your own hardware."
+description: "Remigent runs only on open-weight models, through your own OpenRouter key or on your own hardware."
 mode: "wide"
 ---
 
-Remigent runs **only on open-weight models**. It doesn't resell tokens: you bring your own access to the models, and
-every call is billed to you at your provider's prices — or runs on hardware you already own.
+Remigent runs only on open-weight models. It doesn't resell tokens: you bring your own access to the models, and
+every call is billed to you at your provider's prices or runs on hardware you already own.
 
 ## Why open weights
 
-- **Selected and tested.** Remigent selects the models it runs on and tests them on real tasks, so its quality and
-  its cost forecasts stay predictable.
-- **Can't be taken back.** A closed model can be repriced, changed or retired overnight. Open weights stay available,
-  so the model your work was tested on stays the same model.
-- **Yours to run.** The same models run through a hosted provider or on your own hardware — nothing locks you to a
-  single lab or a single vendor.
+A closed model can be repriced, changed or retired overnight. Open weights stay available, so the model your work was
+tested on stays the same model. The same models run through a hosted provider or on your own hardware, so you aren't
+tied to one lab or vendor.
 
 ## How the models are chosen
 
-Remigent chooses the models — there is nothing to choose or tune. It picks open-weight models as close as possible to
-the best proprietary ones, and changes them only when a newer one passes the same checks on real tasks.
+Remigent chooses the models and tests them on real tasks, which keeps its quality and cost forecasts predictable. It
+picks open-weight models as close as possible to the best proprietary ones, and changes them only when a newer one
+passes the same checks.
 
 ## Connect the models
 
 | Route | What you bring | Notes |
 |---|---|---|
-| **OpenRouter** | one OpenRouter API key | every model Remigent uses through one key, billed by OpenRouter at its prices |
-| **Your own hardware** | an OpenAI-compatible server — vLLM, SGLang, Ollama or your own — serving the models the dashboard lists | no token bill; the hardware is yours |
+| OpenRouter | one OpenRouter API key | every model Remigent uses through one key, billed by OpenRouter at its prices |
+| Your own hardware | an OpenAI-compatible server (vLLM, SGLang, Ollama or your own) serving the models the dashboard lists | no token bill; the hardware is yours |
 
 You can connect both: work runs on your server where it can, and through OpenRouter otherwise.
-When you add your own server in **Connections → Models**, the dashboard shows the models it needs to serve. Serve them
-at their original precision or higher — a reduced-precision copy is a different model from the one Remigent tested.
+When you add your own server in **Connections -> Models**, the dashboard shows the models it needs to serve. Serve them
+at their original precision or higher, because a reduced-precision copy is a different model from the one Remigent
+tested.
 
 Through OpenRouter, Remigent sends each call only to hosts it has checked serve the model at full quality; you don't
 pick or manage hosts.
 
-<Note>
-    A server on your own network (for example `localhost`) is reachable only from a
-    [self-hosted runner](/remigent/self-hosted-runner). With hosted compute, your server must be reachable from the
-    internet, with its URL and key.
-</Note>
+A server on your own network (for example `localhost`) is reachable only from a
+[self-hosted runner](/remigent/self-hosted-runner). In managed mode, your server must be reachable from the internet,
+with its URL and key.
 
-## Your keys stay protected
+## Where your keys are kept
 
-- **Hosted compute:** your keys are stored encrypted with a key unique to your workspace, decrypted only
-  in memory for the job that needs them, and never logged.
-- **Self-hosted runner:** your keys live only in the runner's configuration on your machine — Remigent
-  never receives them.
-- **Model keys never enter the sandbox** where code runs, so code under test can't read them.
+In managed mode you enter a key in the same form that adds the connection. It is stored encrypted with a key unique to
+your workspace, decrypted only in memory for the job that needs it and never logged, and removing the connection
+deletes it. With a self-hosted runner, your keys live only in the runner's configuration on your machine and Remigent
+never receives them. In both modes model keys never enter the sandbox where code runs.
 
 ## When a model is unavailable
 
@@ -58,9 +54,8 @@ judge's verdicts are the same either way.
 
 ## Your code is never used for training
 
-Remigent never uses your code or data to train models. Fleet memory stays inside your workspace; sharing anonymous
-numbers across customers — today, the average cost of finished work at each level of complexity — is strictly
-opt-in.
+Remigent never uses your code or data to train models. Fleet memory stays inside your workspace. Sharing anonymous
+numbers across customers (the average cost of finished work at each level of complexity) is opt-in.
 
 By default, calls through OpenRouter go only to hosts that keep no copy of your requests. The workspace Owner can
 widen the choice to hosts that may keep or learn from them, in **Settings**.

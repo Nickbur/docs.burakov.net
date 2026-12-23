@@ -7,24 +7,23 @@ mode: "wide"
 A handful of small Capacitor plugins handle incoming calls. This table shows what each one does, so
 you can pick the right tool.
 
-| | **RingKit** | `@capgo/capacitor-incoming-call-kit` | `capacitor-incoming-call-kit` (community) | `@capgo/capacitor-callkit-voip` |
-|---|---|---|---|---|
-| **Status** | Maintained (Capacitor 8) | Maintained | New, solo, 1 star | Abandoned (~3 yrs) |
-| **Platforms** | iOS + Android | iOS + Android | iOS + Android | iOS only |
-| **Wake from a killed app** | Yes: the whole cycle | No: you wire push + wake | Partly: you wire the push transport | Partly: iOS PushKit, unmaintained |
-| **iOS PushKit + CallKit** | Yes: own PushKit delegate | Partly: CallKit UI only | Yes: token + CallKit | Yes (old) |
-| **Android** | Yes: own call screen, self-managed Telecom registration, ringing without Telecom | Partly: full-screen notification | Partly: custom full-screen intent | No |
-| **Android delivery helpers** | Yes | No | No | No |
-| **Provider-agnostic payload** | Yes | No | No | No |
-| **In-call audio session (dead-mic fix)** | Yes | No | No | No |
-| **License** | Commercial (private repo), $99/yr/app | MPL-2.0 (free) | MIT (free) | MIT (free) |
-| **Support** | Private-repo issues (best-effort) | Community | None | None |
+| | **RingKit** | `@capgo/capacitor-incoming-call-kit` | `capacitor-incoming-call-kit` (community) |
+|---|---|---|---|
+| **Status** | Maintained (Capacitor 8 and 9) | Maintained | Solo maintainer, last release February 2025 (Capacitor 6) |
+| **Platforms** | iOS + Android | iOS + Android | iOS + Android |
+| **Wake from a killed app** | Yes: the whole cycle | No: you wire push + wake | Partly: an FCM service on Android; on iOS you register PushKit and pass it the token |
+| **iOS PushKit + CallKit** | Yes: own PushKit registry, started at launch | Partly: CallKit UI only | Partly: CallKit; PushKit is yours |
+| **Android** | Yes: own call screen, Telecom registration (Core-Telecom), ringing without Telecom | Partly: full-screen notification | Partly: custom full-screen activity |
+| **Android delivery helpers** | Yes: battery, autostart, notifications, full-screen | Partly: notification and full-screen checks | Partly: notification and full-screen requests |
+| **Provider-agnostic payload** | Yes | No | No: fixed FCM keys |
+| **In-call audio session** | Yes: set up before CallKit activates it, a "safe to start media" event | No | Partly: sets the category, reports activation |
+| **License** | Commercial (private repo), $99/yr/app | MPL-2.0 (free) | MIT (free) |
+| **Support** | Private-repo issues (best-effort) | Community | Solo maintainer |
 
 The community package is `capacitor-incoming-call-kit` by olarewajuakeemope (a
-`flutter_callkit_incoming`-style port). The iOS-only forks of `@capgo/capacitor-callkit-voip`,
-`kin9aziz/capacitor-plugin-callkit-voip` (npm, last published 2023) and
-`bfinecz/capacitor-callkit-voip` (GitLab, last updated 2021), behave like it and are effectively
-unmaintained.
+`flutter_callkit_incoming`-style port). Two older plugins register PushKit themselves but haven't
+been updated for current Capacitor: `capacitor-callkit-voip` (iOS only, last release August 2021,
+Capacitor 3) and `capacitor-plugin-callkit-voip` (last release February 2023, Capacitor 4).
 
 ## When to choose which
 
@@ -33,9 +32,9 @@ unmaintained.
     presentation-only plugin, and it's free.
 - The **community `capacitor-incoming-call-kit`** is the most feature-rich *free* option, with a
     broad call-UI API on both platforms. Choose it if you want that for free **and** are willing to
-    own the push transport, killed-app delivery on Android devices and the long-term maintenance.
-- **`@capgo/capacitor-callkit-voip` and its forks** are iOS-only and effectively unmaintained.
-    Fine for a quick iOS-only prototype, not for shipping on both platforms.
+    own the iOS PushKit wiring, killed-app delivery on Android devices and the long-term maintenance.
+- The **older CallKit plugins** haven't kept up with Capacitor. Fine for a quick iOS prototype on an
+    old Capacitor, not for shipping on both platforms.
 - Choose **RingKit** if you want the whole cycle handled and maintained on both platforms: the
     VoIP token, the path from a push to a killed app, Android delivery helpers, payload mapping,
     and updates as iOS and Android change.

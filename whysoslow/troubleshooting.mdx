@@ -1,21 +1,21 @@
 ---
 title: "Troubleshooting"
-description: "Fixes for common WhySoSlow problems — speed stuck at 0, no limit shown, missing camera warnings, no sound, the screen sleeping, map downloads, the AI advisor and sign-in."
+description: "Fixes for common WhySoSlow problems: speed stuck at 0, no limit shown, missing camera warnings, no sound, the screen sleeping, map downloads, the AI advisor and sign-in."
 mode: "wide"
 ---
 
-## My speed stays at 0 and the limit shows "—"
+## My speed stays at 0 and the limit shows a dash
 
-WhySoSlow probably doesn't have your location — without it the drive doesn't start, and the button stays on
+Check that WhySoSlow has your location. Without it the drive doesn't start, and the button stays on
 **Start**. Allow location for WhySoSlow **while using the app** in your phone's settings (on iPhone, also turn
 on **Precise Location**), then tap **Start** on the Drive screen.
 
 ## The speed or position freezes
 
-The phone has lost GPS — in a tunnel, under a bridge, or among tall buildings. It recovers when the signal
+The phone has lost GPS: in a tunnel, under a bridge, or among tall buildings. It recovers when the signal
 returns.
 
-## No limit is shown ("—")
+## No limit is shown
 
 You're more than about 45 m from a mapped road, so WhySoSlow can't match one. On a mapped road with no posted
 limit, it shows Ukraine's default limit for that kind of road instead. If a limit is wrong, add a
@@ -23,10 +23,12 @@ limit, it shows Ukraine's default limit for that kind of road instead. If a limi
 
 ## I didn't get a camera warning
 
-- The camera may only enforce the **other direction**.
-- Right after you set off, the phone may not know your direction yet — warnings need it.
-- The camera may not be in the data — add it as a [camera marker](/whysoslow/your-markers-and-limits).
-- **Alert sound** may be off — the banner still shows.
+Check these:
+
+- The camera enforces only the **other direction**.
+- You had just set off and the phone didn't know your direction yet. Warnings need it.
+- The camera isn't in the data. Add it as a [camera marker](/whysoslow/your-markers-and-limits).
+- **Alert sound** is off. The banner still shows.
 
 ## No sound
 
@@ -34,27 +36,27 @@ Check **Alert sound** (or the speaker button) and your phone's volume and silent
 
 ## The screen turns off while driving
 
-WhySoSlow keeps the screen on only while a drive is running. Check that the button shows **Stop** — tap
+WhySoSlow keeps the screen on only while a drive is running. Check that the button shows **Stop**, and tap
 **Start** if it doesn't. On Android, a quick switch to another app doesn't stop the drive.
 
 ## The map is blank
 
-You haven't downloaded the base map for this region yet — limits and cameras still work. Download it on
-Wi-Fi from the prompt on the Drive screen or in Settings. If the download fails, you'll see *Download failed*
-— tap **Retry** on a stable connection. See [Offline maps](/whysoslow/offline-maps).
+You haven't downloaded the base map for this region yet. Limits and cameras still work. Download it on
+Wi-Fi from the prompt on the Drive screen or in Settings. If the download fails, you'll see *Download failed*.
+Tap **Retry** on a stable connection. See [Offline maps](/whysoslow/offline-maps).
 
 ## AI sign advisor
 
-- *Today's AI limit is used up — the sign advisor is off until tomorrow.* — the AI allowance for today is used
-    up. The advisor has stopped on its own and starts again on your next drive the following day.
-- No suggestions? Check that you allowed camera access and that the rear camera sees the road. With no
-    connection — or on mobile data with **Upload on Wi-Fi only** on — photos wait on your phone; tap
+- *Today's AI limit is used up* means the AI allowance for today is spent. The advisor has stopped on its own
+    and starts again on your next drive the following day.
+- If no suggestions appear, check that you allowed camera access and that the rear camera sees the road. With
+    no connection, or on mobile data with **Upload on Wi-Fi only** on, photos wait on your phone. Tap
     **Upload now** to send them.
 
 ## Logging out says changes aren't saved yet
 
 **Log out** asks you to confirm, then WhySoSlow tries to save your latest fixes and markers to your account.
-*Changes not saved yet* means some couldn't reach your account — usually because you're offline. Cancel, go
+*Changes not saved yet* means some couldn't reach your account, usually because you're offline. Cancel, go
 online for a moment so WhySoSlow can sync, then log out. **Log out anyway** discards them. Logging out removes
 WhySoSlow's data from the phone; sign in again to get back everything that had synced.
 
@@ -63,30 +65,29 @@ WhySoSlow's data from the phone; sign in again to get back everything that had s
 | Message | What to do |
 | --- | --- |
 | *Enter your email* | Type the email address you sign in with. |
-| *Invalid email format* | Check the address for typos. |
-| *Couldn't send the code. Please try again.* | Check your connection and tap **Send code** again. |
+| *Enter an email like name@example.com.* | Check the address for typos. |
+| *Couldn't send the code.* | Check your connection and tap **Send code** again. |
 | *Enter the 6-digit code from the email.* | Type all six digits of the latest code. |
-| *Incorrect validation code. Please try again.* | Check the latest code in your inbox, or ask for a new one (after 90 seconds). |
-| *That code isn't right. Check it and try again.* | Same — use the most recent code. |
+| *That code isn't right. Check it and try again.* | Use the most recent code, or ask for a new one (after 90 seconds). |
 | *That code has expired. Request a new one.* | Tap **Resend code** and use the new one. |
-| *Too many wrong codes — that code no longer works. Request a new one.* | Tap **Resend code** and type the new code carefully. |
-| *Too many attempts. Please wait N min.* | Wait the time shown, then try again. |
-| *Too many requests. Please wait a moment and try again.* | Wait a moment, then try again. |
-| *We couldn't finish signing you in. Request a new code.* | Tap **Resend code** and sign in with the new one. |
-| *Google sign-in failed. Please try again.* | Try again, or sign in with your email and a code. |
-| *Apple sign-in failed. Please try again.* | Same — or use your email and a code. |
+| *Too many wrong codes* | That code no longer works. Tap **Resend code** and type the new code carefully. |
+| *Too many attempts.* | Wait the number of minutes shown, then try again. |
+| *Too many requests.* | Wait a moment, then try again. |
+| *Sign-in didn't finish. Request a new code.* | Tap **Resend code** and sign in with the new one. |
+| *Google sign-in failed.* | Try again, or sign in with your email and a code. |
+| *Apple sign-in failed.* | Try again, or use your email and a code. |
 | *An account with this email already exists. Sign in with the email code.* | Sign in with your email and a code instead. |
-| *This account was deleted. Signing in now restores it…* | Tap **Restore my account** to bring it and your data back, or leave it to be erased. |
+| *This account was deleted. Signing in now restores it...* | Tap **Restore my account** to bring it and your data back, or leave it to be erased. |
 | *Left as it is. The account is still scheduled for deletion.* | Nothing to do. Sign in again within 30 days of the deletion if you change your mind. |
 | *The offer to restore the account has expired. Sign in again.* | Sign in again to get a fresh offer to restore. |
 | *This account no longer exists.* | The account was deleted. Signing in again offers to restore it within 30 days of the deletion; after that, a new, empty account is created. |
 | *You were signed out on another device. Sign in again to continue.* | This device was signed out from **Active sessions** on another one. Sign in again. |
 | *Your session has expired.* / *Your session has ended.* | Sign in again. |
-| *Unable to connect. Please try again later.* | Check your internet connection. |
-| *Internal server error. Please try again later.* | Our server had a problem — try again in a few minutes. |
+| *Unable to connect.* | Check your internet connection. |
+| *Internal server error.* | The server had a problem. Try again in a few minutes. |
 | *This app isn't allowed to sign in to this server.* | Update WhySoSlow to the latest version; if it persists, write to support. |
 
 ## App lock
 
-*This device has no Face ID or fingerprint set up.* — set one up in your phone's settings first. *Couldn't
-confirm it's you — the lock stays off.* — the check failed; try again.
+If the app says *This device has no Face ID or fingerprint set up*, set one up in your phone's settings first.
+If it says *Couldn't confirm it's you*, the check failed and the lock stays off. Try again.

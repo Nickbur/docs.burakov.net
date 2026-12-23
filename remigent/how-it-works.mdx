@@ -1,12 +1,11 @@
 ---
 title: "How it works"
-description: "From an idea to a merged pull request — planning, building, judging, and the only two points where you step in."
+description: "From an idea to a merged pull request: planning, building, judging and the two points where you step in."
 mode: "wide"
 ---
 
-Remigent works like a responsible senior engineer with a QA team behind them. It doesn't reach for code
-first: it plans the whole change, builds it, proves it against reality and only then asks for your
-signature. You stand **at the door, not in the loop**.
+Remigent plans the whole change before it writes code, builds it, proves it by running it and then asks for your
+signature.
 
 ## The life of a work item
 
@@ -23,7 +22,7 @@ signature. You stand **at the door, not in the loop**.
     <Step title="Planning">
         Remigent estimates, analyses risks, researches whatever it is unsure about, and writes a
         complete plan with a cost forecast before any code changes. Larger work is split into a set of
-        small, dependent steps — each one becomes its own pull request.
+        small, dependent steps, and each one becomes its own pull request.
     </Step>
     <Step title="Building">
         Remigent writes the code and its own tests inside an isolated
@@ -38,8 +37,8 @@ signature. You stand **at the door, not in the loop**.
         decisions made along the way and the expected impact.
     </Step>
     <Step title="Your merge">
-        You merge — one by one, or a batch of small, safe changes at once. Your own CI/CD deploys it;
-        Remigent never touches production.
+        You merge in your git host one by one, or accept a batch of small, safe changes and Remigent merges it for you
+        within your branch protection. Your own CI/CD deploys it; Remigent never touches production.
     </Step>
     <Step title="Watching the result">
         After a merge, Remigent can watch the signals you've connected (errors, reviews, analytics) for a
@@ -49,18 +48,14 @@ signature. You stand **at the door, not in the loop**.
 
 ## Where you step in
 
-You touch exactly two points:
+The first is answering a question. When a decision is about *what* the product should be (a value or a priority your
+constitution doesn't cover yet), Remigent asks you once. It parks that part and keeps working on everything else, and
+your answer is written into the constitution, so the same question isn't asked again. The second is merging, the final
+acceptance gate.
 
-1. **Answering an escalation.** When a decision is about *what* the product should be — a value or a
-   priority your constitution doesn't cover yet — Remigent asks you once. It never blocks while waiting:
-   it parks that part and keeps working on everything else. Your answer is written into the constitution,
-   so the same question is never asked twice.
-2. **Merging.** Merge is the final acceptance gate and always stays with you.
-
-Everything else — how to implement, which library to use, how to route around an obstacle — Remigent
-decides on its own, as long as the change can be undone. When something can't be undone, autonomy pauses:
-Remigent prefers to make it reversible (feature flags, migrations that expand before they contract) or asks
-you first.
+How to implement, which library to use and how to route around an obstacle are Remigent's to decide, as long as the
+change can be undone. When something can't be undone, Remigent either makes it reversible (feature flags, migrations
+that expand before they contract) or asks you first.
 
 ## Trust modes
 
@@ -68,23 +63,18 @@ For each task you choose how much Remigent confirms before acting:
 
 | Mode | What happens |
 |---|---|
-| **Confirm** — "confirm my understanding" | Remigent shows you every plan and waits for your OK before building. |
-| **Usual** — "do it like we usually do" | Remigent follows the decisions already made across your fleet and asks only about goals, taste, money and irreversible steps. |
-| **Trust** — "I trust you, proceed" | Remigent decides more on its own; irreversible steps still need you. |
+| Confirm ("confirm my understanding") | Remigent shows you every plan and waits for your OK before building. |
+| Usual ("do it like we usually do") | Remigent follows the decisions already made across your fleet and asks only about goals, taste, money and irreversible steps. |
+| Trust ("I trust you, proceed") | Remigent decides more on its own; irreversible steps still need you. |
 
 ## Your attention is budgeted too
 
-On a fleet, your attention is the real bottleneck. Remigent ranks everything that needs you by risk and
-confidence: trivial, safe changes arrive as a quick batch to approve, high-stakes ones get a focused,
-individual review. A daily attention budget (30 minutes by default) caps how much it asks of you; the
-rest waits without blocking anything. As your constitution matures, the number of things that need you
-keeps shrinking.
+On a fleet, your attention is the bottleneck. Remigent ranks everything that needs you by risk and confidence: small,
+safe changes arrive as a batch to approve, high-stakes ones get an individual review. A daily attention budget
+(30 minutes by default) caps how much it asks of you, and the rest waits without blocking anything.
 
 ## When something goes wrong
 
-- **An interruption mid-work** resumes from the last checkpoint or rolls back cleanly — no half-finished
-  state is left in your repositories.
-- **A defect that slips past the judge and your review** becomes a permanent check, so the same class of
-  bug is caught next time.
-- **A pattern of failures across several products** stops autonomous work across the fleet and asks you
-  before anything continues.
+Work interrupted midway resumes from the last checkpoint or rolls back cleanly, so no half-finished state is left in
+your repositories. A defect that slips past the judge and your review becomes a permanent check. A run of failures
+pauses [autonomous work](/remigent/troubleshooting#autonomous-work-is-paused) and asks you before it continues.
