@@ -119,7 +119,7 @@ working logs older than 90 days, and the working data of projects you disconnect
 | `SANDBOX_DISK_MB` | the disk one sandbox may write, in MB (default 16384); a run that fills it stops with "The work filled the sandbox's disk limit" and is not retried |
 | `SANDBOX_SUBNET_POOL`, `SANDBOX_SUBNET_PREFIX` | the private address block the sandbox networks come from (default `10.213.0.0/16`) and the size each one takes (default 27); change the block only if it clashes with your network |
 | `SANDBOX_REGISTRIES`, `EGRESS_PRIVATE_HOSTS` | the package registries sandboxes may reach and your own mirrors (see [below](#package-registries-and-mirrors)) |
-| `SANDBOX_IMAGE`, `SANDBOX_IMAGE_FULL` | the sandbox images (defaults: the published `standard` and `full` images) |
+| `SANDBOX_IMAGE`, `SANDBOX_IMAGE_FULL` | the sandbox images; leave them empty for the `standard` and `full` images released with your runner's version (see [Images and updates](#images-and-updates)) |
 | `REMIGENT_PROVIDERS` | how the runner reaches the models, as a JSON list; the keys stay on this machine |
 | `REMIGENT_GIT_CREDENTIALS` | credentials for git hosts other than the GitHub App, as a JSON list |
 | `REMIGENT_MCP_CREDENTIALS` | tokens for the [MCP tools](/remigent/mcp-tools) you allow, as a JSON list (OAuth sign-ins are made with `mcp-login` instead) |
@@ -214,7 +214,13 @@ env:
 | `registry.burakov.net/remigent-sandbox` | `1-full`, `1.2-full`, `1.2.0-full` | the full sandbox: standard plus Go, Rust and load testing |
 
 Every image is built for x86-64 and ARM64. The `1` tags follow the latest 1.x release; pin an exact version such as
-`1.2.0` if you prefer to update by hand. The runner pulls the sandbox images itself the first time it needs them.
+`1.2.0` if you prefer to update by hand.
+
+The runner uses the sandbox images of its own version and pulls them the first time it needs them, so an updated
+runner brings its sandbox along. At start it removes the sandbox images of other versions that no container uses.
+If you serve the sandbox images from your own mirror, set `SANDBOX_IMAGE` and `SANDBOX_IMAGE_FULL` to an exact
+version there: an image already on the host is never pulled again, so a tag that moves would keep the first sandbox it
+got.
 
 To update:
 
