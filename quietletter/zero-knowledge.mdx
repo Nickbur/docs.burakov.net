@@ -51,13 +51,22 @@ it to **Encrypted** if it matters. Files, secrets and private pages are always e
 ## Your account
 
 You sign in with your email and a 6-digit code that is valid for 10 minutes, or with Sign in with Apple on
-iPhone. After five wrong codes the app makes you wait five minutes. The account is recoverable by email
-whatever happens to a passphrase, so losing one never stops you from managing your switches.
+iPhone. After five wrong codes for one address, the app pauses sign-in for it on that device for 5 minutes. Each
+further wrong code pauses it again for twice as long (10, 20, 40 minutes and so on, up to a day), until you
+sign in. A lost connection or a server error doesn't count. The account is recoverable by email whatever
+happens to a passphrase, so losing one never stops you from managing your switches.
 
-On iPhone and Android you can lock the app: turn on **Lock with Face ID / fingerprint** under **Privacy &
-security** in **Settings**. It asks when the app opens and after 5 minutes in the background, and the check
-is done by your phone. **Log out** removes the app's data and your check-in PIN from that device, while
-your switches stay on the server and keep running.
+You can lock the app: turn on **Settings > Privacy & security > Lock the app with biometrics**. On iPhone
+and Android it uses Face ID or your fingerprint (on iPhone the passcode works too, and Android needs a
+fingerprint or face set up). In a browser the lock is offered where the computer or phone has a built-in
+authenticator, such as Windows Hello or Touch ID, and turning it on registers that device. Turning the lock
+on or off needs a successful check.
+
+The app then asks for the check when it opens and after you've been away from it for the time set in **Lock
+after**: 1, 5, 15 or 60 minutes, 5 by default. A longer time asks for the check as well, while a shorter one
+applies at once. It locks only while you're signed in, and the lock screen has **Continue** and **Log out**.
+**Log out** removes the app's data and your check-in PIN from that device, changes that haven't synced
+included, while your switches stay on the server and keep running.
 
 The app sends crash reports unless you turn off **Send crash reports** in the same place. The full list of
 what is collected and who receives it is in the

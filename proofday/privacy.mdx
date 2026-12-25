@@ -34,9 +34,17 @@ The evening reminder is made by the app on your device and doesn't go through an
 
 ## Lock the app
 
-On iPhone and Android, **Settings > Privacy & security > Lock with Face ID / fingerprint** asks for it when the app opens
-and after 5 minutes in the background. Turning the lock on or off needs a successful check too. Your phone does the
-check, and the app only learns whether it passed.
+Turn on **Settings > Privacy & security > Lock the app with biometrics**. On iPhone and Android it uses Face ID or your
+fingerprint. On iPhone the device passcode works too, and Android needs a fingerprint or face set up. In a browser the
+lock is offered where the computer or phone has a built-in authenticator, such as Windows Hello or Touch ID, and turning
+it on registers that device. Turning the lock on or off needs a successful check.
+
+Proofday then asks for the check when it opens and after you've been away from it for the time set in **Lock after**: 1,
+5, 15 or 60 minutes, 5 by default. Choosing a longer time asks for the check as well, while a shorter one applies at
+once. It locks only while you're signed in. The lock screen has **Continue** and **Log out**. Logging out there removes
+Proofday's data from this device, changes that haven't synced included.
+
+Your phone or computer does the check, and the app only learns whether it passed.
 
 ## Export or delete your data
 

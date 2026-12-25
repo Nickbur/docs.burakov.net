@@ -11,8 +11,9 @@ New to the layout? Read [Architecture](/shipwide/architecture) first. Every envi
 
 - **Node 24.16+** and npm (every part refuses to install on an older Node).
 - **Docker** for local PostgreSQL and Redis, or your own Postgres 17 and Redis 7.
-- Native builds only (the web app doesn't need them): **Xcode 26+** (iOS), **Android SDK 36 and JDK 21** (Android),
-    **Rust stable** (desktop).
+- Native builds only (the web app doesn't need them): **Xcode 27+** (iOS), **Android Studio 2026.1.4+ with SDK 37
+    and JDK 21+** (Android), **Rust stable** (desktop). On Windows, turn on **Developer Mode** before `npm run build`
+    ([App](/shipwide/app#native-builds-capacitor-9--tauri)).
 
 ## 1. Backend (`shipwide_api`): start here
 

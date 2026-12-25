@@ -10,28 +10,33 @@ Device management is part of the **Enterprise controls** module, together with [
 
 ## Managed app configuration
 
-Hushgard's iPhone and Android apps read **managed app configuration**, the standard way an MDM such as Microsoft Intune, Jamf or Workspace ONE configures an app on managed devices (AppConfig on iOS, managed configurations on Android Enterprise). From your MDM you can preset:
+Hushgard's iPhone and Android apps read **managed app configuration**, the standard way an MDM such as Microsoft Intune, Jamf or Workspace ONE configures an app on managed devices (AppConfig on iOS, managed configurations on Android Enterprise). The keys:
 
-- your **organization** and its server, so people don't have to find it;
-- the **sign-in domain**, and whether sign-in must go through your [single sign-on](/hushgard/sso);
-- **this organization only**: no other Hushgard accounts on a managed device;
-- which **features** are available.
+| Key | What it does |
+| --- | --- |
+| `nodeUrl` | Your organization's server, so people don't have to find it. |
+| `signInDomain` | Only addresses on this domain can sign in. |
+| `singleOrg` | No other organizations or accounts on the device. |
+| `requireSso` | Sign-in goes through your [single sign-on](/hushgard/sso). |
+| `requireAppLock`, `maxLockDelayMinutes`, `blockScreenshots`, `keepDataInApp`, `offlineCacheDays`, `wipeAfterOfflineDays`, `minAppVersion` | The same rules as in [device policies](#device-policies). |
+| `disableCalls`, `disableTopics`, `disableAi` | Turn a feature off on the device. |
 
-Values set by your MDM override the person's own settings. The admin panel lists the configuration keys.
+When your MDM, the organization's policy and the person's own choice differ, **the stricter value wins**: neither your MDM nor the admin panel can loosen the other. MDM settings cover the whole app; an organization's policy covers that organization's data on the device. The person sees what is managed under **Settings**.
 
 ## Device policies
 
-In the admin panel, **Device policies** apply to every member, on every device running the Hushgard apps:
+On the **Devices** page of the [admin panel](/hushgard/administration), policies apply to every member, on every device running the Hushgard apps:
 
 | Policy | What it does |
 | --- | --- |
-| **Require app lock** | Members must lock the app with biometrics or the device passcode; you set the longest allowed delay before it locks. |
-| **Block screenshots** | Screenshots and screen recordings of Hushgard are blocked on phones. |
-| **Keep data in the app** | No copying text out of Hushgard, no sharing or opening files in other apps, no saving to the photo gallery, no downloading files on desktop or web, no printing. |
+| **Require app lock** | Members must lock the app with biometrics or the device passcode; you can set the longest delay before it locks (1 to 60 minutes). |
+| **Block screenshots** | Phones block screenshots and recordings of Hushgard. Computers and browsers can't, so they show as not compliant. [View-once](/hushgard/chat#view-once) items then open on phones only. |
+| **Keep data inside the app** | No copying, sharing, "open in", saving to the gallery, downloading files or printing. |
+| **Platforms and versions** | Choose phones, desktop apps, the browser (any mix) and the oldest app version allowed. A refused app asks the member to update or says it isn't available there; their other organizations stay. |
 | **Offline data limit** | Devices keep at most a set number of days of messages offline. |
-| **Wipe after no contact** | A device that hasn't reached your server for a set number of days erases Hushgard's data and keys the next time it's opened. Off by default. |
-| **Minimum app version** | Older versions must update before they can be used. |
-| **No web access** | Members can use only the desktop and mobile apps. The browser version is closed for your organization, because a browser can't enforce these policies. Off by default. |
+| **Wipe after no contact** | A device that hasn't reached your server for a set number of days erases your organization's data and keys the next time it's opened. Off by default. |
+
+Each member's devices report which rules they apply, and the panel marks the ones that don't comply. The server itself checks platforms and versions, as the app declares them.
 
 <Warning>
     **Wiping removes the encryption key too.** After a wipe (remote or after no contact) a person needs their own [key backup](/hushgard/security#your-key-your-backup) to bring their history back when they sign in again. Make sure your people keep one.
@@ -43,6 +48,8 @@ In the admin panel, **Device policies** apply to every member, on every device r
 
 ## Devices and remote wipe
 
-In the admin panel, each member's page lists their **devices and sessions**. **Sign out and wipe** ends that device's session and erases Hushgard's data and keys on it: at once if the device is online, otherwise the moment it next connects, however long it was away. Either way its high-security credential is revoked on the spot, so the device drops out of every high-security chat even while it's offline.
+In the admin panel, open a member's **Devices**. **Sign out and remove data** (for one device or all of them) signs that device out of your organization and removes its messages, files and keys: at once if it's online, otherwise the next time it connects, however long it was away. The account and the person's other organizations aren't touched. Its high-security credential is revoked, so it drops out of high-security chats even while offline.
 
-Members can do this for their own lost phone too, from **Active sessions** in [Account & settings](/hushgard/account-and-settings) on any other device. That's part of every plan.
+Anyone can sign out their own lost phone too, from **Active sessions** in [Account & settings](/hushgard/account-and-settings) on another device. That's part of every plan.
+
+A device's platform, app and OS version, whether it's managed and which rules it applies are stored on your server for up to 365 days.

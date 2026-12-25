@@ -1,10 +1,10 @@
 ---
 title: "Chat"
-description: "Encrypted messaging in Hushgard: direct chats, groups, channels and high-security chats, with threads, mentions, polls, files, notifications and moderation."
+description: "Encrypted messaging in Hushgard: direct chats, groups, channels and high-security chats, with threads, voice, files, view once, send later, reminders and search."
 mode: "wide"
 ---
 
-Every chat in Hushgard is **end-to-end encrypted**: messages are sealed on your device and only opened on the recipients'. The server relays ciphertext. The one exception is a chat your organization's [AI assistant](/hushgard/ai-assistant) has been added to, which the assistant can read on your organization's own server. See [Security](/hushgard/security) for how that works.
+Chats in Hushgard are **end-to-end encrypted**: messages are sealed on your device and opened only on the recipients'. The server relays ciphertext. Two kinds of chat differ, and both are labelled: a chat your organization's [AI assistant](/hushgard/ai-assistant) has been added to, which the assistant reads on your organization's own server, and a chat with [people outside, through Bridges](/hushgard/bridges), which is encrypted only up to that server. See [Security](/hushgard/security) for how it works.
 
 ## Kinds of chat
 
@@ -25,17 +25,17 @@ Every chat in Hushgard is **end-to-end encrypted**: messages are sealed on your 
 
 Open **New chat**, pick the kind, choose people from your organization's directory and start typing. A new chat can start with up to 500 people. Someone who has never opened Hushgard yet has no encryption key, so they can't be added until they do. You'll see *Not added, they haven't opened Hushgard yet*.
 
-Chats you archive move to an **Archived** group at the bottom of the chat list.
+With the Bridges module there is one more kind: [chats with people on Matrix, Telegram or WhatsApp](/hushgard/bridges). Chats you archive move to an **Archived** group at the bottom of the chat list.
 
 ## Writing messages
 
-- **Formatting:** messages support Markdown: bold, lists, links, quotes and code blocks with syntax highlighting. Links open in your browser, and images from the web are never loaded automatically, so a link can't be used to track you.
+- **Formatting:** messages support Markdown: bold, lists, links, quotes and code blocks with syntax highlighting. Links open in your browser, and web images inside a message are never loaded on their own.
 - **Mentions:** type `@` to pick a member (up to 50 in a message). They're highlighted and notified even if they only want notifications for mentions.
 - **Drafts** are saved encrypted and follow you to your other devices.
-- **Polls** (**Create poll**): a question with 2-10 options, single or multiple choice, optionally with anonymous votes, and an optional deadline at least five minutes ahead. The author or a moderator can close a poll early. Choose **Find a time** to offer time slots instead. See [Find a time](#find-a-time).
+- **Polls** (**Create poll**): a question with 2-10 options, single or multiple choice, optionally with anonymous votes, and an optional deadline at least five minutes ahead. The author or a moderator can close a poll early. To offer time slots instead, use [Find a time](/hushgard/meetings#find-a-time).
 - **Send later:** long-press **Send** to schedule a message. See [Send later and reminders](#send-later-and-reminders).
 - **Voice messages**: see [Voice messages](#voice-messages).
-- **Files, photos and videos** (**Photo or video**, **Take a photo**, **Attach file**): encrypted on your device before they leave, with a thumbnail and upload progress, up to 100 MB each unless your organization set another limit. Videos are compressed on your device before they're sent: choose **Standard** or **HD**, or **Send as file** to keep the original. Photos and videos are sent without their location and camera details: your device removes them before encryption. Only **Send as file** keeps the original file as it is, details included. Uploads run in the background while you keep chatting, continue while the app is in the background, and resume where they stopped after a dropped connection or a restart, so nothing restarts from scratch. Images open full screen with zoom, videos play inline.
+- **Files, photos and videos** (**Photo or video**, **Take a photo**, **Attach file**): encrypted on your device before they leave, with a thumbnail and upload progress, up to 100 MB each unless your organization set another limit. Videos are compressed on your device: choose **Standard** or **HD**, or send them as a file to keep the original. Photos and videos are sent without their location and camera details, which your device removes before encryption. Sending as a file keeps the original as it is, details included. Large files go up in parts while you keep chatting, and after a dropped connection or a restart they continue where they stopped. On iPhone and Android, large files keep uploading with the app in the background or the screen locked. Images open full screen with zoom, videos play inline.
 
 ### Voice messages
 
@@ -45,7 +45,7 @@ Chats you archive move to an **Archived** group at the bottom of the chat list.
 - **Pause** and **listen before sending**: play it back, jump around, or delete it.
 - A live waveform shows your voice as you speak. Recording continues with the screen locked.
 - A call pauses the recording instead of throwing it away: resume or send it afterwards. If you leave the chat or the app closes, the unsent recording is kept as a draft.
-- Record as long as you need, up to the attachment size limit (several hours). You're warned near the limit; at the limit recording stops and opens the preview, so nothing is sent without you.
+- Record as long as you need, up to the attachment size limit. You're warned near the limit; at the limit recording stops and opens the preview, so nothing is sent without you.
 - Others in the chat see that you're recording a voice message.
 
 **Listening**
@@ -53,19 +53,20 @@ Chats you archive move to an **Archived** group at the bottom of the chat list.
 - The waveform appears at once; tap or drag it to jump.
 - Change the speed (1x, 1.5x, 2x or 0.5x) and Hushgard remembers your choice.
 - One voice message plays at a time. Leave the chat and it keeps playing in a mini player; when it ends, the next one starts on its own.
-- It keeps playing in the background, with controls on the lock screen. Hold the phone to your ear to hear it through the earpiece.
 - A half-heard message picks up where you stopped. Voice messages play on every device, whichever device recorded them.
+- On iPhone and Android, raise the phone to your ear while a voice message plays and it moves to the earpiece; lower it to go back to the speaker.
+- Playback controls appear on the phone's lock screen. In [metadata-minimal mode](/hushgard/accounts-and-privacy#metadata-minimal-mode) they don't show the sender's name.
 
 **Listened status and text**
 
 - The sender sees when a voice message was **listened to**; in a group, the message info shows who listened.
 - With the [AI assistant](/hushgard/ai-assistant) module, every voice message also shows its **text** - tap **Show text**, copy it or find it in search. Speech is recognized by the speech model your organization configured, and the audio isn't stored for it.
 
-Voice messages are end-to-end encrypted like any other message and work in chats and threads; high-security chats are text-only.
+Voice messages are end-to-end encrypted like any other message and work in chats, threads and high-security chats. High-security chats and chats where the assistant is switched off don't get a text version. If another organization's server hosts the chat, it turns your voice message into text only when your organization allows AI run by others.
 
 ### Albums
 
-Pick several photos and videos at once and send them as **one message** with a single caption. The message shows as a grid; open it and swipe between the items. Each item is encrypted on your device like any other attachment, uploads in parallel, and retries on its own if the connection drops. Deleting the message removes every item in it.
+Pick up to ten photos and videos at once and send them as **one message** with a single caption. The message shows as a grid; open it and swipe between the items. Each item is encrypted on your device like any other attachment, uploads in parallel, and retries on its own if the connection drops. Deleting the message removes every item in it.
 
 ### Photo and video editor
 
@@ -87,13 +88,18 @@ Editing happens entirely on your device and works offline. An edited photo is sa
 
 ### Link previews
 
-When your message contains a link, Hushgard shows a card with the page's title, description, site and a small image. **Your device** fetches the page and builds the card, and you can remove it before sending. The card travels inside the encrypted message, so the people reading it load nothing from the web and your organization's server never sees the address. Your organization's admin can switch previews off. See [Organization settings](/hushgard/organization-settings#link-previews).
+When your message contains a link, Hushgard shows a card with the page's title, description, site and a small image, and you can remove it before sending. The card travels inside the encrypted message, so the people reading it load nothing from the website.
+
+- **Phone and desktop apps** open the page themselves and build the card. The website sees your network address, as with any visit; your organization's server never sees the link.
+- **The web app** can't read other websites, so your organization's server fetches the page for it and sees the address. An admin can switch that off, and then links sent from the browser have no preview.
+- **High-security chats** get previews from the phone and desktop apps only.
+- Previews are off in [metadata-minimal mode](/hushgard/accounts-and-privacy#metadata-minimal-mode), and an admin can turn them off altogether. See [Organization settings](/hushgard/organization-settings#link-previews).
 
 ### View once
 
-Mark a photo, video or text message **View once** before sending. Each recipient can open it a single time; after that it is gone on all of that recipient's devices. Choose how long an unopened item stays available. If nobody opens it in time, it expires. You see who has opened it (unless your organization uses [metadata-minimal mode](/hushgard/accounts-and-privacy#metadata-minimal-mode)).
+Mark a photo, video or text message **View once** before sending. Each recipient can open it a single time; after that it is gone on all of that recipient's devices. Choose how long an unopened item stays available: 1 hour, 1 day (the default) or 7 days. If nobody opens it in time, it expires. You see who has opened it (unless your organization uses [metadata-minimal mode](/hushgard/accounts-and-privacy#metadata-minimal-mode)).
 
-Once every recipient has opened it, or it expires, the encrypted item is deleted from your organization's server. The viewer is a dedicated screen: view-once items can't be forwarded, saved, copied, downloaded, shared or quoted, they are not kept in the offline cache or in search, and the [AI assistant](/hushgard/ai-assistant) never indexes them. On iPhone and Android the viewer also blocks screenshots and screen recording while it is open.
+Once every recipient has opened it, or it expires, the encrypted item is deleted from your organization's server. The viewer is a dedicated screen: view-once items can't be forwarded, saved, copied, downloaded, shared or quoted, they are not kept in the offline cache or in search, and the [AI assistant](/hushgard/ai-assistant) never indexes them. On iPhone and Android the viewer also blocks screenshots and screen recording while it is open. The web and desktop apps open view-once items too and warn that screenshots can't be blocked there. Your organization can [limit opening to phones](/hushgard/organization-settings#view-once).
 
 <Note>
     View once limits copies; it can't prevent them. Screenshot blocking works only in the iPhone and Android apps, and nothing stops someone from photographing the screen. Use it for passwords, contracts and personal data you'd rather not leave lying around, not as a guarantee against a recipient who means to keep a copy.
@@ -101,7 +107,7 @@ Once every recipient has opened it, or it expires, the encrypted item is deleted
 
 ### Share location
 
-Send your current position as a message: coordinates, accuracy and an optional label. It's a one-time snapshot: Hushgard doesn't share live location. The message is end-to-end encrypted like any other, and your device asks for location permission the first time.
+Send your current position as a message: coordinates, accuracy and an optional label. It's a one-time snapshot: Hushgard doesn't share live location. You can refresh the position before you send it. The message is end-to-end encrypted like any other, and your device asks for location permission the first time.
 
 The bubble has an **Open in maps** button: Apple Maps, Google Maps or OpenStreetMap (on Android, the system chooser). Hushgard shows **no embedded map and looks up no address**, because either would send the position to a third party. It only reaches a maps app when you tap.
 
@@ -125,7 +131,7 @@ Long-press, right-click or use the **⋯** on a message for its actions:
         Keep it in **Saved messages** on all your devices. Saved messages cover the organization you're in, plus chats you joined as a guest of another organization.
     </Card>
     <Card title="Edit" icon="pen">
-        Fix a text message you sent. Edited messages are marked, and anyone in the chat can view the earlier versions.
+        Fix a text message you sent. Edited messages are marked, and anyone in the chat can view the earlier versions. High-security chats have no editing.
     </Card>
     <Card title="Delete" icon="trash">
         **Delete for me** hides it on all your devices; **delete for everyone** removes your own message for the whole chat.
@@ -137,7 +143,7 @@ Long-press, right-click or use the **⋯** on a message for its actions:
         Send someone else's message to your organization's moderators, with a reason and, if you choose, its text.
     </Card>
     <Card title="Remind me" icon="bell">
-        Get a reminder about the message later: in 20 minutes, tomorrow morning, next week or at a time you pick.
+        Get a reminder about the message later: in 20 minutes, 1 hour, 3 hours, tomorrow at 9:00, next week or at a time you pick.
     </Card>
 </CardGroup>
 
@@ -154,39 +160,24 @@ Threads you don't follow stay quiet: you still see their reply count, but they n
 
 ## Meetings
 
-Schedule a call right in the chat it's about, with no separate meeting tool needed.
-
-**Schedule.** Choose **Schedule a call** from the attachment menu, long-press the call button, or use **Calls -> Schedule**. Give it a title, date and time, duration and, if you like, a repeat (daily, weekdays, weekly, every two weeks or monthly, until a date or for a number of times), an agenda and whether it starts with video. The meeting appears in the chat as a card; its title and agenda are end-to-end encrypted like any message.
-
-**Who's coming.** Everyone answers **Going**, **Maybe** or **Not going** on the card, and sees the others' answers.
-
-**Reminders and joining.** Before the start you get a reminder, 10 minutes ahead unless you changed it in [Settings](/hushgard/account-and-settings#status-and-availability), and another when it begins. Nobody's phone rings: from five minutes before, the card and a banner in the chat offer **Join**. Whoever joins first starts the call; the host can ring anyone missing from the call's participant list. Upcoming meetings from all your chats are listed on the **Calls** tab.
-
-**Changes.** The organizer or a chat admin can move or cancel one meeting or the whole series; the chat shows the update. Times always appear in your own time zone.
-
-**Add to calendar.** **Add to calendar** gives you a calendar file for Google Calendar, Outlook or Apple Calendar, made on your device. Add it again after a change and your calendar entry updates.
-
-**Guests.** If your organization allows [guests by link](/hushgard/calls#guests-by-link), the organizer can invite people outside it by e-mail. Hushgard's mail service sends the invitation with as little as possible: who invites you, when, and the link to join. The title is included only if the organizer chooses to, and the agenda never is. Changes and cancellations reach the guests automatically, and their addresses are deleted after the meeting. If your organization turned these e-mails off, share the invitation yourself, from the share menu on your phone, or with **Copy invitation** and **Download .ics** on a computer.
-
-**Afterwards.** The card shows how long the call took and who joined, and a [recording](/hushgard/calls#recording) or the assistant's [notes](/hushgard/calls#live-captions-and-notes) land in the card's thread.
-
-### Find a time
-
-Not sure when everyone's free? Create a poll with **Find a time**: offer up to ten time slots, and everyone ticks the ones that work, each in their own time zone. The best slot is highlighted, and the author or a chat admin turns it into a meeting with **Schedule this time**.
+Schedule a call in the chat it's about, with reminders, answers from the people invited, a calendar file and guests by e-mail. See [Meetings](/hushgard/meetings).
 
 ## Send later and reminders
 
-**Send later.** Long-press **Send** and pick tomorrow at 9:00, Monday at 9:00 or any time. The message (attachments included) is encrypted right away and waits encrypted on your organization's server until it's due; then it's delivered like any other message. Each chat's **Scheduled** list lets you change the time, edit the message, send it now or delete it. If you leave the chat before then, it's not sent and you're told.
+**Send later.** Long-press **Send** (right-click on a computer) and pick tomorrow, next Monday or any time up to a year ahead. The message, attachments included, is encrypted right away. Each chat's **Scheduled** list lets you change the time, edit the message, send it now or delete it, and you can have up to 100 waiting. If you can't post in the chat any more when the time comes, it isn't sent and you're told.
 
-**Reminders.** **Remind me** on any message brings it back at the time you choose. Your reminders are also listed on the **Reminders** screen in the side menu, where you can jump to the message, mark it done or snooze it; they follow you to all your devices.
+- In regular chats your organization's server holds the encrypted message and sends it at the time you chose.
+- In high-security chats one of your own devices that is online at that time sends it, because only your devices hold the chat's keys. If none is online, you're told it wasn't sent.
+
+**Reminders.** **Remind me** on any message brings it back at the time you choose. The **Reminders** screen in the menu lists them: jump to the message, mark it done or snooze it. They follow you to all your devices.
 
 <Note>
-    The server never sees what you scheduled or what a reminder is about, only when it's due. In an organization with metadata-minimal mode, reminders stay on your device instead.
+    The server never sees what you scheduled or what a reminder is about, only when it's due. In an organization with metadata-minimal mode, new reminders stay on the device where you set them.
 </Note>
 
 ## Notifications
 
-For each chat, choose to be notified about **every message**, **only mentions**, or **never**, and whether notifications make a sound. The choice applies on all your devices and is respected by the server, so muted chats stay silent. Swipe a chat in the list to mute it or mark it as a **favourite** (favourites stay at the top). To pause notifications everywhere for a while, or outside your working hours, use **Do not disturb**. See [Account & settings](/hushgard/account-and-settings#status-and-availability).
+For each chat, choose to be notified about **every message**, **only mentions**, or **never**, and whether notifications make a sound. The choice applies on all your devices and is respected by the server, so muted chats stay silent. Swipe a chat in the list to mute it or mark it as a **favourite** (favourites stay at the top). To pause notifications everywhere for a while, or outside your working hours, use **Do not disturb**. See [Account & settings](/hushgard/account-and-settings#status-and-availability). People outside the organization never get notification settings from you; you can [block them](/hushgard/bridges#your-contact-settings) instead.
 
 ## Delivery, read status and presence
 
@@ -210,7 +201,7 @@ Open a chat's **info** page from its header to:
 - create **invite links** (**Expires** in 1 day, 7 days (default), 30 days or never; **Uses** unlimited (default), 1, 10 or 100) and copy, share or revoke them any time. On iPhone and Android, an invite link opens straight in the Hushgard app when it's installed. Someone who joins by link can read the history once a member's app has granted them the key (*Waiting for a member to grant you access...* until then);
 - **invite someone from another organization**: find them by their exact username or e-mail (or by name, if their organization is listed network-wide); they get a notification and a single-use invitation that expires after 7 days, and their organization's guest policy still applies;
 - choose your notification level, browse the chat's photos, videos and files, and see its recent calls;
-- add **bots**: webhook integrations that post into the chat (see [Bots](#bots));
+- add **bots**: a webhook that posts into the chat, or a bot account that reads it and answers (see [Bots](#bots));
 - turn the [AI assistant](/hushgard/ai-assistant) on or off for a group or channel, if you're its admin and your organization allows it;
 - **archive** the chat (it becomes read-only for everyone), **leave** it, or **delete** it with its history and files.
 
@@ -220,7 +211,7 @@ Open a chat's **info** page from its header to:
 |---|---|
 | Member | Read and post, react, reply, save, forward, delete their own messages, report others' messages, leave |
 | Moderator | + pin, delete others' messages, close polls, manage bots |
-| Admin | + rename, add members, invite links, channel posting policy, AI assistant, archive, make members moderators, remove members |
+| Admin | + rename, add members and bot accounts, invite links, channel posting policy, AI assistant, archive, make members moderators, remove members |
 | Owner | + any role change, transfer ownership, remove admins, delete the chat |
 
 When someone leaves or is removed, the chat moves to a new key, so they can't read anything sent afterwards. See [Who can read a chat](/hushgard/security#who-can-read-a-chat).
@@ -232,11 +223,17 @@ Both people in a direct chat can pin; a direct chat has no roles and can't be re
 Bots bring notifications and automation into your chats. See [Bots & integrations](/hushgard/bots):
 
 - **Webhooks** post alerts and updates from tools such as GitHub, GitLab, Grafana or Sentry. They accept Slack's webhook format, so tools made for Slack work as they are. Their messages are stored encrypted and carry a **bot** badge.
-- **Bot accounts** read a chat and answer (commands, buttons, helpdesk replies) with their own encryption key, and show as **can read this chat** in the member list.
-- Bots can't post in high-security chats, in archived chats, or while the organization is read-only.
+- **Bot accounts** read a chat and answer (commands, buttons, helpdesk replies) with their own encryption key, and the member list says they **can read this chat**.
+- Bots are for groups and channels. They can't post in direct or high-security chats, in chats with outside people, in archived chats or while the organization is read-only.
+
+## Imported history
+
+Messages brought over from another tool carry an **Imported** badge with the original author and date. See [Move to Hushgard](/hushgard/import).
 
 ## High-security chats
 
 High-security chats add **forward secrecy and post-compromise security** on top of end-to-end encryption: keys move forward with every change, so a key stolen later can't open earlier messages, and a removed member or device is locked out of what comes next. Every device has its own short-lived certificate (valid for seven days), and Chat info shows each member's devices as verified, not trusted or waiting to be admitted.
 
-To keep that guarantee, high-security chats are text-only (replies and mentions included), don't support threads, edits, invite links, bots, the AI assistant, scheduled meetings, find-a-time polls or send later, and only owners and admins add members. Reminders work. Calls work - see [Calls](/hushgard/calls). A new device of an existing member joins only after that person approves it on a device they already use or restores their key on it; the chat then says they have a new device.
+**What works there:** text with replies and mentions, photos, videos, files and albums, voice messages, location, link previews from the phone and desktop apps, view once, reactions, reminders, send later from your own devices, [meetings and Find a time](/hushgard/meetings), and [calls](/hushgard/calls). Forwarding out of a high-security chat asks you to confirm, and forwarding into a bot, AI or outside chat is refused.
+
+**What doesn't, to keep the guarantee:** threads, editing, ordinary polls, invite links, bots, the AI assistant, call recording, live captions, guests by link and chats with outside people. Only owners and admins add members. A new device of an existing member joins after that person approves it on a device they already use or restores their key on it; the chat then says they have a new device.

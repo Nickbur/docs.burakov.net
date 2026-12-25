@@ -127,12 +127,14 @@ single entry point:
     username (live availability check; the API enforces a 30-day cooldown between changes).
     Without it, the auto-generated username from the email stays.
 
-Five wrong codes for one address lock it out on that device for five minutes
-(`composables/useBruteForceProtection.ts`, keyed by the trimmed, lower-cased address). Only a code
+Five wrong codes for one address lock it out on that device for five minutes, and every wrong code after that
+locks it again for twice as long, up to a day, until a sign-in succeeds; a lock-out over an hour is shown in
+hours (`composables/useBruteForceProtection.ts`, keyed by the trimmed, lower-cased address). Only a code
 the server rejects counts: a lost connection, a rate limit or a server error never locks anyone
 out, and neither does asking for a code. A mistyped code keeps the code step (the field clears and
 the same emailed code can still be entered); an expired or burned code goes back to the email step
-for a new one. A failed sign-in names the server's code when there is a
+for a new one. The attempt counts are stored as soon as they change, so closing or restarting the
+app doesn't clear a lockout. A failed sign-in names the server's code when there is a
 message for it (`login.error.<code>`), else says "too many requests", "server error" or "no
 connection" by what happened ("no connection" only for a real network failure): a refused request
 for a code without its own message says "Couldn't send the code" (`send_code_failed`), and a code the
@@ -244,8 +246,14 @@ The web build can have several tabs on one stored session, so refreshing goes th
     client, does the same for every chunk.
 - Bounded: a refresh call gives up after 15 s, and a tab waits at most 45 s for another tab's
     refresh, so one stuck tab never blocks the others.
-- Only a refusal ends the session (400/401/403 goes to `/login`), and only once, however many requests
-    were waiting on it. Offline, 5xx or 429 keep it.
+- Only a refusal ends the session (400/401/403), and only once, however many requests were waiting on it.
+    Offline, 5xx or 429 keep it.
+- A refusal that means the session was taken away wipes the device: `session_revoked` (signed out from
+    another device), `account_gone` (the account was deleted) and `refresh_token_reused`. The app goes through
+    the sign-out page, which runs the logout hooks and removes the account's local data, and `/login` still says
+    why. The wipe is recorded on the device before the tokens are dropped, so if the app is closed or the wipe
+    fails, the next start finishes it. Changes not yet synced are lost. Any other refusal (an expired session, for
+    example) goes to `/login` and keeps the local data for the next sign-in of the same account.
 - A sign-out in another tab ends it too. A tab whose account is gone from storage (signed out in another
     tab, even offline, or signed in there as someone else) drops its session without spending its refresh token,
     so a tab left open can't bring back a session the user signed out of. Where nothing can be stored (no
@@ -289,8 +297,8 @@ request you send past the API client.
     starts a "latest wins" chain: each `next()` cancels the previous request (open ticket B while A
     still loads, a new username check while the old one runs). After awaiting, check
     `signal.aborted` before using the result: a cancelled request resolves with nothing.
-- `timeoutSignal(ms)` / `anySignal([...])` instead of `AbortSignal.timeout` / `AbortSignal.any`,
-    which iOS 15 lacks.
+- `timeoutSignal(ms)` / `anySignal([...])` instead of `AbortSignal.timeout` / `AbortSignal.any`
+    (`AbortSignal.any` doesn't exist before iOS 17.4, and the app supports iOS 16).
 - `isCancelled(error)`: a cancellation is never an error to show or report.
 - Never pass these signals to a token refresh, a sync or a write queue: those are shared, and cut
     short mid-flight their outcome is unknown.
@@ -333,6 +341,143 @@ A failed API request is logged once, by `logError()` in
 `services/networkRequests/api/core/errorHandler.ts`, as an `Error` named `APIError:<type>` with the
 status and endpoint in its message, so production failures show up in Sentry (a cancelled request
 is not logged).
+
+## Building blocks
+
+Ready-made pieces for features you add. Each has tests next to it; use them instead of writing your own.
+
+### Local notifications
+
+`services/localNotifications.ts` owns every local notification of the app, so don't call the plugin yourself.
+Register one planner where your feature's data lives:
+
+```ts
+registerNotificationPlanner(() => (store.loaded ? plan(store.records) : null));
+```
+
+It returns items `{ key, at, title, body, route?, group? }` with a unique, stable `key`; `null` means the data
+isn't known yet, so the current schedule stays. Call `rearmNotifications()` after the data changes and after
+it loads. Pass `{ prompt: true }` when the user has just created something (asks for the permission once) and
+`{ notifyDenied: true }` to say the permission is missing. A tap opens `route`.
+
+- iOS and Android keep the schedule and fire it with the app closed. The OS gets the 60 soonest items; when
+    more are planned, the last slot asks the user to open the app, which schedules the next ones.
+- Web and the desktop app fire the plan from their own timers, so only while the app is open.
+- On Android 14 and later alarms can be late by up to an hour until the user allows **Alarms & reminders**;
+    Settings shows a button for it.
+- Settings has a **Send test** row for local notifications. Signing out clears every scheduled and delivered one.
+- The service also handles the Android channel, language changes and the device switch. An app whose reminders
+    have their own switch installs with `installLocalNotifications(router, { followsDeviceSwitch: false })`.
+- For an Android notification icon add a white `ic_stat_<app>` drawable and set
+    `plugins.LocalNotifications.smallIcon` / `iconColor`. Keep `ios.handleApplicationNotifications: true` in
+    `capacitor.config.ts`.
+
+To remove the feature, delete `services/localNotifications.ts` and `services/inAppNotifications.ts` with their
+tests, the install line in `main.ts` (and its mock and test in `main.test.ts`), the local rows and imports in
+`AppSettings.vue` (with their tests), `i18n/locales/*/localNotifications.json`, the dependencies
+`@capacitor/local-notifications` and `@tauri-apps/plugin-notification`, and the Rust crate
+`tauri-plugin-notification` (`Cargo.toml`, `lib.rs`, `notification:default` in `capabilities/default.json`).
+Then run `npx cap sync`.
+
+### Images
+
+`helpers/ui/imageResize.ts`: `resizeImage(blob, options)` returns `{ blob, width, height }`, upright and
+without EXIF data. It rejects with `ImageResizeError` (`image_unreadable`, `image_encode_failed`,
+`image_too_large`). `maxSide` and `quality` take a list to try in turn under `maxBytes`, `crop: 'square'` cuts
+the centre, and `background` keeps transparency from turning black in JPEG. The avatar upload uses it.
+
+`views/components/ImageViewer.vue` shows pictures full screen:
+`<ImageViewer :is-open :images="[{ url, title? }]" :start-index @close @change>`, with `isOpen` set to `false`
+on `close`. It has swipe and arrow keys, pinch, double tap and wheel zoom, and pan. A tap beside the picture
+closes it; `:close-on-backdrop="false"` turns that off. An image with `url: null` shows a spinner (or its `error`
+message), for pictures prepared on demand. An item with `video: true` is drawn by the `video` slot (`url`,
+`index`): it swipes like a picture and doesn't zoom, taps inside the player stay the player's, and elements
+marked `data-viewer-controls` keep their drags. The `actions` slot takes header buttons, `caption` a line under
+the picture.
+
+### Media cache on devices
+
+`lc(url)` (`helpers/cache/lazyCaching.ts`) keeps remote pictures and other media on iOS and Android:
+`<img :src="lc(photo.url)" />`. It answers at once, so it fits a template. The first time it returns the network
+address and downloads the file into the app's data folder in the background; once the download finishes, the
+next render gets the copy on the device, which shows offline too. Media the server doesn't have (a 404, or a
+page that isn't a file) gives an empty string, and a failed download is tried again five minutes later. Web and
+the desktop app always get the network address and leave caching to the browser.
+
+- A file is named after its address and isn't checked again until it is 30 days old, when it is deleted and
+    downloaded again on the next use. Give each version of a file its own address, such as an upload id in the
+    path.
+- The download sends no session token, so use it for files that anyone with the address can open.
+- The list of cached addresses is saved with the system store. At start `main.ts` creates the cache folder,
+    checks the list against the files on disk and deletes old files. Signing out wipes the cache.
+
+To remove the cache, delete `helpers/cache/lazyCaching.ts` and its test, its block in `main.ts` with the
+`bestEffort` import only that block uses (and its mock and tests in `main.test.ts`), the save and wipe calls in
+`stores/index.ts` (and their tests), the `lazyCachingDb` and `lazyCachingDbFileExistance` fields of
+`stores/core/systemStore.ts` (and their tests), and the dependency `@capacitor/file-transfer` with its entry in
+`ios.includePlugins`. Then run `npx cap sync`.
+
+### Time zones
+
+`helpers/ui/timeZones.ts` and `views/components/TimeZonePicker.vue`:
+`<TimeZonePicker :is-open v-model="zone" @close>` is a searchable list with the device's zone first.
+`zonedValueToIso(value, zone)` turns a `date` or `datetime-local` value on that zone's clock into a UTC ISO
+instant, and `toZonedDateTimeValue` / `toZonedDateValue` go back. A wall time skipped by daylight saving moves
+forward; a repeated one means its first occurrence. No date library is needed for this.
+
+### CSV files
+
+`helpers/csv.ts`: `decodeCsv(bytes)` reads UTF-8, else windows-1251; `parseCsv(text, { trim })` detects the
+separator (`,`, `;`, tab or a `sep=` line) and returns rows with their line numbers; `mapHeaders(header,
+{ email: ['email', 'e-mail'] })` names the columns; `writeCsv(rows, { bom: true })` quotes, ends rows with CRLF
+and guards against spreadsheet formulas. Files over the byte, length or row limit throw `CsvError`; say so on
+screen. What a column means stays in your feature.
+
+### Copy to the clipboard
+
+`await copyText(text, { copiedMessage })` (`helpers/ui/copyText.ts`) returns `true` and shows a toast. If the
+clipboard is refused, it shows the text in a read-only field to copy by hand (`showText: false` shows only an
+error toast, for a screen that already displays the text).
+
+### API error text
+
+`apiErrorText(error, 'feature.errors', 'feature.failed')` (`helpers/apiErrorText.ts`) returns the message at
+`feature.errors.<code>`, then `feature.errors.invalid` for an `invalid_<field>` code, then the fallback key.
+Without a fallback key it returns `undefined`, which suits a sync entity's `rejectionMessage`. Add a message
+per code to the locale files.
+
+### QR codes
+
+`<QrCode :value="text" :size="240" label="Your ticket" error-correction="M" />`
+(`views/components/QrCode.vue`) draws an SVG, dark on light in both themes, with the quiet zone.
+
+`<QrScanner ref="scanner" @code="onCode" />` (`views/components/QrScanner.vue`, logic in
+`composables/useQrScanner.ts`) reads codes from the camera or a chosen photo. The camera starts from its button
+or `scanner.start()`, a code held in view is reported once every few seconds, a torch button appears where the
+camera has one, and the camera is released on stop, unmount, leaving the page and in the background. A refused
+camera offers the system settings in the native builds. Android scans with ML Kit, which draws the camera
+behind the web view: the component hides the app and shows its own hint and buttons, while toasts and alerts stay
+visible over the camera (a bottom toast sits just above the buttons), so a message raised during a scan still
+reaches the person holding the phone. iOS, web and desktop read the camera in the page. ML Kit is left out of
+iOS, because Google ships it for CocoaPods only.
+
+<Warning>
+    Google's ML Kit sends usage diagnostics from Android devices. If you keep the scanner, say so in your privacy
+    policy and in the Google Play Data safety form.
+</Warning>
+
+To remove the scanner, delete the component, the composable, their tests and the `qrScanner` keys in
+`i18n/locales/*/components.json`; the dependencies `@capacitor-mlkit/barcode-scanning` and `jsqr`;
+the `CAMERA` permission and both camera `uses-feature` lines in `AndroidManifest.xml`; `permissions:
+{ camera: 'self' }` in `src/build/appSecurity.ts`; and the camera tests in `platformConfig.test.ts` and
+`securityHeaders.test.ts`. Then run `npx cap sync`. Keep `NSCameraUsageDescription` (profile photos use the
+camera) and take the codes out of its wording.
+
+### Saving files
+
+`saveFile(blob, name)` (`helpers/fileSave.ts`) downloads on web and desktop and opens the share sheet on iOS
+and Android. It returns `false` when the person closed the sheet (say nothing) and throws when the file
+couldn't be written or shared (say what happened and what to do).
 
 ## Copy and style check
 
@@ -377,16 +522,24 @@ A tab still running the previous web build asks for chunks whose hashed names ar
 
 ## App lock, screenshots and crash reports
 
-Settings -> **Privacy & security**. The lock and screenshot switches appear only in the native
-builds (iOS / Android); the crash-report switch appears wherever Sentry is configured:
+Settings -> **Privacy & security**. The screenshot switch appears only in the native builds (iOS / Android),
+the crash-report switch wherever Sentry is configured, and the lock switch on phones and in any browser or
+desktop build whose device can run the check:
 
-- **Lock with Face ID / fingerprint**: `helpers/security/biometricLock.ts` + `views/core/AppLock.vue`
-    (`@capgo/capacitor-native-biometric`). A signed-in app with the lock on starts behind a
-    full-screen lock and locks again after 5 minutes in the background (`APP_LOCK_AFTER_MS`).
-    Turning it on or off needs a successful check. iOS falls back to the device passcode; Android
-    accepts enrolled biometrics only. **Log out** on the lock screen is the way out when the check
-    can't pass. The lock only gates the screen: nothing is stored with the biometric APIs.
-    `verifyBiometric(reason)` is exported for your own confirmations (e.g. before a sensitive action).
+- **Lock the app with biometrics**: `helpers/security/biometricLock.ts` + `views/core/AppLock.vue`. A
+    signed-in app with the lock on starts behind a full-screen lock and locks again after the chosen time in the
+    background: 1, 5 (default), 15 or 60 minutes. Choosing a longer delay asks for the check, a shorter one
+    applies at once. Turning the lock on or off needs a successful check.
+    - iOS and Android use the system biometric prompt (`@capgo/capacitor-native-biometric`). iOS falls back to
+        the device passcode; Android accepts enrolled biometrics only.
+    - Web and desktop use a WebAuthn platform authenticator (Windows Hello, Touch ID), registered on the device
+        when the lock is switched on. A browser or webview without one doesn't show the switch.
+
+    **Log out** on the lock screen is the way out when the check can't pass. The lock only gates the screen:
+    nothing is stored with the biometric APIs. Before an important action (reveal, export, delete) call
+    `await confirmSensitive(reason)`: it returns `true` at once while the lock is off, otherwise only after a
+    successful check. `verifyBiometric(reason)` runs the native check whatever the lock setting says, for a
+    feature with its own switch.
 - **Block screenshots**: `helpers/security/privacyProtection.ts`
     (`@capacitor-community/privacy-screen`): screenshots and screen recordings come out blank and
     the app-switcher preview is hidden. Keep `PrivacyScreen.preventScreenshots: true` in
@@ -398,7 +551,8 @@ builds (iOS / Android); the crash-report switch appears wherever Sentry is confi
     media.
 
 All three are `settingsStore` flags written through at once (`fingerprintFaceIdProtection`,
-`preventScreenshots`, `collectReports`). The lock and screenshot flags reset on logout; the
+`preventScreenshots`, `collectReports`), and so are the lock delay (`appLockAfterMinutes`) and the web /
+desktop credential (`appLockCredentialId`). The lock and screenshot settings reset on logout; the
 crash-report choice belongs to the device and survives it (`views/pages/_base/Logout.vue`). Native
 config is in place: `NSFaceIDUsageDescription` in `Info.plist` (reword it for your app) and
 `USE_BIOMETRIC` in `AndroidManifest.xml`.
@@ -413,19 +567,21 @@ device the user is signed in on. The app asks for the OS permission once per sig
 the user answered "Don't allow", the OS itself doesn't show its prompt again. See
 [Push & VoIP](/shipwide/push).
 
-Settings -> **Notifications** controls this device:
+Settings -> **Notifications** controls this device, for push and for [local notifications](#local-notifications)
+(one OS permission, one switch):
 
 - **Notifications on this device**: opts this device in or out of OneSignal
     (`useOneSignal().setPushSubscribed`); the switch follows only once OneSignal accepted the change,
     otherwise it snaps back with a message. The choice is the `settingsStore.pushNotifications` flag:
-    a device switched off stays opted out after every sign-in and is never prompted.
+    a device switched off stays opted out after every sign-in and is never prompted. Local notifications follow
+    the same switch.
 - **Permission**: whether the OS lets the app show notifications, with **Allow** while it doesn't
     (on iOS / Android a refused permission leads to the system settings).
 - **Send test notification**: a push to the account's devices, which reports whether any was
     reached.
 
-The desktop app and a build without `VITE_ONESIGNAL_APP_ID` show a one-line explanation instead of
-the switch.
+The desktop app and a build without `VITE_ONESIGNAL_APP_ID` show a one-line explanation instead of the push
+rows. A self-hosted instance has no push, so the section shows the local notification rows only.
 
 ## Offline-first data & self-hosted instances
 
@@ -435,8 +591,9 @@ the switch.
 - Logout hooks: `registerLogoutHook(key, ({ wipesLocalData }) => ...)` (`helpers/security/logoutHooks.ts`)
     plugs a feature's own clean-up into every way a session ends: cancel scheduled notifications, stop
     background work, reset an in-memory store. Hooks run side by side, at most 5 s each (on Log out
-    before the server sign-out), and a failing hook never holds the sign-out up; `wipesLocalData` is `true` for a Log out, account deletion or a backend switch and `false`
-    when the server ended the session (the cache is kept for the same account). Data kept outside SQLite
+    before the server sign-out), and a failing hook never holds the sign-out up; `wipesLocalData` is `true` for a Log out, account deletion, a backend switch or a session taken
+    away (revoked elsewhere, reused refresh token, deleted account) and `false` when the session only expired or
+    was refused for another reason (the cache is kept for the same account). Data kept outside SQLite
     that belongs to the account goes with `registerTeardown()` instead (see
     [Offline-first data](/shipwide/offline-sync)).
 - Self-hosted instance mode: a user can point the app at another deployment of your backend
@@ -482,6 +639,7 @@ error, it just reads `undefined`.
 | `VITE_ENABLE_ONBOARDING` | `'true'` routes a fresh sign-in through onboarding. |
 | `VITE_GOOGLE_CLIENT_ID` | Google sign-in. Optional. |
 | `VITE_GOOGLE_IOS_CLIENT_ID` | Google sign-in on iOS (the iOS OAuth client). Optional: the iOS build offers Google only when it is set; also put its reversed id into the URL types of `ios/App/App/Info.plist` (placeholder `com.googleusercontent.apps.REPLACE-ME`). |
+| `VITE_SELF_HOST_CHECK_PATH` | A cheap authenticated GET of your backend (for example `/v1/me`) that the self-hosted connect check tries the access token on. Empty: only the health check runs. See [Self-hosted instances](/shipwide/self-host). |
 | `VITE_WEB_APP_URL` | The web app's public origin (`https://app.example.com`). Used at build time for the `og:image` link preview (`%VITE_WEB_APP_URL%/og.png` in `index.html`). |
 | `VITE_SENTRY_DSN` | Error tracking. Optional: empty disables Sentry. Users can switch reports off (see **Privacy & security** above). |
 | `VITE_ONESIGNAL_APP_ID` | Push. Optional: empty disables OneSignal. (The REST key is a server secret, never a `VITE_*`.) |
@@ -500,14 +658,17 @@ and the RevenueCat keys) are read through `envSetting()` (`src/helpers/env.ts`):
 still the `env.prod` template's `REPLACE_ME_*` placeholder counts as unset, so the integration
 stays off (no Google button, no push, default legal links) instead of running with a bogus key.
 
-## Native builds (Capacitor 8 / Tauri)
+## Native builds (Capacitor 9 / Tauri)
 
 | Target | Requirement |
 |--------|-------------|
 | Both | Node 24.16+ |
-| iOS | Xcode 26+, deployment target 15. Cap 8 generates an SPM-based project (no CocoaPods `.xcworkspace`). |
-| Android | SDK 36 (compile/target 36, min 24), JDK 21 (Android Studio's JBR works), Gradle 8.14.3 / AGP 8.13. |
+| iOS | Xcode 27+, deployment target 16. The project uses Swift Package Manager (no CocoaPods `.xcworkspace`) and a SwiftUI entry (`App.swift`, `CapacitorView.swift`). |
+| Android | Android Studio 2026.1.4+, SDK 37 (compile/target 37, min 26, Android 8), JDK 21+, Gradle 9.8 / AGP 9.4. Release builds run R8 (`minifyEnabled true`): a class of your own reached only by reflection needs a keep rule in `android/app/proguard-rules.pro` (Capacitor plugins keep their own). |
 | Desktop | Rust stable; `src-tauri/icons/` generated from `public/pwa-512.png` via `npx tauri icon`. |
+
+On Windows, turn on **Developer Mode** before the first `cap sync` (so before `npm run build` too): `cap sync`
+links `ios/App/CapApp-SPM/symlinks/capacitor-ios` to the installed `@capacitor/ios`, and the link is committed.
 
 One `npm run build` serves every target: the web/PWA deploy gets pre-compressed `.gz`/`.br`
 assets for the HTTP server, and the last step (`cap sync --inline`) copies the bundle into `ios/`
@@ -519,13 +680,21 @@ at packaging (`ignoreAssetsPattern` in `android/app/build.gradle`; AGP would oth
 The `ios/` and `android/` native projects are committed (regenerate with
 `npx cap add <platform>` only for a clean slate); the desktop app lives in `src-tauri/`.
 
-Store-ready native config (adjust it to what your app does):
+Store-ready native config (adjust it to what your app does). `src/build/platformConfig.test.ts` and
+`securityHeaders.test.ts` hold these settings:
 
 - **Android**: `allowBackup="false"` + `fullBackupContent="false"` + `res/xml/data_extraction_rules.xml`: the
     account's session and local database never go into Google's cloud backup or a device-to-device transfer.
+- **Android local network**: the manifest declares `ACCESS_LOCAL_NETWORK`, which Android 17 requires to reach a
+    server on the local network. `LocalNetworkPlugin.java` asks for it only when a self-hosted instance doesn't
+    answer. A dev build loading from your computer over the LAN (live reload) needs it allowed by hand, under
+    **Nearby devices** in the app's settings.
+- **Camera**: Android declares `CAMERA` with the camera features optional.
+- **iOS plugins**: iOS builds only the plugins listed in `ios.includePlugins` (`capacitor.config.ts`). Add each
+    new plugin there too; a test fails until you do.
 - **iOS**: `App.entitlements` with `aps-environment` (push) and Sign in with Apple; `Info.plist` with
     `ITSAppUsesNonExemptEncryption = false` (set it to `true` if you add your own encryption beyond HTTPS / the OS),
-    `CFBundleLocalizations` (en, ru), the remote-notification background mode and the camera usage string;
+    `CFBundleLocalizations` (en, ru), the remote-notification background mode and the camera, local network and Face ID usage strings;
     per-language permission texts in `en.lproj` / `ru.lproj` `InfoPlist.strings`; and the privacy manifest
     `PrivacyInfo.xcprivacy` (the data the kit collects and the required-reason APIs). Keep the manifest and your
     App Store privacy labels in step with what your app adds.

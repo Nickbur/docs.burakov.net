@@ -18,11 +18,24 @@ A **Disarmed** or **Paused** switch shows **Re-arm switch** instead. Confirm it 
 ## Your check-in PIN
 
 The first time you check in on a device, you set a PIN of 4 to 8 digits and enter it twice. Every later
-check-in asks for it, so a stray tap can't count as one. If you forget it, tap **Reset PIN**
-and set a new one: the PIN confirms a step on this device and is not a password for your account.
+check-in asks for it, so a stray tap can't count as one. The PIN confirms a step on this device and
+is not a password for your account.
+
+After five wrong PINs in a row, the dialog makes you wait 5 minutes and counts the time down. Each wrong PIN after
+that doubles the wait, up to a day, until you enter the right one or reset it.
 
 The PIN is stored on the device only, as a one-way hash, and is removed when you log out. A new phone or
 browser asks you to set one.
+
+## Forgot your PIN
+
+Tap **Reset PIN**. The app first confirms it's you: with the app lock's check when the lock is on, otherwise with
+Face ID or a fingerprint on iPhone and Android (on iPhone the passcode works too). Once it passes, you set a new
+PIN.
+
+If the device has no such check, or the check fails, the app shows **Sign in again to reset the PIN** and offers to
+log out. Logging out removes the PIN with the rest of the app's data on this device. Sign back in, and your next
+check-in sets a new PIN. Your switches keep running in the meantime.
 
 ## Face ID or fingerprint
 

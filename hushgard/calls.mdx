@@ -1,6 +1,6 @@
 ---
 title: "Calls"
-description: "Encrypted audio and video calls in Hushgard: one-to-one and group, screen sharing on every device, background blur, guests by link, recording, live captions and native incoming-call screens."
+description: "Encrypted audio and video calls in Hushgard: one-to-one and group, screen sharing, background blur, guests by link, recording, live captions, call quality and native incoming-call screens."
 mode: "wide"
 ---
 
@@ -14,7 +14,7 @@ Open a chat and tap the **call** or **video** button, or tap **New call** on the
 
 A call holds up to **50 people with video**, or **100** when it's audio only.
 
-To set a call for later, **schedule a meeting**, with reminders, answers from who's coming, a calendar file and e-mail invitations for guests. See [Meetings](/hushgard/chat#meetings).
+To set a call for later, **schedule a meeting**, with reminders, answers from who's coming, a calendar file and e-mail invitations for guests. See [Meetings](/hushgard/meetings). The iPhone and Android apps run calls on the phone's own media engine, with the same encryption as the web and desktop apps.
 
 <Note>
     If your microphone or camera isn't available, the call still connects: you join muted or with the camera off, rather than failing to connect at all.
@@ -25,20 +25,22 @@ To set a call for later, **schedule a meeting**, with reminders, answers from wh
 **Sound**
 
 - **Mute**, and see your own microphone level. If you start talking while muted, Hushgard tells you.
-- **Noise suppression** removes keyboard clicks, traffic and background chatter on your own device. It's on by default and you can switch it off. Nothing is sent to an outside service for it.
+- **Noise suppression** removes keyboard clicks, traffic and background chatter on your own device. It's on by default and you can switch it off; phones use their built-in voice processing. Nothing is sent to an outside service for it.
 - **Pick devices**: microphone, camera and speakers. On phones, switch between earpiece, loudspeaker and Bluetooth; hold the phone to your ear and the screen turns off.
 - **Low-data mode** pauses incoming video on a weak connection, or whenever you choose, and keeps the audio going.
 
 **Video**
 
 - Turn the **camera** on or off (an audio call can become a video call) and **flip** between front and back cameras.
-- **Blur your background** or replace it with a picture, including backgrounds your organization provides. It's done on your device before encryption.
+- **Camera quality:** Standard (720p) or HD (1080p).
+- **Blur your background** in the web, desktop and iPhone apps. The web and desktop apps can also replace it with a picture, including backgrounds your organization provides. It's done on your device before encryption. On iPhone, a blurred camera runs at 720p and pauses in picture-in-picture. The Android app has no background effects.
 - **Layouts:** speaker view or grid; in a one-to-one call the other person fills the screen and your own preview can be dragged anywhere. **Pin** someone with a long press (or `F`); when a group call drops to two people, it switches to the one-to-one view. You can hide or mirror your own preview.
 - **Picture-in-picture:** leave the call screen and the video keeps going in a small window you can drag; on phones it continues in the system's picture-in-picture when you switch apps.
 
 **Screen sharing**
 
-- **Share your screen** from phones, the web app and the desktop app. On a computer you can share a single window or tab, **with its sound**.
+- **Share your screen** from phones, the web app and the desktop app. On a computer you can share a single window or tab, **with its sound** where the browser allows it.
+- **Pause** and resume what you're sharing without ending the share.
 - While you share, a banner says so and your own preview is hidden, so you don't get an endless mirror. Viewers can go full screen and zoom in.
 
 **People and conversation**
@@ -51,29 +53,36 @@ To set a call for later, **schedule a meeting**, with reminders, answers from wh
 
 **Keep using the app:** leave the call screen and a small bar stays on top of every page with mute and hang-up; tap it to go back.
 
-The header shows the call's state (ringing, the running timer, *Restoring your connection...* after a network drop) and each participant's connection quality. A lock badge confirms your media is encrypted, and shows **verified** when the people in the call have verified keys. **Call diagnostics** shows codec, bitrate, packet loss and delay; it stays on your device.
+The header shows the call's state (ringing, the running timer, *Restoring your connection...* after a network drop) and each participant's connection quality. A lock badge confirms your media is encrypted, and shows **verified** when the people in the call have verified keys. **Call quality** shows the codecs, bitrate, packet loss, delay, and whether the call goes to your server directly or through the relay. It's read on your device only, and you can copy it for support without names or addresses.
 
 ## Guests by link
 
 When your organization allows it, a member can invite people **without a Hushgard account**:
 
-1. Create a **call link**, with an expiry, a limit on how many times it can be used and, if you like, a passcode.
+1. In a chat's info page or during a call, create a **guest link**. Choose how long it works (1 hour, 1 day, 7 days or 30 days), how many guests it lets in and, if you like, a passcode of at least six characters. Send the passcode separately from the link.
 2. The guest opens the link in a browser and enters a name.
-3. A host lets them in from the **lobby**. Guests always wait there first.
+3. A host lets them in from the **lobby**. Guests always wait there first, and the host sees a short code that can be compared with the guest over another channel.
 
-Guest calls are **end-to-end encrypted** too. The secret that decrypts the call is in the part of the link that browsers never send to a server, so not even your organization's server can listen in. A guest sees only the call (never the chat's history), gets a **Guest** badge, and can use a short in-call chat that isn't stored anywhere.
+The host can remove a guest from a call, and switch a link off at any time. Guest calls are **end-to-end encrypted** too. The secret that decrypts the call is in the part of the link that browsers never send to a server, so your organization's server can't listen in. A guest sees only the call (never the chat's history), gets a **Guest** badge, and can use a short in-call chat that isn't stored anywhere.
 
-Guests are off until an admin switches them on. See [Organization settings](/hushgard/organization-settings#calls).
+Guests are off until an admin switches them on. See [Organization settings](/hushgard/organization-settings#calls). High-security chats have no guest links.
 
 ## Recording
 
-When your organization allows it, a participant can **record** a call. The recording is made on that person's device. Your server only ever sees encrypted media, so it couldn't record if it tried. Everyone in the call sees a **Recording** indicator, and anyone who joins later is told. The finished recording is saved to the chat as an encrypted file, never left unencrypted on a server.
+Recording is off until an admin switches it on, for **hosts only** (the person who started the call, or a chat owner or admin) or for **everyone**. In a direct call either of you can record. The admin also chooses the consent rule:
 
-Recording is off until an admin switches it on, and is never available in high-security chats.
+- **Ask** (the default): only the voices and pictures of people who agree are recorded, and everyone is told.
+- **Notice**: everyone is told that the call is being recorded.
+
+The recording is made on the recorder's device: your server only ever sees encrypted media, so it couldn't record if it tried. Everyone in the call sees a **Recording** indicator, and people who join later are told. The web and desktop apps record picture and sound; phones record the sound only. The finished recording is saved to the chat as an encrypted file, or several if it's long. Recording is never available in high-security chats.
 
 ## Live captions and notes
 
-With the [AI assistant](/hushgard/ai-assistant) module, the assistant can join calls in chats where it's switched on: it shows **live captions** and, when the call ends, posts a **summary** to the chat. It appears as its own tile marked **AI**, and you can turn it off for a call. It never joins calls in direct or high-security chats. Speech is recognized by the speech model your organization configured.
+With the [AI assistant](/hushgard/ai-assistant) module and a speech model set up, the organization's assistant can join a call to write **live captions** and take **notes**. It listens and doesn't speak, it appears as an AI that is listening, and you're told when the speech goes to an outside provider. Captions are shown live and aren't kept. Notes are posted into the chat when the call ends, or into the meeting's thread.
+
+- Your admin chooses whether it is off, switched on by a host, or joining on its own in calls of chats the assistant reads. A host can turn captions and notes off at any time.
+- Captions work in any chat where the AI isn't switched off; notes need the assistant to be a member of the chat.
+- It never joins calls of high-security chats. A participant whose organization doesn't allow AI run by another one keeps it out.
 
 ## Incoming calls ring like phone calls
 
@@ -104,7 +113,7 @@ When a call ends unexpectedly, Hushgard says why: for example the other person w
 
 Audio, video, screen sharing, reactions and the in-call chat are encrypted end to end between participants. Each call gets **its own key, replaced every time someone joins or leaves**: a newcomer can't decrypt what was said before they arrived, and someone who left can't hear what follows. The keys are delivered only to the [verified keys](/hushgard/security#verify-who-youre-talking-to) of the people in the call, through Hushgard's [post-quantum key exchange](/hushgard/security#protected-against-future-quantum-computers), so the server can't slip in a device of its own. The media server that carries the streams runs on your node, and if a device can't establish end-to-end encryption for the call, Hushgard **won't connect it** rather than fall back to unencrypted media.
 
-**High-security chats** can be called too. Their call key comes from the chat's current high-security key, so every participant's device must be up to date with the chat's membership; if the membership changes during the call, the call ends and can be started again with the new key.
+**High-security chats** can be called too, without recording, captions or guests. Their call key comes from the chat's current high-security key, so every participant's device must be up to date with the chat's membership; if the membership changes during the call, the call ends and can be started again with the new key.
 
 Hushgard has **no phone-line dial-in**: a call over the telephone network can't be end-to-end encrypted.
 

@@ -278,7 +278,14 @@
                             },
                             {
                                 "group": "Using Hushgard",
-                                "pages": ["hushgard/chat", "hushgard/calls", "hushgard/topics", "hushgard/ai-assistant"]
+                                "pages": [
+                                    "hushgard/chat",
+                                    "hushgard/calls",
+                                    "hushgard/meetings",
+                                    "hushgard/bridges",
+                                    "hushgard/topics",
+                                    "hushgard/ai-assistant"
+                                ]
                             },
                             {
                                 "group": "You & your account",

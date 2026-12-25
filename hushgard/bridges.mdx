@@ -1,0 +1,106 @@
+---
+title: "Bridges: Matrix, Telegram and WhatsApp"
+description: "Talk from Hushgard with people on Matrix, Telegram and WhatsApp: chat requests, how to start a chat, what is and isn't encrypted, and how an admin sets the bridges up."
+mode: "wide"
+---
+
+The **Bridges** module lets members chat from Hushgard with people who use **Matrix** (Element and other Matrix apps), **Telegram** or **WhatsApp**. The other person stays in their own app and needs no Hushgard account. Telegram and WhatsApp are connected through their official APIs only.
+
+Bridges are an optional module at +$29 a month (see [Plans & buying](/hushgard/pricing)). They work on **Managed** and on a node you [host yourself](/hushgard/self-hosting).
+
+<Warning>
+    These chats are **not end-to-end encrypted beyond your organization's server**: the bridge there reads the text to pass it on. They carry a badge that says so. Telegram can read what goes through its cloud, and Meta receives and processes what goes through the WhatsApp Cloud API.
+</Warning>
+
+## Chat requests
+
+When someone outside wants to talk to you, you get a **chat request** showing the network and who is asking. Nothing is delivered until a member accepts it. If it was offered to several members, whoever accepts first takes the chat. **Decline** doesn't tell the sender, and **Decline and block** also stops their next requests. Requests nobody answers are deleted after 30 days.
+
+## Start a chat
+
+Open **New chat** and choose **Chat with someone outside the organization**, then the network. You can add colleagues to the chat.
+
+| Network | How it starts |
+| --- | --- |
+| **Matrix** | Enter their Matrix ID, such as `@anna:matrix.example.org`. The bridge invites them, and they can write once they accept. |
+| **Telegram** | The other person writes first. Create an **invite link** and send it: when they press Start, their request reaches you. |
+| **WhatsApp** | Enter the number with its country code and confirm that the person agreed to be written to (WhatsApp requires it; your name and the time are recorded). The first message has to be an approved template. You can also send a link that opens a WhatsApp chat with your organization. |
+
+Members with a **Telegram Business** account can also link it under **Outside contacts** and add the organization's bot as a chat bot in Telegram Business settings. The chats of that account then appear in Hushgard.
+
+## In an outside chat
+
+- Messages show whether they were **sent**, **delivered**, **read** or **not delivered**, with the reason.
+- **24-hour window:** WhatsApp takes free text only for 24 hours after the person's last message; after that only an approved template goes through. A Telegram Business chat can be answered for the same 24 hours.
+- WhatsApp keeps what it already delivered, so editing or deleting changes only what your organization sees.
+- There's no view once, no invite link, no bot or webhook and no history import in these chats. Calls ring your colleagues, never the outside person.
+- The AI assistant reads the chat only if its owner or an admin switches that on, and a Telegram chat is never shared with an external AI provider.
+
+## Your contact settings
+
+Under **Outside contacts** in the menu:
+
+- **Let people outside the organization reach me** (on by default). Turn it off and nobody on these networks can start a chat with you or write to you one to one.
+- Your **blocked** contacts, which you can unblock or add by ID.
+
+## For admins
+
+### What the admin panel does
+
+The **Bridges** page of the [admin panel](/hushgard/administration) is where you:
+
+- create the bridge account;
+- choose which networks members may use, and which Matrix servers;
+- set up the Telegram and WhatsApp connectors;
+- block a person for the whole organization;
+- export or erase the data held about an outside contact.
+
+An admin also approves the bridge's key in the Hushgard app, after comparing its fingerprint with the one in the panel. New chat requests are limited per member, per server and per day, so a flood from outside stops at the limits shown on the page.
+
+### On Managed
+
+The bridge services run while your license includes the module, and they stop when it leaves. Their data stays for the day you add the module again.
+
+1. Open the **Bridges** page and create the bridge account. The bridge registers itself, so there is no token to copy.
+2. When its key fingerprint appears, compare it and approve the bridge in the Hushgard app.
+
+Your organization's Matrix address is `<organization>-matrix.hushgard.com`, and the page shows it. A server moved to Managed with its bridge data keeps the Matrix name it had.
+
+### Start the services
+
+This part is for a node you host. The setup script generates the bridge secrets; on an older node copy the bridge block from `env/env.prod` into `.env` and fill them in. Then start the profile you need:
+
+| Setup | Command |
+| --- | --- |
+| Matrix with the bundled homeserver, plus Telegram and WhatsApp | `docker compose --profile prod --profile bridges up -d` |
+| Matrix with your own homeserver (Synapse) | `docker compose --profile prod --profile matrix-bridge up -d` |
+| Telegram and WhatsApp only (`BRIDGE_MATRIX=false`) | `docker compose --profile prod --profile messengers up -d` |
+
+The bridge gets its registration in one of two ways:
+
+- **Automatically**, when `HUSHGARD_BRIDGE_SECRET` is set in `.env`. The bridge takes the registration from your node over an internal port as soon as you create the bridge account on the Bridges page.
+- **By hand**, without that secret. Create the account, put its one-time token into `HUSHGARD_REGISTRATION_TOKEN` and start the services.
+
+Either way, compare the key fingerprint and approve the bridge in the Hushgard app.
+
+For Matrix, set `HOMESERVER_DOMAIN` (the part after the colon in your members' Matrix IDs), `MATRIX_DOMAIN` (the bundled homeserver's own DNS name, different from the node's other names) and `BRIDGE_ALLOWED_SERVERS`. With your own Synapse, also add the registration file from the bridge's volume to its `app_service_config_files`.
+
+### Telegram
+
+1. In Telegram, open `@BotFather`, send `/newbot` and copy the token.
+2. If members should answer as their own Telegram Business account, switch Business Mode on in the bot's settings.
+3. Paste the token on the Bridges page and save. The test shows the bot's username.
+
+Messages arrive by webhook, or by polling if your server has no public address. Choose optional **inbox members** who take people who write to the bot without a member's link.
+
+### WhatsApp
+
+WhatsApp needs a server reachable from the internet over HTTPS with a certificate from a public authority.
+
+1. Complete business verification in Meta Business Suite and add a phone number for WhatsApp.
+2. In Meta for Developers, create an app with the WhatsApp product and a system user with a permanent access token.
+3. Enter the access token, the app secret, the phone number ID and the WhatsApp Business account ID on the Bridges page, and choose the inbox members.
+4. Paste the webhook URL and verify token from the page into the Meta app, and subscribe to `messages` and `message_template_status_update`.
+5. Create message templates in WhatsApp Manager.
+
+Meta bills your organization directly for templates and for service replies beyond 1,000 a month. Unverified businesses have low sending limits.

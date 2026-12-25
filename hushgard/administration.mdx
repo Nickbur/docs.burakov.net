@@ -1,6 +1,6 @@
 ---
 title: "Admin panel: members & moderation"
-description: "Run your Hushgard organization from the admin panel: the dashboard, members and roles, invitations, moderation and reports, conversations, the audit log, bot accounts and import."
+description: "Run your Hushgard organization from the admin panel: the dashboard, members and roles, invitations, devices, moderation and reports, conversations, the audit log, bots, bridges and imports."
 mode: "wide"
 ---
 
@@ -24,7 +24,8 @@ Nobody can change their own role.
 - **Invite** by email, as a member, moderator or admin. The person gets an email, signs in to Hushgard with that address and accepts on the **Organizations** screen; nobody joins without accepting. Until then the invitation is listed under **Pending invitations**, where you can **withdraw** it.
 - The **Members** list has search and shows 50 people per page, each as **active**, **removed** or **left**. A new member appears here as soon as they accept the invitation.
 - **Changing a role** is confirmed with Hushgard's control plane first; if it can't be reached, nothing changes. Try again.
-- **Removing** a member cuts their access immediately, including any session that's open right now; **restore** them later to bring them back. Members who **left** on their own need a new invitation.
+- **Removing** a member cuts their access immediately, including any session that's open right now, and their chats move to new keys; **restore** them later to bring them back. Members who **left** on their own need a new invitation.
+- With [directory provisioning](/hushgard/sso#provisioning-with-scim), your directory decides who is a member and which role directory groups give.
 
 <Tip>
     Want everyone at your company to find the organization without an invitation? Add your **e-mail domains** in [Organization settings](/hushgard/organization-settings#join-without-an-invitation).
@@ -38,11 +39,11 @@ Filter reports by **Open**, **Resolved** or **Dismissed**. From a report you can
 
 Your organization's owner, admins and moderators can also moderate every chat and topic they're in (delete messages, pin, close polls, and in topics remove or ban members) without being given a role in each one.
 
-## Conversations
+## Chats
 
-The **Conversations** page lists every conversation of the organization (groups, channels, direct chats shown as *(direct)*, and high-security chats) with member and message counts. You see who's in them, never what they say.
+The **Chats** page lists every conversation of the organization (groups, channels, direct chats shown as *(direct)*, high-security chats and chats with outside people) with member and message counts. You see who's in them, never what they say.
 
-- **New channel** - creates a channel with **you** as its owner and only member. Open it once in the Hushgard app: it asks you to sign the member list and creates the channel's encryption key (the server never holds it). Then add members from the app.
+- **New channel** creates a channel with **you** as its owner and only member. Open it once in the Hushgard app: it asks you to sign the member list and creates the channel's encryption key (the server never holds it). Then add members from the app.
 - **Archive** a chat (read-only for everyone) or **unarchive** it.
 - **Delete** a chat with its history and files: type its name to confirm.
 
@@ -50,13 +51,14 @@ Direct chats belong to their two participants and can't be archived or deleted h
 
 ## Audit log
 
-Administrative and security-relevant events are recorded in the **audit log**, filterable by **Members**, **Invitations**, **Conversations**, **Moderation**, **Settings**, **AI**, **Retention** and **Sign-ins** (the first time each session reaches your server). Page back through history; names are shown for people and chats. Questions asked to the AI assistant are logged only as a fingerprint and length, never their text.
+Administrative and security-relevant events are recorded in the **audit log**, filterable by category, including members, invitations, chats, moderation, settings, AI, bots, bridges, imports, retention and sign-ins. Page back through history; names are shown for people and chats. Questions asked to the AI assistant are logged only as a fingerprint and length, never their text.
 
 ## More in the panel
 
-- **Single sign-on** and **Device policies**: with the Enterprise controls module. See [Single sign-on & provisioning](/hushgard/sso) and [Device management](/hushgard/device-management), where each member's devices can also be signed out and wiped.
-- **Bot accounts**: create bots that read and answer in chats. See [Bots & integrations](/hushgard/bots).
-- **Import window**: let members and admins bring history from other tools for a limited time. See [Move to Hushgard](/hushgard/import).
+- **Sign-in** and **Devices**: with the Enterprise controls module. See [Single sign-on & provisioning](/hushgard/sso) and [Device management](/hushgard/device-management). Each member's devices can also be signed out and wiped from the **Members** list.
+- **Bots**: create accounts for bots that read and answer in chats. An admin approves each one in the app. See [Bots & integrations](/hushgard/bots).
+- **Imports**: give a member a token to bring history from other tools. See [Move to Hushgard](/hushgard/import).
+- **Bridges**: set up chats with people on Matrix, Telegram and WhatsApp. See [Bridges](/hushgard/bridges).
 
 ## If the subscription lapses
 

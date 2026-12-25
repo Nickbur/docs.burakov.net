@@ -14,39 +14,45 @@ Any identity provider that speaks **OpenID Connect (OIDC)** or **SAML 2.0**, for
 
 ## Set it up
 
+Everything is on the **Sign-in** page of the [admin panel](/hushgard/administration), in three tabs: **Domains**, **Single sign-on** and **Provisioning (SCIM)**.
+
 <Steps>
     <Step title="Prove you own your domain">
-        In the admin panel, open **Single sign-on** and add your company's e-mail domain, for example `example.com`. Hushgard shows a **DNS TXT record**; add it at your DNS provider and choose **Verify**. Only verified domains can be used for sign-in, so nobody can claim a domain that isn't theirs. The same verification is required for [joining by e-mail domain](/hushgard/organization-settings#join-without-an-invitation).
+        Add your company's e-mail domain, for example `example.com`. Hushgard shows a **DNS TXT record** at `_hushgard-verify.<your domain>`; add it at your DNS provider and choose **Check now**. Keep it published. Only verified domains can be used for sign-in, so nobody can claim a domain that isn't theirs. The same verification is required for [joining by e-mail domain](/hushgard/organization-settings#join-without-an-invitation).
+    </Step>
+    <Step title="Publish the record that names your provider">
+        Your DNS also has to name the provider you allow, so that nobody can move your sign-in somewhere else. The panel shows the record to add on every verified domain: for OIDC it holds the issuer URL, for SAML the entity ID, signing certificates and sign-in address. If your server runs on a domain of its own, another record names its address.
     </Step>
     <Step title="Connect your identity provider">
-        - **OIDC:** create an application in your identity provider with the redirect address Hushgard shows, then paste its **issuer URL**, **client ID** and **client secret** into the panel.
-        - **SAML:** paste your provider's **metadata URL** or upload its metadata file, and give your provider Hushgard's service-provider details from the panel.
+        - **OIDC:** create an application in your identity provider with the redirect URI (and, if offered, the back-channel logout URI) from the panel, with the scopes `openid email profile`, then enter its **issuer URL**, **client ID** and **client secret**. Entra ID needs the tenant-specific issuer; with Google only Workspace accounts can sign in.
+        - **SAML:** enter your provider's **metadata URL** or upload its metadata file, and give your provider Hushgard's entity ID, ACS URL and single logout URL, or download the service provider metadata.
     </Step>
-    <Step title="Turn it on">
-        From now on, anyone who types an address at a verified domain is sent to your identity provider to sign in, in the browser, the desktop app and on phones alike.
+    <Step title="Sign in once to test it">
+        Open the panel in a private window and sign in with your work address. After that works, anyone who types an address at a verified domain is offered your identity provider, in the browser, the desktop app and on phones.
     </Step>
 </Steps>
 
 ## Require single sign-on
 
-Turn on **Require SSO** to make your identity provider the only way into your organization: members can't use an e-mail code, Google or Sign in with Apple for it any more. A person who also belongs to other organizations signs in to each of them the way that organization requires.
+Turn on **Require single sign-on** to make your identity provider the only way into your organization: members can't use an e-mail code, Google or Sign in with Apple for it any more. The panel tells you how many members have an address outside your verified domains, because they would be shut out. A person who also belongs to other organizations signs in to each of them the way that organization requires.
 
 <Note>
     **Your owner always has a way in.** If your identity provider fails (an expired certificate, a wrong setting, an outage), the organization's owner can still sign in with a one-time e-mail code to fix it. Every use is recorded in the [audit log](/hushgard/administration#audit-log) and e-mailed to all admins.
 </Note>
 
-You can also set how long a session lasts and how often people must sign in again. Signing out in your identity provider ends the Hushgard session too.
+You can also set a maximum session age and a re-authentication interval, and the role of people who join by signing in. Signing out in your identity provider ends the Hushgard session too. When a sign-in expires, the app asks you to sign in again and keeps what is on your device.
 
 ## Provisioning with SCIM
 
-Connect your identity provider's SCIM provisioning to Hushgard so membership follows your directory:
+Connect your identity provider's SCIM 2.0 provisioning to Hushgard so membership follows your directory:
 
-- **Base URL and token:** the **Single sign-on** page shows the SCIM base URL and creates a **token** for your identity provider. You can rotate or revoke the token at any time.
-- **New people** in the assigned users or groups become members.
+- **Base URL and token:** the **Provisioning (SCIM)** tab shows the base URL and creates a token. You can replace or revoke it at any time. In Entra ID use them as the Tenant URL and Secret Token; in Okta add a SCIM 2.0 app with `userName` as the unique identifier and header authentication.
+- **New people** in the assigned users or groups become members. Their work e-mail has to be on a verified domain.
 - **Changes** to names and e-mail addresses are picked up.
-- **Deactivated** people are suspended at once: their sessions end and they can't open the organization any more. **Deleted** people are removed.
-- **Groups become roles**: map a group to **admin** or **moderator**.
-- **Groups become channels**: map a group to channels its members are added to automatically.
+- **Deactivated** people lose access at once and are removed from the organization; their chats move to new keys. **Deleted** people are removed too. Your server catches up within about five minutes.
+- **Groups become roles:** map a group to **admin** or **moderator**, and it follows the group.
+- **Groups become channels:** map a group to channels. Nobody is added silently: the channel's owner or admin sees a card **From your directory (group: ...)** in the channel and chooses **Add all**, picks people one by one, or declines with **Don't add**. Only their device can hand over the channel's keys. When the directory asks to take someone out, the same card offers to remove them or keep them in the channel.
+- While a token exists, your directory decides who is a member: people who aren't in it can't join through sign-in or your e-mail domain. Admins can still invite by hand.
 
 Every provisioning change appears in the audit log.
 
@@ -56,10 +62,10 @@ Every provisioning change appears in the audit log.
 
 ## What single sign-on doesn't change
 
-SSO proves **who you are**; it never gives access to your messages. Your encryption key still lives on your devices, and a new device still restores it from your own [key backup](/hushgard/security#your-key-your-backup). There's no company master key, because that would break end-to-end encryption.
+SSO proves **who you are** and never gives access to your messages. Your encryption key still lives on your devices, and a new device still restores it from your own [key backup](/hushgard/security#your-key-your-backup). There's no company master key, because that would break end-to-end encryption.
 
 Someone who's removed loses access to your organization at once, but whatever is already on their own devices stays there unless an admin [wipes those devices](/hushgard/device-management#devices-and-remote-wipe).
 
 ## What Hushgard's control plane holds
 
-Sign-in is brokered by Hushgard's shared control plane, so your identity provider talks to it: it holds your SSO configuration, your verified domains and the people and groups your provider provisions, never your messages. See [Privacy & your data](/hushgard/accounts-and-privacy#what-the-control-plane-sees).
+Sign-in is brokered by Hushgard's shared control plane, so your identity provider talks to it. It holds your SSO configuration, your verified domains and the people and groups your provider provisions, never your messages. See [Privacy & your data](/hushgard/accounts-and-privacy#what-the-control-plane-sees).

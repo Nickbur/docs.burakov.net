@@ -13,9 +13,9 @@ Both are included in every plan.
 
 ## Webhooks
 
-The organization's owner, admins and moderators can add a webhook to a chat from its info page. It gets a **secret address**; anything that sends a request there posts a message into the chat.
+A chat's owner, admin or moderator adds a webhook to a group or channel from its info page. It gets a **secret address**; anything that sends a request there posts a message into the chat.
 
-**Works with tools made for Slack.** A Hushgard webhook understands Slack's incoming-webhook format: plain text, the common layout blocks, the older attachment format with title, fields and a coloured stripe, and a custom bot name and icon. So any tool with a **Slack** notification option works as it is: choose Slack, and paste your Hushgard webhook address instead of Slack's.
+**Works with tools made for Slack.** A Hushgard webhook understands Slack's incoming-webhook format: plain text, the common layout blocks, the older attachment format with title and fields, and a custom name and emoji. Text becomes formatted text; colors, images and buttons are dropped. So any tool with a **Slack** notification option works as it is: choose Slack, and paste your Hushgard webhook address instead of Slack's.
 
 ```bash
 curl -X POST "https://<your-node>/v1/bots/hook/<token>" \
@@ -25,20 +25,25 @@ curl -X POST "https://<your-node>/v1/bots/hook/<token>" \
 
 This covers monitoring and alerting (Grafana, Uptime Kuma, Zabbix), error tracking (Sentry), code and builds (GitHub Actions, GitLab, Jenkins) and task automation (Jira Automation, sending a web request in Slack's format). Wherever the tool offers a Slack webhook, Hushgard's address goes in its place.
 
-- A message can be up to 4,000 characters; a webhook can post up to 120 messages a minute.
+- A message keeps up to 16,000 characters (longer text is cut and marked), a request up to 256 KB, and a webhook can post 120 messages a minute.
 - **Webhook messages are stored encrypted.** The sending tool can't encrypt for your chat, so your organization's server sees a message as it arrives, then seals it with a key only the chat's members hold and keeps only that. Messages show a **bot** badge that says so.
-- Webhooks can't post in high-security chats, in archived chats, or while the organization is read-only.
+- Webhooks can't post in direct chats, high-security chats, chats with outside people, archived chats, or while the organization is read-only.
 
 ## Bot accounts
 
 A **bot account** is for a bot that reads the chat and answers: a `/deploy staging` command, an approval with **Approve / Reject** buttons, a helpdesk bot that answers questions.
 
-- An admin creates the bot account in the admin panel and gets its access token.
-- Add the bot to a chat like a person. It appears in the member list marked **can read this chat**, and it receives the chat's key like any member, so it reads messages **on the server where the bot runs**, usually your own. Hushgard's server never sees the text.
-- Bots can use **commands** (`/command arguments`), post messages with **buttons and menus**, reply in threads and send files. Commands and button clicks reach the bot end-to-end encrypted too.
-- The **Hushgard bot SDK** for TypeScript takes care of keys, decryption, sending, commands and buttons; examples include an RSS bot and a deploy bot.
+1. An admin creates the bot account on the **Bots** page of the admin panel and gets a one-time registration token.
+2. The bot program registers with that token and prints its key fingerprint.
+3. An admin **approves** the bot in the Hushgard app under **Bot approvals**, after comparing the fingerprint with the one in the panel and on the bot's server. The same screen **revokes** its key; the bot then stops working and leaves every chat.
+4. A chat's owner or admin adds it to a group or channel like a person, choosing whether it gets messages from now on or everything that device can read.
 
-Every action of a bot is recorded in the [audit log](/hushgard/administration#audit-log), and each bot has its own rate limit. Bot accounts can't join high-security chats.
+- The bot appears in the member list marked **can read this chat**, and anyone can open its profile to see its fingerprint, who approved it and what it can read. It reads messages **on the server where the bot runs**, usually your own. Your organization's server never sees the text.
+- Bots offer **commands** (type `/` in the composer), post messages with **buttons and menus**, reply in threads and send files. Commands and button clicks reach the bot end-to-end encrypted too, and a command isn't shown as a message.
+- The **Hushgard bot SDK** for TypeScript takes care of keys, decryption, sending, commands and buttons, and comes with an RSS bot and a deploy bot as examples.
+- Organizations decide whether their members may join chats that another organization's bot reads. See [Organization settings](/hushgard/organization-settings#working-with-other-organizations).
+
+Bot accounts and their changes are recorded in the [audit log](/hushgard/administration#audit-log), and each bot has its own rate limit. Bot accounts can't join direct chats, high-security chats or chats with outside people.
 
 <Note>
     There are no "outgoing webhooks" that send your messages to another service in plain text: that would require your server to read your chats. A bot that needs to read always does it with its own key, and the member list always shows it.

@@ -21,7 +21,7 @@ Self-hosting puts your organization's chat and calls on a server **you** control
 - An **email address** for the HTTPS certificates (`ACME_EMAIL`).
 - **Open ports:** `80` and `443` (TCP, and `443` UDP), and for calls `7881` TCP, `7882` UDP and `3478` UDP. TURN over TLS shares TCP `443` under `TURN_DOMAIN`.
 - **HTTPS with a certificate from a public certificate authority.** Before routing members to your node, Hushgard's control plane checks that `https://DOMAIN` is your node. From the internet it must answer within five seconds and not redirect. A node that lives only inside your network works too: see [Nodes inside your network](#nodes-inside-your-network).
-- **Outbound HTTPS** from the server to Hushgard's control plane (sign-in, licensing, push).
+- **Outbound HTTPS** from the server to Hushgard's control plane (sign-in, licensing, push), and to Telegram, Meta or other Matrix servers if you use Bridges.
 
 ## What's in the stack
 
@@ -40,6 +40,12 @@ Self-hosting puts your organization's chat and calls on a server **you** control
     </Card>
     <Card title="Background worker" icon="gears">
         Delivers notifications, fans messages out to large channels and keeps the AI assistant's index current.
+    </Card>
+    <Card title="Call AI" icon="closed-captioning">
+        Writes live captions and notes in calls when the AI assistant is set up. It stays idle otherwise.
+    </Card>
+    <Card title="Bridges (optional)" icon="right-left">
+        With the [Bridges](/hushgard/bridges) module: the bridge to Matrix, Telegram and WhatsApp and, if you like, a bundled Matrix homeserver.
     </Card>
     <Card title="Reverse proxy" icon="lock">
         Caddy issues and renews HTTPS certificates automatically for all four names.

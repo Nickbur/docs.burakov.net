@@ -30,11 +30,7 @@ From a chat you can:
 
 ## In a call
 
-In chats where the assistant is switched on, it can join calls: it shows **live captions** and, when the
-call ends, posts a **summary** to the chat. It appears as its own tile marked **AI**, so everyone can see
-it's there, and it can be turned off for a call. It never joins calls in direct or high-security chats.
-Speech is recognized by the speech model your organization configured - see
-[Calls](/hushgard/calls#live-captions-and-notes).
+With a speech model set up, the assistant can write **live captions** and take **notes** in a call. It shows that it's listening, it doesn't speak, and a host can turn it off. Notes are posted into the chat when the call ends. It never joins calls of high-security chats. Captions work in any chat where the AI isn't switched off; notes need the assistant to be in the chat. See [Calls](/hushgard/calls#live-captions-and-notes).
 
 ## Which chats it can read
 
@@ -45,7 +41,8 @@ answers*, and the chat's header says *AI reads this chat*.
     unless they turn that on). A chat's admins can switch **AI assistant in this chat** off or on, unless
     your organization has locked that setting. Chats created before the assistant was set up need it
     switched on.
-- **Direct chats and high-security chats**: **never**.
+- **Direct chats and high-security chats**: the assistant is **never** added to them.
+- **Chats with outside people** ([Bridges](/hushgard/bridges)): only when the chat's owner or an admin switches it on, and never a Telegram chat when your AI model is an external service.
 - **Topics**: each topic has its own switch.
 
 People of other organizations are told before they join a chat or follow a topic that the assistant reads, and
@@ -56,7 +53,7 @@ organization's AI reads, and what they wrote then leaves the assistant's index.
 It understands message text and code, and PDF, Word and Excel files. Images and voice messages only if
 your organization's setup includes models for them.
 
-With a speech model set up, the module also shows the **text of every voice message** in chats. See
+With a speech model set up, the module also shows the **text of voice messages** in chats, except high-security chats and chats where the assistant is switched off. See
 [Voice messages](/hushgard/chat#voice-messages).
 
 ## Privacy

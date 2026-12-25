@@ -10,7 +10,7 @@ then on, every request goes to that origin and authenticates with that token ins
 
 <Warning>
     **Your instance has to support it.** The stock `shipwide_api` accepts JWT access tokens only. If you point the app
-    at it, the connection check passes, but every signed-in request gets a `401`. See
+    at it without a token-check route, the connection check passes, but every signed-in request gets a `401`. See
     [What the instance must provide](#what-the-instance-must-provide).
 </Warning>
 
@@ -36,8 +36,18 @@ Both open `views/components/SelfHostModal.vue`. It has an **Instance URL** field
         The token field can't be empty.
     </Step>
     <Step title="Probe the instance">
-        `GET <url>/v1/health` with `Authorization: Bearer <token>` and a 6 s timeout. Only HTTP 200 passes. Anything
-        else shows "Couldn't reach that instance".
+        `GET <url>/v1/health` without a token, with a 6 s timeout, must answer `200` with `status: 'ok'`. Then, if
+        `VITE_SELF_HOST_CHECK_PATH` is set, `GET <url>/<that path>` with `Authorization: Bearer <token>` must answer
+        JSON. The token is sent only to a server that passed the health check. The dialog shows one of three
+        messages: the instance couldn't be reached (also for a timeout, a `408` / `429` or a server error), the
+        address isn't an instance of this app, or the instance refused the token (`401` / `403` on the check route).
+        The kit ships the setting empty, so only the health check runs and a wrong token shows once connected.
+
+        On Android 17 a server on the local network needs the local network permission. When an instance doesn't
+        answer, the app asks for it and probes again; if the user refuses, the message points to **Nearby devices** in
+        the app's Android settings. An instance that stops answering later (after an app update, or a withdrawn
+        permission) is asked about again at the next start. iOS shows its own prompt with the text in
+        `NSLocalNetworkUsageDescription` (`Info.plist`).
     </Step>
     <Step title="Save and restart">
         First end the current session as a Log out does: running syncs stop, every logout hook runs
@@ -84,7 +94,9 @@ hosted-only service, read the token through `getAuthToken()` (never `accountStor
 
 ## What the instance must provide
 
-- **`GET /v1/health` returning 200** for the connection check.
+- **`GET /v1/health` answering `200` with `status: 'ok'`** for the connection check.
+- **Optionally a cheap authenticated GET that answers JSON** (such as `/v1/me`), set as `VITE_SELF_HOST_CHECK_PATH`,
+    so a wrong token is caught on connect.
 - **Bearer auth with the static token** on every `/v1` route the app calls. The instance resolves the token to the
     account that owns it.
 - **`GET /v1/account/me`** returning that owner account, so the app can show a profile. Without it the profile stays
@@ -111,7 +123,11 @@ Users opt in to this mode one by one. To hide it, remove its entry points:
 
 <Steps>
     <Step title="Delete the dialog and helpers">
-        Delete `src/views/components/SelfHostModal.vue` and `src/helpers/selfHost.ts`.
+        Delete `src/views/components/SelfHostModal.vue`, `src/helpers/selfHost.ts` and `src/helpers/localNetwork.ts`
+        with their tests, and in `src/views/core/App.vue` remove the `restoreInstanceAccess` import,
+        `reconnectInstance()` and its call. On Android, delete `LocalNetworkPlugin.java`, its registration in
+        `MainActivity.java`, the `ACCESS_LOCAL_NETWORK` permission and its cases in `platformConfig.test.ts`; on iOS,
+        remove `NSLocalNetworkUsageDescription` from `Info.plist` and the `InfoPlist.strings` files.
     </Step>
     <Step title="Sign-in screen">
         In `src/views/pages/_base/Login.vue`, remove the `.self-host-link` element and its style, the `<SelfHostModal>`

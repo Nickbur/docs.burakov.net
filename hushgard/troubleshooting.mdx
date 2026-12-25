@@ -48,6 +48,22 @@ Its subscription is due or has ended: you can still sign in and read, but not se
 
 Allow notifications for Hushgard in your browser: when none of your phones is online, an incoming call then reaches the browser as a system notification, even with no Hushgard tab open. The desktop app rings while it's running.
 
+### A scheduled message wasn't sent
+
+The reason shows in the chat's **Scheduled** list. In a high-security chat one of your own devices has to be online at the chosen time.
+
+### A link has no preview
+
+Previews may be switched off by your organization or by metadata-minimal mode. In the web app your organization's server fetches the page, and an admin can turn that off; high-security chats get previews from the phone and desktop apps only.
+
+### "Not available here" or "Update needed"
+
+Your organization allows Hushgard on certain platforms or app versions only. Use an allowed device, or update the app. Your other organizations aren't affected.
+
+### Single sign-on didn't finish
+
+The message on screen says why. If your identity provider doesn't answer, try again in a few minutes; if it refuses you, ask your admin whether you have access to Hushgard there.
+
 ### "Hushgard is open in another tab"
 
 In a browser one tab at a time works with your messages and keys, so that two tabs can't overwrite each other. The tab you
@@ -58,6 +74,14 @@ opened last has them. Tap **Use it here** to go on in this one. A call you were 
 Files are limited to 100 MB each unless your organization changed that. Try a smaller file, or ask your admin.
 
 ## For admins
+
+### Single sign-on can't be required
+
+Single sign-on can be required after one test sign-in worked, on a verified domain whose DNS records name your provider. The **Sign-in** page shows the record that's missing.
+
+### A Telegram or WhatsApp connector shows an error
+
+Use **Test** on the Bridges page: it says whether the token, the app secret or the IDs are wrong. **Bridge not running** means the bridge services aren't started. See [Bridges](/hushgard/bridges#start-the-services).
 
 ### The admin panel says "This account is not an admin of this organization."
 

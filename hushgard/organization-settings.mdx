@@ -1,6 +1,6 @@
 ---
 title: "Organization settings"
-description: "Configure your Hushgard organization in the admin panel: branding, modules, guests from other organizations, joining by e-mail domain, calls, retention, link previews, metadata-minimal mode and the AI assistant."
+description: "Configure your Hushgard organization in the admin panel: branding, modules, guests from other organizations, joining by e-mail domain, calls, view once, link previews, retention, metadata-minimal mode and the AI assistant."
 mode: "wide"
 ---
 
@@ -14,7 +14,7 @@ Organization-wide settings live on two pages of the [admin panel](/hushgard/admi
 
 ## Modules
 
-Switch **Calls**, **Topics**, **High-security chats**, the **AI assistant** and **Enterprise controls** on or off for your organization. Chat is always on. A module that isn't in your plan is listed as *not in your license*. Add it on [Your organizations](/hushgard/pricing#your-organizations).
+Switch **Calls**, **Topics**, **High-security chats**, the **AI assistant** and **Bridges** on or off for your organization. Chat is always on. Enterprise controls have their own pages (see below). A module that isn't in your plan is listed as *not in your license*. Add it on [Your organizations](/hushgard/pricing#your-organizations).
 
 ## Working with other organizations
 
@@ -22,7 +22,8 @@ Switch **Calls**, **Topics**, **High-security chats**, the **AI assistant** and 
 | --- | --- | --- |
 | **Guests from other organizations** | Off | Lets your members invite people from other organizations into their chats, and lets those people follow and comment on published topics. Optionally only from organizations on your **allowlist** (up to 500 organization IDs). |
 | **Your members as guests elsewhere** | On | Lets your members join chats hosted by other organizations and follow their published topics. |
-| **Let our members into chats and topics that another organization's AI reads** | On | Off closes such chats to them, ones they're already in too, and stops them following or commenting on such topics. The chats stay listed and can be left. |
+| **Let our members into chats and topics that another organization's AI reads** | On | Off closes such chats to them, ones they're already in too, and stops them following or commenting on such topics. The chats stay listed and can be left. It also covers voice messages: with it on, another organization's server can turn a voice message from your member into text. |
+| **Let our members into chats that another organization's bot reads** | On | Off: your members can't be added to such a chat or join it by invite, and chats they're already in are closed to them until the bot leaves. The chats stay listed and can be left. Webhooks don't count. |
 | **Network directory** | Off | Lets people in other organizations find your members by name (they can always find them by exact username or email). |
 
 When two organizations' policies differ, the stricter one wins. Copy your **organization ID** here to share with partners for their allowlist.
@@ -38,15 +39,20 @@ When the Calls module is on:
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Guests by link** | Off | Lets members create call links for people without a Hushgard account. Guests always wait in a lobby until a host lets them in, and their calls stay end-to-end encrypted. Every guest who joins is recorded in the audit log. |
-| **Call recording** | Off | Lets participants record calls on their own device; everyone sees that a recording is running, and it's saved to the chat as an encrypted file. Never available in high-security chats. |
-| **Call backgrounds** | - | Pictures you upload here are offered to every member as virtual backgrounds. |
-| **Meeting invitations by e-mail** | On | Hushgard's mail service sends guests their invitations, updates and cancellations, with as little as possible: who invites them, when, the join link and the title only if the organizer includes it. Off: members share invitations themselves. See [Meetings](/hushgard/chat#meetings). |
+| **Call recording** | Off | **Hosts only** or **everyone** can record on their own device. You also choose the consent rule: **ask** (only people who agree are recorded, the default) or **notice** (everyone is told). The file is saved to the chat encrypted. Never in high-security chats. |
+| **Live captions and notes** | Follows the AI default | With the AI assistant: **off**, **manual** (a host turns it on) or **automatic** in calls of chats the assistant reads. |
+| **Call backgrounds** | - | Pictures you upload here are offered to every member as virtual backgrounds in the web and desktop apps (up to 12). |
+| **Meeting invitations by e-mail** | On | Hushgard's mail service sends guests their invitations, updates and cancellations with who invites them, when, the join link and the title only if the organizer includes it. Off: members share invitations themselves, and stored guest addresses are deleted. See [Meetings](/hushgard/meetings). |
 
 See [Calls](/hushgard/calls).
 
+## View once
+
+**Open view-once items on** **any device** (the default) or **phones only**. Computers and browsers can't block screenshots, phones can. A [device policy](/hushgard/device-management#device-policies) that blocks screenshots limits opening to phones whatever you choose here. See [View once](/hushgard/chat#view-once).
+
 ## Single sign-on and device policies
 
-With the **Enterprise controls** module, the panel also has **Single sign-on** (your identity provider, verified domains, *Require SSO* and SCIM provisioning, see [Single sign-on & provisioning](/hushgard/sso)) and **Device policies**: app lock, screenshots, keeping data in the app, offline limits, wiping, minimum app version and web access ([Device management](/hushgard/device-management)).
+With the **Enterprise controls** module, the panel also has **Sign-in** (your identity provider, verified domains, *Require single sign-on* and SCIM provisioning, see [Single sign-on & provisioning](/hushgard/sso)) and **Devices**: app lock, screenshots, keeping data in the app, platforms and versions, offline limits and wiping ([Device management](/hushgard/device-management)). Verified domains work without the module.
 
 ## Retention
 
@@ -56,7 +62,16 @@ On a self-hosted node, the deletion runs on a schedule set by `RETENTION_SWEEP_I
 
 ## Link previews
 
-Turn **Link previews** on or off for the whole organization. When on, members' devices build a preview card for links they send (title, description, site, small image) and it travels inside the encrypted message. Your server never sees the address. When off, links are sent as plain links. See [Chat](/hushgard/chat#link-previews).
+Two switches on the **Settings** page:
+
+- **Show link previews** (on by default). The sender's phone or computer opens the page to build the card, which travels inside the encrypted message.
+- **Let this server fetch pages for the browser app** (on by default). A browser can't read other websites, so your server fetches the page for it and sees the address. Off: links sent from the browser have no preview.
+
+Metadata-minimal mode turns both off. See [Chat](/hushgard/chat#link-previews).
+
+## Bridges
+
+With the Bridges module, the **Bridges** page sets which networks and Matrix servers members can use, the Telegram and WhatsApp connectors and the outside contacts you hold data about. See [Bridges](/hushgard/bridges#for-admins).
 
 ## Metadata-minimal mode
 

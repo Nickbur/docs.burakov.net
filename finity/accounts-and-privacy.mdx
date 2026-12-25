@@ -6,10 +6,12 @@ mode: "wide"
 
 ## Sign in
 
-You sign in with your **email and a one-time code**, without a password. If you don't have an account
-yet, signing in creates one. You can also use **Sign in with Google**, and on iPhone
-**Sign in with Apple**. You can ask for a new code after 90 seconds. After five wrong codes in a row,
-Finity makes you wait five minutes.
+You sign in with your **email and a one-time code**, without a password. If you don't have an
+account yet, signing in creates one. You can also use **Sign in with Google**, and on iPhone **Sign
+in with Apple**. You can ask for a new code after 90 seconds. After five wrong codes for one
+address, Finity pauses sign-in for it on that device for 5 minutes. Each further wrong code pauses
+it again for twice as long (10, 20, 40 minutes and so on, up to a day), until you sign in. A lost
+connection or a server error doesn't count.
 
 It's one account across the apps at [burakov.net](https://burakov.net), and it carries your Finity
 data to every device you sign in on. **Menu > Account > Active sessions** lists the devices signed in
@@ -64,11 +66,20 @@ the [Privacy Policy](https://burakov.net/projects/finity/privacy).
 
 ## Lock the app
 
-On iPhone and Android you can turn on
-**Menu > Settings > Privacy & security > Lock with Face ID / fingerprint**. Finity then asks for your
-face or fingerprint when it opens and after 5 minutes in the background (on iPhone your device
-passcode works too). Turning the lock on or off needs a successful check too. Your phone does the
-check itself: nothing about your face or fingerprint ever reaches the app or the server.
+Turn on **Menu > Settings > Privacy & security > Lock Finity with biometrics**. On iPhone and
+Android it uses Face ID or your fingerprint. On iPhone the device passcode works too, and Android
+needs a fingerprint or face set up. On the web and desktop the lock is offered where the browser or
+computer has a built-in authenticator, such as Windows Hello or Touch ID, and turning it on
+registers that device. Turning the lock on or off needs a successful check.
+
+Finity then asks for the check when it opens and after you've been away from it for the time set in
+**Lock after**: 1, 5, 15 or 60 minutes, 5 by default. Choosing a longer time asks for the check as
+well, while a shorter one applies at once. It locks only while you're signed in. The lock screen has
+**Continue** and **Log out**. Logging out there removes Finity's data from this device, changes that
+haven't synced included.
+
+The check is done by your phone or computer: nothing about your face or fingerprint reaches the app
+or the server.
 
 ## Export or delete your data
 

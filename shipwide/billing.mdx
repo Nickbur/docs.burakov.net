@@ -217,8 +217,8 @@ kit's. Once the dashboards are set up:
 - **Compliance:** Apple and Google require digital subscriptions to be sold through their IAP inside their apps. Web
     billing (Web Billing on Stripe, or Paddle) is for the **web** build only. The iOS and Android builds must not show a
     web purchase path, and RevenueCat routes per platform.
-- **Compatibility:** the kit is on **Capacitor 8**, so the native SDK is pinned to `@revenuecat/purchases-capacitor`
-    13.x, which requires Capacitor 8. The web SDK (`@revenuecat/purchases-js`) is independent of Capacitor and
+- **Compatibility:** the kit is on **Capacitor 9**, so the native SDK is pinned to `@revenuecat/purchases-capacitor`
+    15.x. The web SDK (`@revenuecat/purchases-js`) is independent of Capacitor and
     versioned separately.
 - **Tauri desktop** runs the web build in a webview, so it uses the web provider's embedded checkout. Where a webview
     limits that checkout, open a RevenueCat **Web Purchase Link** in the system browser. The user returns to the app

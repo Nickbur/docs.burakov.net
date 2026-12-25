@@ -82,12 +82,16 @@ Most "it's broken" reports turn out to be an unset or mismatched env var, see [C
 
 <AccordionGroup>
     <Accordion title="Android build fails">
-        Use **JDK 21** (Android Studio's bundled JBR) and SDK 36. "Duplicate resources" on `*.js.gz` means `!*.gz:!*.br`
+        Use **JDK 21 or newer**, Android Studio 2026.1.4+ and SDK 37. "Duplicate resources" on `*.js.gz` means `!*.gz:!*.br`
         went missing from `ignoreAssetsPattern` in `android/app/build.gradle`, which keeps the web build's
         pre-compressed copies out of the APK.
     </Accordion>
     <Accordion title="iOS project has no .xcworkspace">
-        That is correct: Capacitor 8 generates an **SPM**-based project. It needs Xcode 26+.
+        That is correct: the project uses **Swift Package Manager** (Capacitor 9). It needs Xcode 27+.
+    </Accordion>
+    <Accordion title="cap sync fails on Windows">
+        `cap sync` creates a symlink in `ios/App/CapApp-SPM/symlinks/`. Turn on **Developer Mode** in Windows
+        settings and run it again.
     </Accordion>
     <Accordion title="VoIP calls don't ring in the Simulator">
         They can't. Test CallKit and VoIP pushes on a **physical device**. See [Push & VoIP](/shipwide/push).

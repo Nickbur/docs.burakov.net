@@ -8,7 +8,7 @@ mode: "wide"
 
 Importing, editing, searching and finding duplicates work on one device with no account, and the book stays on that
 device. On iPhone and Android you can also buy the one-time plan without an account.
-[Sync](/tidybook/sync-and-encryption), connected accounts and purchases on the web need one.
+[Sync](/tidybook/sync-and-encryption), connected accounts, purchases on the web and the [app lock](#lock-the-app) need one.
 
 ## Your account
 
@@ -41,9 +41,18 @@ isn't sold or used for ads. The full text is in the [Privacy Policy](https://bur
 
 ## Lock the app
 
-On iPhone and Android, turn on **Settings > Privacy & security > Lock with Face ID / fingerprint**. Tidybook then asks
-for your face or fingerprint when it opens and after 5 minutes in the background. On iPhone the device passcode works
-too. The check is done by the phone, and nothing about your face or fingerprint reaches the app.
+Turn on **Settings > Privacy & security > Lock the app with biometrics**. On iPhone and Android it uses Face ID or
+your fingerprint. On iPhone the device passcode works too, and Android needs a fingerprint or face set up. In a
+browser the lock is offered where the computer or phone has a built-in authenticator, such as Windows Hello or Touch
+ID, and turning it on registers that device. Turning the lock on or off needs a successful check.
+
+Tidybook then asks for the check when it opens and after you've been away from it for the time set in **Lock after**:
+1, 5, 15 or 60 minutes, 5 by default. Choosing a longer time asks for the check as well, while a shorter one applies
+at once. It locks only while you're signed in. The lock screen has **Continue** and **Log out**. Logging out there
+removes Tidybook's data from this device, changes that haven't synced included.
+
+The switch appears once you're signed in. The check is done by your phone or computer, and nothing about your face or
+fingerprint reaches the app.
 
 ## Export or delete your data
 

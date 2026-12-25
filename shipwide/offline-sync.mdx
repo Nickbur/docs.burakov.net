@@ -29,6 +29,19 @@ Each app has one database. It opens on first use and runs its migrations then. I
     yet synced.
 </Warning>
 
+## Three layers
+
+| Layer | What it holds | Plugged in by |
+|-------|---------------|---------------|
+| Core | Cache ownership, wipes, sync targets, pending-change counts and the session hooks. Every app keeps it. | Nothing to install. |
+| Local database | SQLite, its migrations and the entity repositories. | `installLocalDatabase()` in `main.ts`. |
+| Sync engine | The push / pull engine, the one-tab rule of the web database and its two screens. | `installSyncEngine()` in `main.ts`. |
+
+The core and the shared app files import neither of the last two, so either can be
+[dropped](#drop-the-sync-engine-or-the-database). The sync engine reaches sign-in, Log out, a forced sign-out and
+the wipe through session hooks (`begin`, `interrupt`, `end`, `clear`, `elsewhere`); with nothing registered they do
+nothing.
+
 ## Files
 
 All paths are under `shipwide_app/src/`.
@@ -39,13 +52,18 @@ All paths are under `shipwide_app/src/`.
 | `services/offline/sqlite.ts` | Opens the one database on first use and migrates it. `getDb()`, `persist()`. |
 | `services/offline/databaseTab.ts` | On the web, one browser tab at a time has the database. `takeDatabase()` takes it from the tab that had it, `assertDatabaseHere()` refuses a save in a tab that gave it up. |
 | `services/offline/migrations.ts` | Runs each registered migration step once, in ascending order, tracked by `PRAGMA user_version`. A step and its version bump commit as one transaction. |
-| `services/offline/registry.ts` | `registerOfflineEntity(spec, clearAll)` collects each entity's migrations and its sign-out teardown. `registerTeardown(clearAll)` adds a wipe for account data kept outside SQLite (for example an encrypted key-value cache), so it goes with the account too. `main.ts` hands it a loader for `register.ts` (`provideEntityLoader`), which runs before the database opens, before a wipe and before pending changes are counted. |
+| `services/offline/registry.ts` | `registerTeardown(clearAll)` adds a wipe for account data on the device (for example an encrypted key-value cache), so it goes with the account. `main.ts` hands it a loader for `register.ts` (`provideEntityLoader`), which runs before the database opens, before a wipe, before syncing and before pending changes are counted. |
+| `services/offline/entityRegistry.ts` | `registerOfflineEntity(spec, clearAll)` collects each entity's migrations and registers its table's wipe as a teardown. |
+| `services/offline/installLocalDatabase.ts` | `installLocalDatabase()`: registers the count of unsynced SQLite rows. |
+| `services/offline/sessionHooks.ts` | What the session code asks of the sync engine. |
+| `views/core/installSyncEngine.ts` | `installSyncEngine()`: registers the session hooks, the one-tab rule and the engine's two screens. |
+| `views/core/shellOverlays.ts` | `registerShellOverlay('cover' \| 'service', component)`: the screens `App.vue` hosts for a layer. |
 | `services/offline/createOfflineRepo.ts` | `createOfflineRepo(spec)`: CRUD, `countPending()`, the sync primitives (`markSynced`, `hardDelete`, `applyServerSnapshot`, `commitSync`, `discardChange`), `clearAll()`. |
 | `services/offline/createSyncApiClient.ts` | `createSyncApiClient({ path, toBody, fromServer? })`: the whole API client of one resource: session, clocks, `?deletedAt=`, cancellation. |
 | `services/offline/createListSync.ts` | `createListSync(repo, api)`: `sync()`, `scheduleSync()`, `initOnlineResync()`, `onMerged(listener)`, `pushPending()`. Registers itself with `syncAll()`. |
 | `services/offline/syncSession.ts` | Which sync runs may still send and write: `endSyncSession()` (Log out), `interruptSyncs()` (a wipe, a session the server ended), `beginSyncSession()` (sign-in). |
 | `services/offline/rejectedChanges.ts` | The changes the server refused, across entities, with each one's "try again" and "discard". |
-| `services/offline/pendingChanges.ts` | `countPendingChanges()`: unsynced rows across every registered entity. |
+| `services/offline/pendingChanges.ts` | `countPendingChanges()`: the sum of every `registerPendingCounter(key, count)`. The SQLite rows are counted by the local database's counter. |
 | `services/offline/teardown.ts` | `clearAllLocalData()` stops running syncs and wipes every registered table and teardown. Called on Log out, and when a different account signs in. |
 | `services/offline/owner.ts` | `claimLocalData(userId)` tags the database with the account that owns it, wipes it first if another account does, and opens the sync session. `localDataBelongsTo(userId)` gates sync. |
 | `services/offline/register.ts` | Yours to edit. Imports each entity's sync module (which imports the entity), so schema, teardown and sync engine register before the database opens. One line per entity. |
@@ -55,8 +73,8 @@ All paths are under `shipwide_app/src/`.
 | `services/offline/index.ts` | Public surface. Import from here. |
 | `helpers/security/logoutHooks.ts` | `registerLogoutHook(key, hook)`: a feature's own work when a session ends. |
 | `composables/useLogout.ts` | The user's Log out: confirm, push what it can, warn about unsynced changes, then `/out`. |
-| `views/core/SyncRejections.vue` | The toast and review sheet for refused changes (mounted once in `App.vue`). |
-| `views/core/OpenElsewhere.vue` | Covers a tab whose database another tab has taken, with a button to take it back (mounted once in `App.vue`). |
+| `views/core/SyncRejections.vue` | The toast and review sheet for refused changes (a `service` overlay). |
+| `views/core/OpenElsewhere.vue` | Covers a tab whose database another tab has taken, with a button to take it back (a `cover` overlay). |
 | `composables/useSyncedForm.ts` | A form over one synced record that a background pull may change while it is open. |
 | `features/notes/` | The worked example: entity, API client, sync, store, page. |
 
@@ -138,8 +156,8 @@ The database holds one account's data at a time. It is tagged with the account t
 |-------|--------|----------------|
 | Log out (side menu, `useLogout().logOut()`) | Cleared | First a confirmation, then every entity's pending changes are pushed (up to 10 s, with a "Saving your changes..." overlay when it takes a moment). If changes are still unsynced, a second warning names how many will be lost. Then `/out`: running syncs stop, the logout hooks run, the session is ended on the server, and the database is wiped by `clearAllLocalData()`. |
 | Refresh can't reach the API (offline, timeout, 5xx, 429) | Kept | Kept. The user stays in the app on local data. |
-| Session rejected: no refresh token, or the API refuses it (400/401/403) | Cleared; the app goes to `/login`, which says why | Kept, still tagged with its owner. Running syncs stop; the logout hooks run without a wipe. |
-| Account gone (the API answers `account_gone`) | Cleared | Wiped through `/out` like a Log out, because its data can never sync again. `/login` says the account no longer exists. |
+| Session expired or refused for another reason: no refresh token, or the API refuses it (400/401/403) | Cleared; the app goes to `/login`, which says why | Kept, still tagged with its owner. Running syncs stop; the logout hooks run without a wipe. |
+| Session taken away: `session_revoked` (signed out from another device), `refresh_token_reused` or `account_gone` (account deleted) | Cleared | Wiped through `/out` like a Log out; unsynced changes are lost. `/login` says why. The wipe is recorded first, so if the app closes or the wipe fails, the next start finishes it. |
 | Sign-in, same account | New | Kept. Its pending changes sync right away. |
 | Sign-in, different account | New | Wiped by `claimLocalData()` before any page reads or syncs it. The previous account's unsynced changes are lost. |
 | Sign-in, untagged database (first sign-in, or after Log out) | New | Adopted by that account. |
@@ -149,12 +167,10 @@ On `/login` the reason is shown (`helpers/security/signOutNotice.ts`): signed ou
 (`session_revoked`), the account no longer exists (`account_gone`), the session expired, or a generic
 "session ended".
 
-A session is rejected when it was revoked (for example, by "sign out other devices"), when its
-account was deleted, or when its refresh token expired. Its pending changes can't be pushed:
-the API refuses that session's access token too. So they wait on the device until the same
-account signs back in. The trade-off: after a remote revoke, the data stays on that device
-until someone logs out there or another account signs in. Until then it sits behind the
-sign-in screen.
+A session that only expired keeps its pending changes on the device: they can't be pushed, because the API refuses
+that session's access token too, so they wait until the same account signs back in. A revoked session or a deleted
+account keeps nothing, since the device may no longer be the owner's. Log out, account deletion and the app lock's
+Log out record the same pending wipe, so a kill halfway through is finished at the next start.
 
 `Login.vue` calls `claimLocalData()` in `runPostLogin()`, before it opens the app, and
 then `syncAll()`. Call both from any sign-in flow you add. If a flow skips it, the sync engine still refuses to push a
@@ -319,19 +335,36 @@ Log out warns that they will be lost. The tab itself keeps working locally.
     </Step>
 </Steps>
 
-You can keep the layer itself. With no entity registered, nothing opens the database, the
-`clearAllLocalData()` calls on Log out and sign-in do nothing, and Log out finds no pending
-changes. Removing the layer touches every place that imports `@/services/offline`:
-`views/pages/_base/Logout.vue` (`endSyncSession`, `clearAllLocalData`), `Login.vue`
-(`claimLocalData`, `syncAll`), `views/core/App.vue` (`syncAll` at start-up and on resume, `<SyncRejections />`,
-`<OpenElsewhere />`), `views/core/SyncRejections.vue`, `views/core/OpenElsewhere.vue` (with
-`openElsewhere` in `app.json`), `composables/useLogout.ts` (`syncAll`, `countPendingChanges`),
-`helpers/security/forceSignOut.ts` (`interruptSyncs`), `helpers/selfHost.ts` and `main.ts`
-(`provideEntityLoader`). Then delete `src/services/offline/`, `localDataOwnerId` in
-`src/stores/core/systemStore.ts` (its ref, `$reset` line, return entry and persist path),
-`public/assets/sql-wasm.wasm` (and `wasm` in the precache globs of `src/build/pwa.ts`), the
-`VITE_OFFLINE_DB_NAME` lines in `env/`, and the `@capacitor-community/sqlite`, `jeep-sqlite` and
-`sql.js` dependencies. Then run `npx cap sync`.
+You can keep the layers themselves. With no entity registered, nothing opens the database, the wipes do nothing
+and Log out finds no pending changes.
+
+## Drop the sync engine or the database
+
+The shared files stay as they are: delete the layer's files, its install call in `main.ts` and its export lines in
+`services/offline/index.ts`. `npm run build` then points at anything left over.
+
+No sync engine (the app keeps SQLite, or no local data at all):
+
+1. In `src/services/offline/` delete `syncSession.ts`, `databaseTab.ts`, `rejectedChanges.ts`, `createListSync.ts`,
+    `createSyncApiClient.ts` and `syncErrors.ts`, with their tests (`createListSync.*.test.ts` included).
+2. In `src/views/core/` delete `installSyncEngine.ts`, `SyncRejections.vue` and `OpenElsewhere.vue` with their
+    tests, and `src/i18n/locales/*/sync.json`.
+3. In `src/main.ts` remove the `installSyncEngine()` call and its import (and its case in `main.test.ts`).
+4. In `src/services/offline/index.ts` remove the lines under "The sync engine".
+5. Delete the Notes example (above), which syncs.
+
+No local database (after the steps above):
+
+1. In `src/services/offline/` delete `sqlite.ts`, `writeQueue.ts`, `migrations.ts`, `createOfflineRepo.ts`,
+    `entityRegistry.ts`, `types.ts` and `installLocalDatabase.ts`, with their tests; also
+    `src/test/services-sqlite.ts` and `public/assets/sql-wasm.wasm`. Rewrite `register.test.ts`, which checks the
+    migrations, for what your `register.ts` loads.
+2. In `src/main.ts` remove the `installLocalDatabase()` call and its import.
+3. In `src/services/offline/index.ts` remove the lines under "The local database".
+4. In `package.json` remove `@capacitor-community/sqlite`, `jeep-sqlite` and `sql.js`, then run `npx cap sync`.
+
+The core stays: `registerTeardown`, `registerEntitySync`, `registerPendingCounter` and `syncAll()` work for
+whatever else the app keeps on the device.
 
 ## Gotchas
 

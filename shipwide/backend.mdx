@@ -67,7 +67,8 @@ reset, no separate email verification.
     admin revoke, account deletion) leaves a tombstone in `revoked_sessions`, kept until the account
     is erased. A refresh of a revoked session answers `401 session_revoked`, of an erased account
     `401 account_gone` (even past the token's expiry), and an ordinary expiry `401 token_expired`;
-    the app tells the user which on the sign-in screen and wipes the device's data for a gone account.
+    the app tells the user which on the sign-in screen and wipes the device's data when the session was
+    taken away (`session_revoked`, `refresh_token_reused`, `account_gone`).
 - DPoP, sessions bound to the device ([RFC 9449](https://datatracker.ietf.org/doc/html/rfc9449)):
     the app and the admin panel hold a non-exportable P-256 key and sign a short proof for every
     request. A sign-in or refresh with a proof binds the session to that key; from then on its tokens
