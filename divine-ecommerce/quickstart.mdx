@@ -22,8 +22,8 @@ Divine eCommerce runs entirely in Docker, driven by a `Makefile`. You need **Doc
         ```bash
         make up
         ```
-        This starts nginx, PHP-FPM, PostgreSQL, Redis and the background worker (`cron`). Until the next two steps are
-        done, the worker logs errors — that's expected.
+        This starts nginx, PHP-FPM, PostgreSQL, Redis, the background worker (`cron`) and Mailpit, which catches every
+        email. Until the next two steps are done, the worker logs errors — that's expected.
     </Step>
     <Step title="Install dependencies and build assets">
         ```bash
@@ -37,7 +37,9 @@ Divine eCommerce runs entirely in Docker, driven by a `Makefile`. You need **Doc
         make migrate && make seed
         ```
         `make seed` loads roles, demo accounts, categories, brands, products with options and cross-variants,
-        specifications, bundles and store settings, then builds the filter and search indexes.
+        specifications, bundles, store settings, five cities in two delivery zones, five Kyiv pickup stores and US
+        dollars and euros next to the hryvnia, then builds the filter and search indexes. The worker fetches the day's
+        exchange rates within a minute (`make rates` does it at once).
     </Step>
     <Step title="Open the store">
         Storefront: [http://localhost:8090](http://localhost:8090) · Admin: [http://localhost:8090/admin](http://localhost:8090/admin)
@@ -52,6 +54,7 @@ Divine eCommerce runs entirely in Docker, driven by a `Makefile`. You need **Doc
 | PostgreSQL | `5434` | `DB_EXTERNAL_PORT` |
 | Redis | `6381` | `REDIS_EXTERNAL_PORT` |
 | Adminer (only with `make up-all`) | `8888` | `ADMINER_PORT` |
+| Mailpit inbox | `8826` | `MAILPIT_PORT` |
 
 ## Demo accounts
 
@@ -95,7 +98,7 @@ make up            # start the stack
 make down          # stop it
 make up-all        # also start Adminer and the asset watcher
 make npm-dev       # watch and rebuild front-end assets
-make migrate-fresh # roll back everything, migrate and reseed
+make migrate-fresh # drop every table, migrate and reseed
 make check         # DB-write guard + PHPStan + PHPUnit
 make cache-clear   # clear compiled templates and caches
 make help          # list every target

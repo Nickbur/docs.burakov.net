@@ -8,17 +8,24 @@ mode: "wide"
 
 | | Options |
 | --- | --- |
-| **Delivery** | The active methods in **Settings → Delivery** — for example store pickup, Nova Poshta or Ukrposhta. |
+| **Delivery** | The active methods in **Settings -> Delivery**, for example store pickup, Nova Poshta or Ukrposhta, on the terms of the customer's order city. |
 | **Payment** | The active methods in **Settings → Payments** — for example payment on delivery, or online card payment through LiqPay. |
 | **Country** | Ukraine |
-| **Currency** | UAH |
+| **Currency** | The store currency (**Settings -> Currency**, the Default row; UAH in the demo). Shoppers who browse in another currency see about how much the order is in it. |
 
-Guest checkout is always on. The customer enters **email, first name and phone** (required), plus optional
-details and a comment, and picks a delivery and a payment method.
+Guests can check out unless **Settings → Checkout → Allow Guest Checkout** is off; then checkout sends them to sign
+in or register and back. With a **Minimum Order Amount** set, a cart whose goods (after quantity and bundle discounts) are under it
+shows how much is missing and can't go to checkout. The customer enters **email, first name and phone** (required),
+plus optional details and a comment, and picks a delivery and a payment method. Checkout then asks for the address the
+chosen delivery method needs.
 
-<Note>
-    The **Currency** admin section doesn't change checkout — amounts are always in UAH.
-</Note>
+### Paying in the store currency
+
+Customers always pay in the store currency. A shopper who switched the header to another currency browses the catalog
+and the cart in it; checkout then lists every amount in the store currency and adds a line under the total, for
+example "About $63.72; you pay ₴2,452.00". The order keeps the shopper's currency, its rate and date, and that
+approximate total; the admin order page shows them. Each order item also keeps its cost price in the currency it was
+entered in, the rate used and the cost in the store currency, for reports that don't depend on later rates.
 
 ## Delivery and payment methods
 
@@ -29,11 +36,36 @@ details and a comment, and picks a delivery and a payment method.
 | Name, description | Shown at checkout. |
 | Price | Added to the order as shipping. |
 | Free-delivery threshold | Optional. From this order amount on, the method is free. |
-| Estimated time | Shown next to the method, for example *1–3 days*. |
+| Delivery days (from, to) | Shown as a term: 0 and 0 is *today*, 1 and 1 *tomorrow*, 2 and 3 *in 2-3 days*. Empty: no term shown. |
+| Address form | What checkout asks for with this method, see below. |
 | Active, position | Only active methods are offered, in this order. |
 
+| Address form | Fields at checkout |
+| --- | --- |
+| **None** | No address. |
+| **Courier address** | City, address, apartment. |
+| **Post office branch** | City, branch number. |
+| **Postal address** | City, postcode, address, apartment, region. |
+| **Store pickup** | One of the order city's pickup stores, with their working hours. Offered only where the city has a pickup store. |
+
+The courier, branch and postal forms require the address (or branch number). The city is the customer's order city,
+shown at the top of the delivery block with a **change** link; the customer types it only when your store has no
+active cities. A pickup order keeps the chosen store: its name and address appear as the delivery address in the
+admin, on the success page, in the customer's account and in the confirmation email.
+
+### Cities and delivery zones
+
+- **Settings -> Cities**: the cities you deliver to, each with an optional region and coordinates (for the header's
+    **Detect** button). One city can be the **Default** order city. A city that still has stores can't be deleted.
+- **Settings -> Delivery Zones**: a zone is a set of cities with its own terms for each delivery method: available
+    or not, price, free-delivery threshold and delivery days. A city belongs to at most one zone; adding it to a zone
+    moves it there. A city in no zone gets each method's own values from **Settings -> Delivery**.
+- **Main -> Stores**: every store has a city; a city can have several stores. Active stores marked as pickup points
+    are what **Store pickup** offers.
+
 **Settings → Payments** — each payment method has a name, a description, **instructions** shown to the customer
-after the order is placed (for example bank details), an active flag and a position.
+after the order is placed (for example bank details), an active flag and a position. Payment methods other than
+LiqPay are settled offline: their instructions appear after the order and in the confirmation email.
 
 ## Online payment (LiqPay)
 
@@ -44,36 +76,48 @@ Card payments online go through [LiqPay](https://www.liqpay.ua):
     confirmation there.
 3. Activate the LiqPay method in **Settings → Payments**.
 
-When a customer chooses it, the order is placed, they're sent to LiqPay to pay, and then returned to
-`/checkout/success`. When LiqPay confirms the payment, the order's payment status changes to **Paid**
-automatically.
+When a customer chooses it, the order is placed, they're sent to LiqPay to pay, and then returned to the store.
+When LiqPay confirms the payment, the order's payment status changes to **Paid** automatically.
+
+An online order has **60 minutes** to be paid. Until then the success page and the order's page under
+**Account -> Orders** show a **Pay now** button. After that the order is cancelled automatically, which puts its stock
+back and returns what it spent, and LiqPay refuses payment for it. If a payment still arrives for a cancelled order,
+it's marked paid with a note for staff. Every LiqPay notification is listed in the **Payments** card on the order's
+admin page.
 
 ## How the total is calculated
 
 Every total — in the cart, at checkout and on the placed order — comes from one calculation, in this order:
 
-1. **Subtotal** of the items.
-2. **Bundle discount**, when every product of a bundle is in the cart.
-3. **Coupon or gift certificate** — one code per order.
-4. **Reward points**, for signed-in customers.
-5. **Tax**, added on top of what's left.
-6. **Shipping** — the chosen delivery method's price, or nothing once the order reaches its free-delivery threshold.
+1. **Subtotal** of the items, at their prices (a running discount is already in them).
+2. **Quantity discount**, on lines from a discount's minimum quantity.
+3. **Bundle discount**, when every product of a bundle is in the cart and the bundle is the cheaper way to buy them.
+4. **Coupon or gift certificate** — one code per order.
+5. **Reward points**, for signed-in customers.
+6. **Tax**, added on top of what's left.
+7. **Shipping** — the chosen delivery method's price, or nothing once the order reaches its free-delivery threshold.
 
 See [Loyalty, coupons, gifts & bundles](/divine-ecommerce/promotions) for the discount rules.
 
 ### Taxes
 
 Tax rates live in **Settings → Taxes**. The active rate for Ukraine is used — or, if there isn't one, the default
-active rate — and it's **added on top** of the discounted amount, so enter product prices without tax. To charge no
-tax, deactivate every rate. The cart preview and the placed order always use the same rate.
+active rate. By default it's **added on top** of the discounted amount, so product prices are entered without tax.
+With **Settings → Tax → Tax Included in Price** on, prices already hold the tax: the total doesn't grow, and the
+summary, the order and its emails show the tax inside it as **Incl. tax**. Each order remembers which way it was
+placed. To charge no tax, deactivate every rate. The cart preview and the placed order always use the same rate. A
+rate limited to a region isn't applied at checkout: the summary is shown before the shopper types an address.
 
 ## Placing an order
 
 When the customer confirms:
 
-- Each item's stock, status and price are checked again before the order is created.
+- Each item's stock, status and price are checked again, in the same database transaction that creates the order.
+    If any of them changed, or the total differs from the one the shopper saw, nothing is ordered and the updated cart
+    is shown to confirm again.
 - The order gets a number like `ORD-20261012-0001` and the status **Pending**.
-- Items are taken out of stock and reward points are credited.
+- Items are taken out of stock. The points the order will earn are fixed now and credited later, see
+    [Reward points](/divine-ecommerce/promotions#reward-points).
 - The customer gets a confirmation email, if mail is configured.
 - The cart is marked recovered in **Unfinished Orders**.
 - With LiqPay, the customer is then sent to pay — see [Online payment](#online-payment-liqpay).
@@ -85,7 +129,12 @@ Orders move freely between **Pending → Processing → Shipped → Delivered �
 separately: **Pending**, **Paid**, **Failed** or **Refunded** — LiqPay payments update it automatically. You can also
 keep an internal admin note on each order.
 
-Customers get an email when their order's status changes, and can follow it under **Account → Orders**.
+Customers get an email when their order's status changes, with your comment on that change if you wrote one, and can
+follow it under **Account → Orders**.
+
+The order's edit form also takes the parcel's **carrier and tracking number**. Saved together with a new status (for
+example **Shipped**), the status email already carries them; the customer also sees them under **Account → Orders**.
+The order page shows the parcel's total weight, from the products' (or SKUs') current weight.
 
 ### Stock
 
@@ -97,42 +146,53 @@ Customers get an email when their order's status changes, and can follow it unde
 | Cancelled after shipping, or marked Refunded | Unchanged |
 | Return completed with **Restock** ticked | Put back (once per return) |
 
-<Warning>
-    Cancelling or refunding doesn't take back the points the order earned, and doesn't restore a used coupon or a
-    gift certificate's balance. Adjust these by hand if you need to.
-</Warning>
+An order takes its items from the warehouse of the pickup store, then from the warehouse that ships its city's
+delivery zone, then from the default warehouse, then from any other active one. Units put back go to the warehouses
+they came from.
+
+### Points, coupons and gift certificates
+
+An order's points are credited when it reaches **Delivered** or **Completed**, and a refund takes them back. What the
+order spent (redeemed points, gift certificate balance, a coupon use) is given back when it's cancelled while
+**Pending** or **Processing**, or refunded. Reactivating the order spends them again as far as the balances allow, and
+you see a warning if they no longer cover it.
 
 ## Returns
 
-Returns are created by staff, in **Sales & Marketing → Returns**: choose the order and items, a reason, a refund
-amount and method. A return moves through **Pending → Approved / Rejected → Completed**. Tick **Restock** when
-completing it to put the items back in stock.
+Returns are created by staff from the order's page with **Create a return**: pick the items and quantities and give a
+reason. Review them in **Sales & Marketing → Returns**, where you set the refund amount (no more than the order total)
+and method. A return moves
+through **Pending → Approved / Rejected → Completed**. Tick **Restock** when completing it to put the items back in
+stock.
 
 ## Quick orders
 
 The 1-click form on product pages saves the product and the shopper's contact details as a quick order. Find them in
-**Sales & Marketing → Quick orders** and turn them into real orders by contacting the customer.
+**Sales & Marketing → Quick orders** and turn them into real orders by contacting the customer. Staff set each one to
+**new**, **contacted**, **converted** or **cancelled**, and can delete it.
 
 ## Unfinished orders
 
 Every cart with items is saved as an unfinished order and marked recovered once that shopper orders. Use the list to
 see what's being abandoned. The **Remind** button emails the shopper a reminder about their cart and marks it as
-reminded — it works for carts whose shopper was signed in, so the email address is known.
+reminded — it works for carts whose shopper was signed in, so the email address is known, and only while the cart is
+still abandoned.
 
 ## Emails customers receive
 
 | Email | When |
 | --- | --- |
 | Order confirmation | An order is placed. |
-| Order status update | The order's status changes. |
+| Order status update | The order's status changes. Carries the tracking number once it's set on the order. |
+| Back in stock | A product on their waiting list is in stock again (one email per restock they wait for). |
 | Cart reminder | You press **Remind** on an unfinished order. |
 | Password reset | The customer asks for one. |
 | Newsletter confirmation and welcome | They subscribe, then confirm. |
 | Newsletter campaigns | You send one. |
 
 The store itself receives every message sent through the `/contacts` form, at the contact email in
-**Settings → Contacts**.
+**Settings → Contacts**. Replies to order emails go to the same address.
 
-Back-in-stock alerts aren't emailed, and the store isn't notified about new orders. Emails are sent while the page
+The store isn't emailed about new orders: the admin header's **Notifications** count them. Emails are sent while the page
 loads, so a slow or unreachable mail server slows checkout down; failures are written to the application log. Links
-inside emails use **Settings → Branding → Store Website**.
+inside emails use **Settings → Branding → Store Website**, or `APP_URL` while it's empty.

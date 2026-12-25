@@ -10,7 +10,7 @@ Run every command from the project root. `make help` prints the list below.
 
 | Command | Does |
 | --- | --- |
-| `make up` | Start nginx, PHP, the worker, PostgreSQL and Redis. |
+| `make up` | Start nginx, PHP, the worker, PostgreSQL, Redis and, in development, Mailpit. |
 | `make up-all` | Same, plus Adminer and the front-end watcher. |
 | `make down` | Stop and remove the containers (data volumes are kept). |
 | `make restart` | `down` then `up`. |
@@ -35,14 +35,14 @@ Run every command from the project root. `make help` prints the list below.
 | --- | --- |
 | `make migrate` | Apply new migrations. Safe on a live store. |
 | `make migrate-rollback` | Roll back the last migration. |
-| `make migrate-fresh` | ⚠️ Roll back **everything**, migrate and reseed — erases all data. |
-| `make seed` | ⚠️ Load demo roles, accounts, catalog and settings — empties those tables first, which also removes orders. |
+| `make migrate-fresh` | Drop every table, migrate and reseed. Erases all data. |
+| `make seed` | Load the demo store: roles, accounts, catalog, settings, cities, delivery zones, stores, warehouses, suppliers, a draft receipt, discounts, landing pages, slides, blog, pages, menus, reviews, product questions and article comments. Empties those tables first, which also removes orders. |
 
-Run a single seeder with `docker compose exec php vendor/bin/phinx seed:run -s SeederName`, or every seeder
-(including blog, pages, menus and reviews) with `docker compose exec php vendor/bin/phinx seed:run`.
+Run a single seeder with `docker compose exec php vendor/bin/phinx seed:run -s SeederName`.
 
 <Warning>
-    Never run `make seed`, `make migrate-fresh` or the seeders on a store with real data. See
+    Never run `make seed`, `make migrate-fresh` or the seeders on a store with real data, in development either. With
+    `APP_ENV=prod` the seeders refuse to run once the database holds accounts, orders or products. See
     [First production install](/divine-ecommerce/deployment#first-production-install) for a safe start.
 </Warning>
 
@@ -56,7 +56,8 @@ Run a single seeder with `docker compose exec php vendor/bin/phinx seed:run -s S
 | `make check` | All three. |
 | `make smoke` | HTTP smoke tests against the running stack, on `APP_PORT` (override with `BASE_URL`). |
 
-These need the development image — they don't run in the production containers.
+These need the development image — they don't run in the production containers. The smoke tests check emails through
+Mailpit.
 
 ## Maintenance
 
@@ -66,6 +67,9 @@ These need the development image — they don't run in the production containers
 | `make search-refresh` | `search:refresh` | Refresh the search index if its sources changed. |
 | `make cron-newsletter` | `newsletter:send-scheduled` | Send campaigns whose scheduled time has passed. |
 | `make cron-expire` | `reward:expire` | Remove expired reward points. |
+| `make cron-cancel-unpaid` | `orders:cancel-unpaid` | Cancel online-payment orders left unpaid for 60 minutes. |
+| `make cron-waiting` | `waiting:notify` | Email the waiting list about products back in stock. |
+| `make cron-discounts` | `discounts:apply` | Put discounts whose start time passed into the prices and take ended ones off. |
 | `make cache-clear` | — | Clear compiled templates, the DI container and other caches. |
 
 The middle column is the `bin/console` command each target runs (`php bin/console <command>` inside the PHP
@@ -87,9 +91,13 @@ The `cron` container is a simple loop — there's no crontab to configure. It st
 
 | Every | Runs |
 | --- | --- |
-| 60 seconds | `newsletter:send-scheduled`, then `search:refresh` |
+| 60 seconds | `newsletter:send-scheduled`, `orders:cancel-unpaid`, `waiting:notify`, `rates:update`, `discounts:apply`, then `search:refresh` |
 | ~24 hours (and once at start-up) | `reward:expire` |
 
-If the worker isn't running, scheduled campaigns aren't sent, points don't expire, and new categories, brands,
-articles and pages don't appear in search. Right after a fresh install the worker logs errors until dependencies are
+`rates:update` fetches the day's exchange rates once a day and retries hourly after a failure, then reprices pegged,
+markup and floor products; `make rates` fetches them at once and `make prices` (`prices:recompute`) only reprices.
+
+If the worker isn't running, scheduled campaigns aren't sent, unpaid online orders aren't cancelled, the waiting list
+gets no back-in-stock emails, exchange rates go stale, scheduled discounts don't start or end, points don't expire, and new categories, brands, articles and
+pages don't appear in search. Right after a fresh install the worker logs errors until dependencies are
 installed and migrations have run.

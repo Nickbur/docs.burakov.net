@@ -15,8 +15,9 @@ another shop.
 | HTTP | Laminas Diactoros (PSR-7), League Route (PSR-15 middleware), PHP-DI (PSR-11) |
 | Data | PostgreSQL 18 via Doctrine DBAL, Phinx migrations, brick/money for amounts |
 | Views | Twig 3, server-rendered |
-| Mail, logs, CSV, events | Symfony Mailer, Monolog, league/csv, league/event |
-| Front-end | TypeScript and SCSS built by Vite; UIkit loaded from a CDN |
+| Mail, logs, events | Symfony Mailer, Monolog, league/event |
+| HTML cleaning | Symfony HtmlSanitizer, for text written in the admin editor |
+| Front-end | TypeScript and SCSS built by Vite; UIkit and Chart.js served by the store itself, copied into `public/vendor/` at build |
 | Services | A background worker container; Redis ships with the stack but isn't used yet; sessions are files |
 
 ## Folders
@@ -28,7 +29,7 @@ src/
   App/Frontend/ Twig views (views/), SCSS (scss/) and TypeScript (ts/)
   Modules/      The store, one folder per domain module
   Database/     Phinx migrations and seeders
-  Logs/         Application log
+  Logs/         Application logs, one file per day
   Temp/         Template, DI and session caches
 public/         Web root: index.php, built assets, storage/ for uploads
 plugins/        Plugins and state.json
@@ -42,13 +43,13 @@ Each module under `src/Modules/` owns its routes, controllers, models and servic
 | Module | Covers |
 | --- | --- |
 | Storefront | Home page, collections, bundles page |
-| Catalog | Products, categories, brands, specifications, options, filters, search, reviews, bundles |
+| Catalog | Products, categories, brands, specifications, options, filters, landing pages, search, reviews, bundles |
 | Cart | Cart and checkout |
 | Order | Order placement, orders, returns, quick and unfinished orders |
 | Customer | Sign-in, registration, password reset, account pages, wishlist, compare |
 | Pricing | Coupons, gift certificates, loyalty points, taxes, discounts, currency |
-| Inventory | Warehouses, suppliers |
-| Content | Articles, pages, menus, contacts page, SEO, comments, landings |
+| Inventory | Warehouses, stock per warehouse and its journal, suppliers, supplier receipts |
+| Content | Articles, pages, menus, contacts page, SEO, comments |
 | Media | File Manager |
 | Newsletter | Subscriptions and campaigns |
 | Store | Settings storage and the store's identity, stores, delivery and payment methods |
@@ -59,7 +60,8 @@ Each module under `src/Modules/` owns its routes, controllers, models and servic
 
 nginx passes every non-static request to `public/index.php`, then through PSR-15 middleware in this order:
 
-1. **Error handler** — error pages and the application log, plus detailed traces when `APP_DEBUG=true`.
+1. **Error handler** — error pages and the application log (`src/Logs/app-YYYY-MM-DD.log`, kept for 14 days), plus
+    detailed traces when `APP_DEBUG=true`.
 2. **Security headers.**
 3. **Session.**
 4. **Method override** — HTML forms can send PUT and DELETE through a `_method` field.
@@ -93,7 +95,9 @@ hook positions (`home.before_content`, `home.after_content`) that modules and pl
 - **Writes go through `BaseRepository`** helpers — `insertRow()`, `updateRow()`, `insertAndGetId()` — which convert
     booleans safely for PostgreSQL. `make lint-writes` (also part of `make check` and CI) fails when a model writes
     another way.
-- **Money** is handled with brick/money, in a single currency, **UAH**.
+- **Money** is handled with brick/money in the store currency (the Default row of **Settings -> Currency**). Amounts
+    shown in a shopper's other currency are converted for display only; payment and every stored amount stay in the
+    store currency.
 - **Search** reads products directly and everything else from a materialized view, `search_index`, which the worker
     refreshes within about a minute of a change.
 - **Filters** are served from precomputed facet tables (`product_facets`, `facet_settings`), rebuilt per product

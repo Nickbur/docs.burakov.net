@@ -7,36 +7,49 @@ mode: "wide"
 The admin panel is at `/admin`. Administrators see everything; managers see the sections their role allows (see
 [Staff & permissions](/divine-ecommerce/staff-and-permissions)).
 
-A few sections are **stored only** — you can create and edit records, but the storefront and checkout don't use
-them. They're marked below so you don't spend time configuring them.
+Each staff member reads the admin in English, Russian or Ukrainian, picked under the globe in the admin header and
+kept with their account, whatever languages the storefront offers. The store's content stays in its main language
+there. Forms of records the storefront shows (products, categories, brands, articles, pages, landing pages, menus,
+slides, delivery and payment methods and the rest) have a **Translations** block with a tab per other language: its
+texts and, for records with an address, its own slug. An empty field shows the main-language text.
 
-<Note>
-    **Live** — affects the store. **Stored only** — saved, but nothing reads it yet. **Placeholder** — a page with no
-    function yet.
-</Note>
+## Header
+
+- **Add New**: shortcuts to a new product, article, user or page, only those your role may create.
+- **Search**: one box for orders (number, email, phone, name), products (name, SKU), customers, articles and
+    pages. Results are grouped, newest first, and only from the sections your role may open.
+- **Notifications**: what is waiting right now: orders to process, quick orders to call back, reviews to moderate,
+    return requests and products running low (at or under their low-stock threshold). Each entry opens the matching
+    filtered list; a count drops as the work is done.
+- **Make and keep everything open** under the side menu: off, only the menu group of the current page stays open.
+    The choice is remembered in the browser.
 
 ## Main
 
 | Section | Status | What it does |
 | --- | --- | --- |
-| Dashboard | Live | Order, report and customer widgets, depending on your permissions. |
+| Dashboard | Live | Order, report and customer widgets, depending on your permissions. **Total Profit** is what orders kept for their goods (after discounts, without delivery) less each item's cost price as it was when the order was placed; cancelled and refunded orders don't count. Items sold without a cost price count at zero cost, and the card says how many there were. |
 | Slides | Live | The home-page slider. |
-| Warehouses, Suppliers, Stores | Stored only | Reference lists. |
+| Stores | Live | Your shops with their city, address, phone, hours and coordinates. Active pickup points are offered for store pickup at checkout and in the product page's store list; every active store is on the contacts page. A store can take its stock from a warehouse: the product page's store list then says whether that warehouse has the chosen variant, and pickup orders take from it first. |
+| Warehouses | Live | Where stock is kept. One warehouse is the default: it stays active and orders fall back to it. Each warehouse has a stock page; a switched-off warehouse's stock is left out of what the store sells. A warehouse with stock or a stock history can only be switched off, not deleted. |
+| Receipts | Live | Goods arriving from a supplier: warehouse, currency, arrival date and lines (product or SKU code, units, price per unit). A draft can be edited or deleted; **Post receipt** adds the units to the warehouse, keeps the day's exchange rate and updates the cost prices. A posted receipt can't change: correct its stock by editing the product's quantities. |
+| Stock Movements | Live | Every stock change with its date, warehouse, units, type (sale, return, adjustment, transfer, receipt), the order or receipt behind it and who made it. |
+| Suppliers | Live | Who you buy from, with the currency they invoice in (the default for their receipts). Products name their supplier and the supplier's article. |
 
 ## Sales & Marketing
 
 | Section | Status | What it does |
 | --- | --- | --- |
-| Orders | Live | Orders, their status history and payment status. See [Checkout, orders & returns](/divine-ecommerce/checkout-and-orders). |
-| Quick orders | Live | Orders sent with the product page's 1-click form. |
+| Orders | Live | Orders, their status history, payment status, the parcel's carrier and tracking number, and its total weight. See [Checkout, orders & returns](/divine-ecommerce/checkout-and-orders). |
+| Quick orders | Live | Orders sent with the product page's 1-click form, with a status for each. |
 | Unfinished Orders | Live | Carts that never became orders — saved on every add to cart, marked recovered when the shopper orders. **Remind** emails the shopper. |
-| Returns | Live | Return requests, with optional restock on completion. |
-| Landings & Filters | Placeholder | "Coming soon". |
-| Discounts | Stored only | Use coupons, bundles and compare-at prices instead. |
+| Returns | Live | Return requests, created from an order's page, with optional restock on completion. |
+| Landings & Filters | Live | Landing pages for filter selections and discounts. Details: [Landing pages](/divine-ecommerce/catalog#landing-pages). |
+| Discounts | Live | Discounts on prices and quantity discounts, for all products or picked products, categories or brands, with a schedule and priority. Details: [Discounts](/divine-ecommerce/promotions#discounts). |
 | Gifts | Live | Gift certificates. |
-| Coupons | Live | Discount codes. |
+| Coupons | Live | Discount codes; one can skip discounted items. |
 | Loyalty points | Live | Earn and redeem rules. |
-| Comments | Stored only | Moderation screen; the storefront has no comment form. |
+| Comments | Live | Comments under articles and product questions: approve, reject or delete, and reply as the store. Details: [Comments and questions](/divine-ecommerce/content#comments-and-questions). |
 | Reviews | Live | Approve, reject, reply to and delete product reviews. |
 | Newsletters | Live | Subscribers and campaigns. |
 
@@ -55,7 +68,7 @@ Promotions are covered in [Loyalty, coupons, gifts & bundles](/divine-ecommerce/
 | Section | Status | What it does |
 | --- | --- | --- |
 | Product Categories | Live | The category tree. |
-| Products | Live | Products, their options and SKUs, cross-variants and specifications. |
+| Products | Live | Products, their options and SKUs, cross-variants and specifications, each priced by its strategy with a price history. The list shows each product's gross margin at today's rates and filters by status, brand, "running low" and **Margin below, %**; a product's own **Low stock alert at** overrides the store-wide threshold. |
 | Specification Groups, Specifications | Live | Attribute library for product pages, filters and compare. |
 | Catalog Filters | Live | Which facets appear, their labels and order; rebuild the filter index. |
 | Option Types | Live | Option axes such as colour or storage. |
@@ -69,26 +82,32 @@ Details in [Set up your catalog](/divine-ecommerce/catalog).
 | Section | Status | What it does |
 | --- | --- | --- |
 | File Manager | Live | Upload and organise images and files; forms pick images straight from it. |
-| Translations | Stored only | The storefront is English-only. |
+| Translations | Live | Every interface string of the storefront, the admin and the emails, in each language. The store ships them translated; change a wording here and yours shows instead. Save the field empty, or press **Reset**, to get the shipped text back. |
 | Menu Builder | Live | Header, footer and sidebar menus. |
 | Search Engine Optimization | Live | Meta templates, `robots.txt`, sitemap, canonical links and analytics tags — see [SEO & analytics](/divine-ecommerce/seo). |
 | Data Export, Data Import | Live | CSV — see [Import & export](/divine-ecommerce/import-export). |
+| Plugins | Live | Install, activate, deactivate and uninstall plugins. Administrators only. |
 
-Plugins are installed, activated, deactivated and uninstalled on the **Plugins** screen in the admin — see
-[Write a plugin](/divine-ecommerce/plugins).
+See [Write a plugin](/divine-ecommerce/plugins) for building plugins.
+
+Product, category and brand descriptions, and article and page content, are written in a visual editor and cleaned on
+save: scripts and unsafe embeds are removed, while formatting, tables, images, links and YouTube or Vimeo videos stay.
 
 ## Settings
 
 | Section | Status | What it does |
 | --- | --- | --- |
-| Settings | Partly live | Live tabs: **General** (site name, description), **Contacts**, **Branding** (logo, copyright, **Store Website**; not the favicon), **Marketing** (promo banner). Stored only: **Store**, **Checkout**, **Locale**, **Tax** and **Loyalty** — taxes and points are set in **Taxes** and **Loyalty points** instead. For store-wide SEO, use **Tools → Search Engine Optimization**. |
+| Settings | Live | Every tab. What each switch does: [Configuration](/divine-ecommerce/configuration#admin-settings-that-take-effect). For store-wide SEO, use **Tools → Search Engine Optimization**. |
 | User Roles, Users | Live | Staff and customer accounts and roles. Administrators only. |
-| Taxes | Live | The active rate is added on top of the order. |
-| Delivery | Live | Delivery methods offered at checkout, with their prices and free-delivery thresholds. |
+| Taxes | Live | The active rate is added on top of the order, or shown as included when **Settings → Tax → Tax Included in Price** is on. |
+| Delivery | Live | Delivery methods offered at checkout, with their prices, free-delivery thresholds, delivery days and address forms. |
+| Delivery Zones | Live | Groups of cities with their own price, free-delivery threshold, delivery days or "not available" for each delivery method. See [Cities and delivery zones](/divine-ecommerce/checkout-and-orders#cities-and-delivery-zones). |
+| Cities | Live | The order cities shoppers pick in the header; one of them is the default. |
 | Payments | Live | Payment methods offered at checkout, including LiqPay for online card payment. |
-| Currency | Stored only | Amounts are always in UAH. |
+| Currency | Live | The store currency (Default; fixed once the store has orders), the currencies shoppers can switch to (**Show on storefront**) and the ones costs can be entered in (**Used for purchasing**). Rates come from the store currency's central bank every day (National Bank of Ukraine for UAH, European Central Bank for EUR), with a cross rate through the other bank for a currency one feed lacks, or from a manual rate. Each currency rounds converted prices by its own tiers (for example under 100 ending in .99, from 100 in 9); a currency's **Markup on pegged prices** is added to the rate for products pegged to it. Changing a rate, that markup or the store currency's rounding reprices pegged, markup and floor products at once. **Update rates now** fetches at once; a failed fetch shows here and in Notifications, and prices keep the last rates. |
 
 <Warning>
-    **Settings → Branding → Store Website** is the address used in links inside emails (password reset, newsletter).
+    **Settings → Branding → Store Website** is the address used in links inside emails (password reset, newsletter) and
+    in the sitemap.
     Set it to your own domain before going live.
 </Warning>

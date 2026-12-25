@@ -35,13 +35,21 @@ Each entity needs the matching **view** permission (for example `orders.view`).
 
 | Entity | Required columns | Optional columns | Matched on |
 | --- | --- | --- | --- |
-| Products | name, sku, price | slug, compare_at_price, cost_price, quantity, status, short_description, description, brand_id | `sku` |
+| Products | name, sku, price | slug, compare_at_price, cost_price, cost_currency, price_strategy, base_currency, base_price, base_compare_at_price, markup_percent, compare_markup_percent, margin_floor_percent, quantity, status, short_description, description, brand_id | `sku` |
 | Categories | name | slug, parent_id, position, is_active, description, meta_title, meta_description | `slug` |
 | Brands | name | slug, website, position, is_active, description | `slug` |
 
 - Every row needs a value in each required column; rows without one, or with a different number of cells than the
     header, are counted as errors and skipped.
-- A missing slug is generated from the name.
+- A new row without a slug gets one made from its name. Updating an existing product never changes its slug unless
+    the file has a `slug` column, so a price-only file keeps every product address.
+- A `description` is cleaned the same way as in the admin editor: scripts and unsafe embeds are removed.
+- A `cost_currency` must be the store currency or a purchasing currency of **Settings -> Currency**; a row with any
+    other code is counted as an error. Export leaves it empty for the store currency.
+- `price_strategy` is `fixed`, `pegged`, `markup` or `floor`; `base_currency` (the pegged currency) must be a currency
+    of **Settings -> Currency** other than the store's. Imported pegged, markup and floor products are priced at once.
+- `quantity` is the product's total stock: the default warehouse takes the difference and other warehouses keep
+    theirs. Each change is recorded in Stock Movements. Export gives the total over active warehouses.
 - Empty cells are left out, so they never overwrite existing values.
 
 ### Modes

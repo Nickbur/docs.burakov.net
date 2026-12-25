@@ -28,8 +28,8 @@ mode: "wide"
         [Checkout, orders & returns](/divine-ecommerce/checkout-and-orders).
     </Accordion>
     <Accordion title="Can I sell in another currency or language?">
-        Not yet. Amounts are in UAH, and the storefront is in English. The admin's **Currency** and
-        **Translations** sections don't affect the store yet.
+        Shoppers can browse in other currencies you add in **Settings -> Currency**, at the central bank's daily rate;
+        they pay in the store currency. The storefront is in English, and **Translations** doesn't affect it yet.
     </Accordion>
     <Accordion title="Does it support several stores or vendors?">
         No — one store per installation.
@@ -59,13 +59,15 @@ symptom.
 
 ### Emails aren't arriving
 
-- Check the `SMTP_*` values — the templates ship placeholders.
-- Look in `src/Logs/app.log`: failed sends are logged there.
+- Locally, every email is caught by Mailpit: open [http://localhost:8826](http://localhost:8826).
+- In production, check the `SMTP_*` values: the production template ships placeholders.
+- Look in `src/Logs/app-YYYY-MM-DD.log`: failed sends are logged there.
 - An unreachable SMTP server makes checkout slow, because emails are sent while the page loads.
 
 ### Links in emails point to the wrong site
 
-Outside `APP_ENV=dev`, email links use **Settings → Branding → Store Website**. Set it to your domain.
+Outside `APP_ENV=dev`, email links use **Settings → Branding → Store Website**, or `APP_URL` while it's empty. Set both
+to your domain.
 
 ### Search doesn't find something
 
@@ -89,14 +91,14 @@ Check its status is **Active** — new and imported products start as **Draft**.
 The File Manager accepts images (JPEG, PNG, GIF, WebP, SVG), PDF, ZIP, CSV and XLSX, up to **10 MB** per file;
 requests are capped at 64 MB. In production, `public/storage` must be writable by uid 82.
 
-### Imports or "Send now" campaigns stop part-way
+### Imports or campaigns stop part-way
 
-Requests time out after 30 seconds. Split large CSV files, and schedule big campaigns instead of sending them from the
-browser.
+Requests time out after 30 seconds, so split large CSV files. A campaign that doesn't finish on **Send now** is
+completed by the background worker, so check that the `cron` container is running.
 
 ### Where do I find errors in production?
 
-Unexpected errors are written to `src/Logs/app.log`; visitors see a plain error page (403, 404, 500, or an
+Unexpected errors are written to `src/Logs/app-YYYY-MM-DD.log`, one file per day, kept for 14 days; visitors see a plain error page (403, 404, 500, or an
 expired-form page for a stale CSRF token). For full traces, reproduce the problem with `APP_DEBUG=true` on a
 non-public copy.
 

@@ -15,7 +15,8 @@ same order. Docker Compose passes `.env` to the PHP and worker containers; image
 | `APP_ENV` | `dev` / `prod` | `prod`: **Secure** session cookie (HTTPS required), compiled DI container, errors hidden. `dev`: links in emails use `APP_URL`. Anything other than `dev`: links in emails use **Settings → Branding → Store Website**. |
 | `APP_DEBUG` | `true` / `false` | Detailed error pages, Kint dumps and the Clockwork profiler. **Always `false` in production.** |
 | `APP_PORT` | `8090` / `80` | Host port nginx is published on. |
-| `APP_URL` | local URL / your domain | Base for email links in `dev` only, and for LiqPay's return page (`/checkout/success`) and payment confirmation (`/checkout/liqpay/callback`). In production, set it to your public **HTTPS** address. |
+| `APP_URL` | local URL / your domain | Base for email links in `dev` (and elsewhere while **Store Website** is empty), and for LiqPay's return page (`/checkout/liqpay/return`) and payment confirmation (`/checkout/liqpay/callback`). In production, set it to your public **HTTPS** address. |
+| `APP_TIMEZONE` | `Europe/Kyiv` | The time zone PHP and the database run in. Every stored and shown time is local time in it. |
 
 ## Database and services
 
@@ -28,6 +29,7 @@ same order. Docker Compose passes `.env` to the PHP and worker containers; image
 | `DB_EXTERNAL_PORT` | `5434` (dev) | Host port for PostgreSQL. Not published in production. |
 | `REDIS_EXTERNAL_PORT` | `6381` (dev) | Host port for Redis. Not published in production; the app doesn't use Redis yet. |
 | `ADMINER_PORT` | `8888` | Adminer, started only by `make up-all` (the `tools` profile). |
+| `MAILPIT_PORT` | `8826` (dev) | The Mailpit inbox of the development stack. Mailpit never starts in production. |
 
 ## Templates
 
@@ -42,13 +44,12 @@ same order. Docker Compose passes `.env` to the PHP and worker containers; image
 
 | Variable | Effect |
 | --- | --- |
-| `SMTP_HOST`, `SMTP_PORT` | Your SMTP server. The templates ship `REPLACE_ME` placeholders and port `587`. |
+| `SMTP_HOST`, `SMTP_PORT` | Your SMTP server. The development template points at the bundled Mailpit (`mailpit`, port `1025`, no sign-in); the production template ships `REPLACE_ME` placeholders and port `587`. |
 | `SMTP_USER`, `SMTP_PASS` | SMTP credentials. |
 | `SMTP_ENCRYPTION` | `ssl` for implicit TLS (usually port 465); anything else uses plain SMTP upgraded with STARTTLS when the server offers it. |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email. Use an address on your own domain. |
 
-No local mail catcher is included. For local testing, point `SMTP_*` at a test inbox service, or run your own catcher
-and set `SMTP_HOST` to it.
+In development every email the store sends lands in Mailpit, at [http://localhost:8826](http://localhost:8826).
 
 ## Other keys
 
@@ -69,12 +70,14 @@ Store settings live in the database and are edited in **Settings**. These tabs c
 | Tab | Live keys |
 | --- | --- |
 | General | Site name (also used in email subjects and page titles), site description |
-| Contacts | Main phone and email (contact-form messages are sent to this email), phones, working hours, address, city, country, social links, map embed |
-| Branding | Logo, copyright text, **Store Website** (base of email links outside `dev`) |
+| Contacts | Main phone and email (contact-form messages are sent to this email), phones, working hours, address, city, country, social links, map embed. The product page's help block shows the same phones and hours. |
+| Store | **Products Per Page** (the listings' default page size; it joins the 16 / 24 / 48 / 96 choices), **Enable Product Reviews**, **Enable Wishlist**, **Enable Compare** (off: the feature's buttons, links and pages are gone), **Moderate Reviews Before Publishing** (off: a review is published at once), **Moderate Comments Before Publishing** (off: a comment or product question is published at once), **Show Out of Stock Products** (off: sold-out products leave listings, search and sliders; their pages stay reachable), **Low Stock Threshold** (for products without their own), **Default Price Strategy**, **Default Markup, %** and **Default Margin Floor, %** (what a new product's price form starts with), **Cost From Receipts** (what a posted receipt sets as the cost price: the last purchase price or the weighted average) |
+| Checkout | **Allow Guest Checkout** (off: shoppers sign in or register first and come back to checkout), **Minimum Order Amount** (goods after bundle discounts; 0 for none) |
+| Branding | Logo, favicon, copyright text, **Store Website** (base of email links outside `dev`) |
+| Locale | **Default Language** (opens without an address prefix), **Available Languages** (English, Russian, Ukrainian; the default language is always available) and **Default Currency per Language**: prices show in it until the shopper picks a currency in the header. See [Languages](/divine-ecommerce/storefront#languages). |
 | Marketing | Promo banner on/off and text |
+| Tax | **Tax Included in Price**. On: tax is inside the prices and shown as "Incl. tax"; off: it's added on top. The rates themselves are in **Settings → Taxes**. |
+| Loyalty | **Enable Reward Points**, the programme's master switch. Off: orders earn and spend no points and shoppers see none; balances and rules are kept. The rules are in **Sales & Marketing → Loyalty points**. |
 
-Everything on the **Store**, **Checkout**, **Locale**, **Tax** and **Loyalty** tabs — and the favicon — is
-stored but not used yet. Store-wide SEO, including the page-title template, is set in
-**Tools → Search Engine Optimization** — see [SEO & analytics](/divine-ecommerce/seo). Taxes and reward points are
-configured in **Settings → Taxes** and **Sales & Marketing → Loyalty points**. Delivery and payment methods have
-their own sections, **Settings → Delivery** and **Settings → Payments**.
+Store-wide SEO, including the page-title template, is set in **Tools → Search Engine Optimization** — see [SEO & analytics](/divine-ecommerce/seo). Delivery and payment
+methods have their own sections, **Settings → Delivery** and **Settings → Payments**.

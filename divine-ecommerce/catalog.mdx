@@ -23,7 +23,9 @@ Each product has:
 | --- | --- |
 | Name, slug, SKU | The slug becomes `/product/{slug}`. |
 | Status | **Draft** (default), **Inactive** or **Active**. Only Active products are visible and buyable. |
-| Price, compare-at price, cost price | A compare-at price above the price shows the product as on sale and lists it on `/special`. |
+| Price, compare-at price, cost price | A compare-at price above the price shows the product as on sale and lists it on `/special`. These are the regular prices: a running discount is shown under them and written on top. |
+| Cost currency | The currency the cost price is in: the store currency or one marked **Used for purchasing**. Each SKU can have its own cost and cost currency; orders keep the cost converted at the day's rate. |
+| Price strategy | How the price is set, see [Price strategies](#price-strategies). |
 | Quantity | Stock for a product without options. |
 | Brand, categories, featured | A product can sit in several categories. Featured products appear on `/featured`. |
 | Short and full description | |
@@ -31,6 +33,24 @@ Each product has:
 | Warranty and returns | Warranty in months and return window in days, shown on the product page. |
 | Dimensions and weight | Stored for your records. |
 | Meta title, description, keywords | Used for the product page's title and description. |
+
+## Price strategies
+
+Every product prices itself one of four ways; new products start from **Settings -> Store -> Default Price Strategy**.
+
+| Strategy | The price |
+| --- | --- |
+| Fixed price | The price and compare-at price you enter, in the store currency. |
+| Pegged to a currency | A price and compare-at price in another currency, converted every day at that day's rate plus the currency's **Markup on pegged prices**. |
+| Markup on cost | Cost x (1 + markup), the cost converted at the plain rate; the compare-at price comes from its own **Compare-at markup** and shows only when it is above the price. |
+| Fixed with a margin floor | The price you enter, raised to keep the **Margin floor** (gross margin) when today's cost climbs; never lowered by itself. |
+
+Computed prices are rounded by the store currency's rounding (**Settings -> Currency**) and are recomputed every day
+after the rates update, and at once when you save the product, import it or change a currency's rate or markup. Each
+SKU follows its product's strategy with its own price in the pegged currency, its own markup and its own cost; empty
+fields take the product's. A product that can't be priced (no rate yet, no cost) keeps its price, and its edit page
+says why. Every price change is kept in the product's **Price history**: when, the old and new price and compare-at
+price, the reason (edited, cost changed, exchange rate) and who made it.
 
 ## Options and SKUs
 
@@ -64,15 +84,23 @@ Fill the values per product in the product form.
 
 ## Images
 
-- **Gallery** — in the product form, add images from the File Manager, set their order and alt text, and mark one
-    as **primary**. Listing cards use the primary image; the product page shows the whole gallery.
+- **Gallery** — in the product form, add images from the File Manager or by URL, set their order and alt text, and
+    mark one as **primary**. Listing cards use the primary image; the product page shows the whole gallery.
 - **SKU images** — each SKU can have its own image, shown when that combination is chosen.
 - **Thumbnails** — smaller versions for listings and galleries are generated automatically, so upload one
     full-size image.
 
 ## Stock
 
-- Stock is a quantity per product, or per SKU when the product has options.
+- Stock is kept per warehouse: a quantity for the product, or for each SKU when the product has options. The
+    storefront and the product list show the total over active warehouses.
+- The **Availability** tab has a quantity field for each active warehouse (the SKU matrix has a column for each).
+    With more than one warehouse, **Move stock** moves units from one warehouse to another, and the tab lists the
+    product's latest stock movements. Every change is recorded in **Inventory -> Stock Movements** with who made it.
+- The **Price** tab names the product's supplier and the supplier's article. Posting a supplier receipt sets the cost
+    price of each product and SKU on it, by **Settings -> Store -> Cost From Receipts**: the last purchase price (in
+    the receipt's currency) or the weighted average over the stock already there and the new units (in the store
+    currency). Markup and margin-floor prices follow the new cost at once.
 - Adding to cart is capped at what's in stock, counting what's already in the cart.
 - Placing an order re-checks stock, so the last unit can't be sold twice, then takes the items out of stock;
     cancelling before shipment puts them back. See
@@ -91,6 +119,31 @@ Fill the values per product in the product form.
     After you make a specification filterable, or change many products at once, press **Rebuild** (or run
     `make reindex-facets`) so the filter counts are correct.
 </Tip>
+
+## Landing pages
+
+**Sales & Marketing → Landings & Filters** gives a catalog selection its own page: "Apple smartphones",
+"Smartphones up to 20 000", "Audio week".
+
+| Setting | What it does |
+| --- | --- |
+| Base | The whole catalog, a category (with its subcategories) or a brand. The address sits under it: `/products/<slug>`, `/category/<category>/<slug>`, `/brand/<brand>/<slug>`. |
+| Selection | Ticked from the same facets shoppers see on the base page, with their product counts: values, yes/no facets, ranges such as price (in the store currency). |
+| Discount | Instead of a selection: the page lists the products the discount covers and counts down to its end. |
+| Opens sorted by | The page's default sort; a shopper can pick another. |
+| Heading, slug, meta title and description, banner, text above and below the products | The page's own content. |
+| Position | The order of the base page's **Popular selections** links. |
+
+- The page is the base listing with the selection applied; shoppers refine it further on the same address. Taking
+  off one of the selection's own values leads back to the base page.
+- Making the same selection on the base page opens the landing page, and what the shopper added on top stays in the
+  address. Of two landings that both fit, the one with more conditions wins.
+- A landing page is indexed and in the sitemap; with filters added on top it's `noindex` with the landing as
+  canonical.
+- One selection has one landing per base, and a landing needs a selection or a discount (otherwise it would repeat
+  its base page).
+- **Tools → Menu Builder** links to a landing with the **Landing page** type: the link follows the landing's address
+  and disappears while the landing is switched off.
 
 ## Bundles
 

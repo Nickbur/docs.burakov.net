@@ -21,26 +21,43 @@ from **Settings → General**.
 
 ## robots.txt and sitemap
 
-- **robots.txt content** — served at `/robots.txt`. The default allows everything and points to the sitemap:
+- **robots.txt content** — served at `/robots.txt`. The default keeps crawlers out of the admin, account, cart,
+    checkout and search pages and points to the sitemap:
 
     ```text
     User-agent: *
     Allow: /
 
+    Disallow: /admin
+    Disallow: /account
+    Disallow: /cart
+    Disallow: /checkout
+    Disallow: /search
+
     Sitemap: /sitemap.xml
     ```
 
-- **XML Sitemap** — when on, `/sitemap.xml` lists the store's public pages for search engines.
+    The sitemap line is served as an absolute URL, and left out when the sitemap is off. With more than one
+    [language](/divine-ecommerce/storefront#languages), each storefront `Disallow` line is repeated for every
+    language prefix (`Disallow: /ru/cart`); the admin line isn't.
+
+- **XML Sitemap** — when on, `/sitemap.xml` lists the store's public pages for search engines, each in every
+    available language at its address there (a product's own slug in that language). Above 45,000 URLs it becomes an index of `/sitemap-1.xml`, `/sitemap-2.xml` and so on.
 
 ## Indexing
 
 | Setting | What it does |
 | --- | --- |
-| **Canonical URLs** | Adds a canonical link to every page. On by default. |
+| **Canonical URLs** | Adds a canonical link to every page, in the page's own language. On by default. |
 | **No-index empty categories** | Marks categories without products `noindex`, so search engines skip them. |
 
+With more than one language, every page also names its versions in the other languages (`hreflang`), with the
+default language as `x-default`.
+
 Filtered listings are always marked `noindex,follow`, with a canonical link to the unfiltered page — see
-[Filters and sorting](/divine-ecommerce/storefront#filters-and-sorting).
+[Filters and sorting](/divine-ecommerce/storefront#filters-and-sorting). A filter selection that has a
+[landing page](/divine-ecommerce/catalog#landing-pages) opens that page instead: it's indexed, listed in the sitemap, and is
+the canonical of the selection with more filters on top.
 
 ## Analytics
 
@@ -50,4 +67,5 @@ Filtered listings are always marked `noindex,follow`, with a canonical link to t
 | **Google Tag Manager** | `GTM-XXXXXXX` |
 | **Facebook Pixel** | Your pixel ID |
 
-Each filled-in ID adds its tag to every storefront page; leave a field empty to leave that tag out.
+Each filled-in ID adds its tag to every storefront page; leave a field empty to leave that tag out. An ID in the wrong
+format is ignored.

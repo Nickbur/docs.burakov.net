@@ -11,7 +11,7 @@ Production uses the same Docker Compose stack with an override, `docker-compose.
 
 - The application code and its PHP dependencies are **built into** the PHP and worker images.
 - nginx serves the built front-end from the host's `public/` folder and is the **only published port**
-    (`APP_PORT`, plain HTTP).
+    (`127.0.0.1:APP_PORT`, plain HTTP, for a reverse proxy on the same server).
 - PostgreSQL and Redis stay inside the Docker network.
 - Data that must survive image rebuilds lives on the host: `public/storage` (uploads), `plugins/` (with
     `state.json`), `src/Logs` and `src/Temp/session`.
@@ -25,8 +25,8 @@ Production uses the same Docker Compose stack with an override, `docker-compose.
         cd divine-ecommerce
         cp env/env.prod .env
         ```
-        In `.env` set at least: `APP_DEBUG=false`, your `APP_URL`, a strong `DB_PASS`, and real `SMTP_*` and
-        `MAIL_FROM_*` values. See [Configuration](/divine-ecommerce/configuration).
+        In `.env` set at least: `APP_DEBUG=false`, your `APP_URL`, your store's `APP_TIMEZONE`, a strong `DB_PASS`, and
+        real `SMTP_*` and `MAIL_FROM_*` values. See [Configuration](/divine-ecommerce/configuration).
     </Step>
     <Step title="Build the front-end">
         ```bash
@@ -82,14 +82,15 @@ Start from an empty catalog instead:
     <Step title="Replace the demo settings">
         In **Settings**, update **General**, **Contacts**, **Branding** and **Marketing** — above all
         **Branding → Store Website**, which every link inside emails uses. Set up your delivery and payment methods in
-        **Settings → Delivery** and **Settings → Payments**. Then edit the static texts in the templates (the
-        `/contacts` page and the product page's delivery lines).
+        **Settings -> Delivery** and **Settings -> Payments**, the cities you serve and their delivery zones in
+        **Settings -> Cities** and **Settings -> Delivery Zones**, and your shops in **Main -> Stores**. Check the store
+        currency in **Settings -> Currency** before the first order: once the store has orders it can't change.
     </Step>
 </Steps>
 
 <Warning>
-    Both seeders empty their tables first — run them **only on a new database**. Re-running `RolesSeeder` later
-    would also remove accounts.
+    Both seeders empty their tables first, so they are for a new database only. With `APP_ENV=prod` they refuse to run
+    once the database holds accounts, orders or products.
 </Warning>
 
 ## HTTPS
@@ -98,11 +99,15 @@ With `APP_ENV=prod` the session cookie is marked **Secure**, so browsers only se
 every form fail over plain HTTP. nginx in the stack doesn't terminate TLS: put a reverse proxy with a certificate
 (Caddy, nginx, Traefik…) in front of `APP_PORT`.
 
-Behind a proxy, the IP address saved with quick orders and other records is the proxy's.
+In production nginx listens on `127.0.0.1:APP_PORT` only, so the proxy has to run on the same server. The proxy
+must pass the visitor's address in `X-Forwarded-For` (nginx's `$proxy_add_x_forwarded_for`, Caddy and Traefik do it
+by default). nginx believes that header only from loopback and private addresses; the sign-in and form limits, and
+the IP saved with orders, then use the visitor's address instead of the proxy's.
 
 ## Production checklist
 
 - `APP_DEBUG=false`.
+- `APP_TIMEZONE` set to the store's time zone.
 - HTTPS in front of the stack.
 - **Store Website** set to your domain.
 - `APP_URL` set to your public HTTPS address, and your LiqPay keys added, if you take

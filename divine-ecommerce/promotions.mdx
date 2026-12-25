@@ -1,18 +1,45 @@
 ---
 title: "Loyalty, coupons, gifts & bundles"
-description: "Reward points, coupons, gift certificates, product bundles, sale prices and the promo banner in Divine eCommerce — rules, defaults and how they combine."
+description: "Discounts, reward points, coupons, gift certificates, product bundles, sale prices and the promo banner in Divine eCommerce — rules, defaults and how they combine."
 mode: "wide"
 ---
 
 ## How discounts combine
 
-In one order, discounts apply in this order: **bundle discount → one coupon *or* gift certificate → reward points**,
-then tax is added. So a shopper can combine a bundle, a coupon and points, but **not** a coupon with a gift
-certificate — both go into the same code field, one code per order.
+In one order, discounts apply in this order: **discount on the price → quantity discount or bundle → one coupon *or*
+gift certificate → reward points**, then tax is added. A cart line gets one discount: its price's discount, a quantity
+discount or its bundle, never two of them on top of each other. A shopper can combine that with a coupon and points,
+but **not** a coupon with a gift certificate: both go into the same code field, one code per order.
+
+## Discounts
+
+**Sales & Marketing → Discounts** lowers prices for all products, or for the products, categories or brands you pick
+(a category includes its subcategories). A discount is a percentage or a fixed amount off each item.
+
+| Setting | What it does |
+| --- | --- |
+| Min Quantity | Empty or 1: the discounted price is the product's price everywhere (listings, product page, filters, sorting, `/special`), with the regular price struck through. 2 or more: a quantity discount, taken off each cart line from that quantity ("From 3 pcs: -10%" on the product page). |
+| Starts At, Expires At | When it runs. The background worker starts and ends it within a minute; with an end date the product page counts down to it. |
+| Priority | When several discounts fit one price, the highest priority wins; at the same priority, the lower price. |
+| Active | Off: the discount stops at once. |
+
+- While a discount runs, the struck price is the product's regular price, whatever compare-at price it has.
+- The product form keeps editing the regular prices and says which discount runs and what shoppers pay. Price
+  strategies, supplier receipts and CSV imports change the regular prices; the discount follows them.
+- A quantity discount replaces the price's discount on a line only when its priority is higher (or the same and the
+  price lower), and it never makes the line dearer than the price on the shelf.
+- Saving a discount that takes prices under their margin floor or under the cost works, with a warning that names
+  them.
+- Every start and end is written to each product's price history.
+- The discounted price follows the store currency's rounding (**Settings → Currency**), like other computed prices;
+  a discount that would take a price to zero doesn't apply.
 
 ## Reward points
 
-Points are for **signed-in customers** only. Set the rules in **Sales & Marketing → Loyalty points**.
+Points are for **signed-in customers** only. Set the rules in **Sales & Marketing → Loyalty points**. The whole
+programme has a master switch, **Settings → Loyalty → Enable Reward Points**: switched off, orders neither earn nor
+spend points and shoppers see no points anywhere, while balances, rules and history are kept. Points an order already
+fixed at checkout are still credited on delivery.
 
 | Global rule | Default | Meaning |
 | --- | --- | --- |
@@ -24,15 +51,21 @@ Points are for **signed-in customers** only. Set the rules in **Sales & Marketin
 You can override the **earn rate** for a category or a product. A product-specific rate wins; otherwise the highest
 rate among the product's categories; otherwise the global rate.
 
-- Points are earned on what the customer actually pays for the goods, after discounts, and are credited when the
-    order is placed.
+- Points are earned on what the customer pays for the goods, after discounts. The amount is fixed at checkout and
+    credited when the order reaches **Delivered** or **Completed**.
+- A refund takes the earned points back. The balance never goes below zero.
 - Points can pay for up to the full value of the goods.
 - The customer sees their balance and history under **Account → Reward Points**; product pages show how many points a
     product earns.
-- Expired points are removed by the background worker once a day.
+- Expired points are removed by the background worker once a day. Only the unspent part expires, and spending uses
+    the oldest points first.
+
+What an order spent (redeemed points, gift certificate balance, a coupon use) is given back automatically when the
+order is cancelled while **Pending** or **Processing**, or refunded. If you reactivate it, they're spent again as far
+as the balances allow, with a warning to staff if they fall short.
 
 <Warning>
-    Points aren't taken back when an order is cancelled or refunded, and there's no manual adjustment screen yet.
+    There's no screen for adjusting a customer's points by hand.
 </Warning>
 
 ## Coupons
@@ -65,17 +98,18 @@ Bundles appear on `/bundles` and on their members' product pages. **Add set** pu
 of them. The discount applies automatically whenever all members are in the cart, however they got there, and
 disappears if one is removed.
 
+A bundle prices its members at their regular prices, without their own discounts, less the bundle discount. When the
+members' own discounts already make them cheaper than the bundle, the bundle doesn't form and each keeps its discount.
+
 ## Sale prices
 
 Give a product (or a SKU) a **compare-at price** above its price: it's shown crossed out, the product counts as
-**on sale** in filters, and it's listed on `/special`.
+**on sale** in filters, and it's listed on `/special`. A running discount does the same with the regular price.
+
+A coupon with **Not for Discounted Items** on counts only items without a struck price, quantity discount or bundle.
+Gift certificates pay for any item.
 
 ## Promo banner
 
 A store-wide announcement strip. Turn it on and set its text in **Settings → Marketing** (**Promo Banner Enabled**,
 **Promo Banner Text**). The demo text promises free shipping — replace it with your own.
-
-<Note>
-    **Sales & Marketing → Discounts** stores discount rules but doesn't apply them yet — use coupons, bundles or
-    compare-at prices.
-</Note>

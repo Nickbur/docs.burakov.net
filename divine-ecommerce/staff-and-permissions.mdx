@@ -13,7 +13,7 @@ Every account has a level, which comes from its **role**:
 | Guest | Browse and buy (not signed in). |
 | Customer | Everything a guest can, plus `/account`. |
 | **Manager** | Open the admin, limited to the sections and actions their role's **permissions** allow. |
-| **Admin** | Everything in the admin, including **Users** and **User Roles**. |
+| **Admin** | Everything in the admin, including **Users**, **User Roles** and **Plugins**. |
 | Superadmin | Same as admin, one level higher, so other admins can't manage it. Not used by the demo data. |
 
 `/admin` requires manager or higher; `/account` requires a signed-in account.
@@ -60,7 +60,7 @@ A permission is `group.action` — for example `orders.view` — or `group.*` fo
 | `settings` | view, edit | Settings |
 | `taxes` | view, create, edit, delete | Taxes, Currency |
 | `payments` / `shipping` | view, edit | Payments / Delivery |
-| `stores` | view, create, edit, delete | Stores, Warehouses, Suppliers |
+| `stores` | view, create, edit, delete | Stores, Warehouses, Receipts, Stock Movements, Suppliers |
 | `reports` | view, export | Dashboard report widgets |
 
 ### How a request is checked
@@ -77,7 +77,7 @@ For a manager, each admin request is matched to a section (the first part of the
 Some delete buttons post to an address ending in `/delete`; those count as **edit**.
 
 - The dashboard is open to every manager; its widgets depend on `orders.view`, `reports.view` and `customers.view`.
-- Sections without a group — **Users** and **User Roles** — are for admins only, whatever a role says.
+- Sections without a group (**Users**, **User Roles** and **Plugins**) are for admins only, whatever a role says.
 - The admin menu only shows the sections the user can open.
 - Permissions are read on every request, so role changes apply immediately.
 

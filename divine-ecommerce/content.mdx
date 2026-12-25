@@ -11,7 +11,23 @@ and active flags, and meta title, description and keywords.
 
 - **Shop the story:** pick products in the article form and they're shown with the article, ready to add to cart.
 - The blog lists 12 articles per page at `/blog`; each article lives at `/blog/{slug}`.
-- Readers can't comment — the storefront has no comment form.
+- **Discussion:** readers comment under each article and reply to a comment (one level). See
+  [Comments and questions](#comments-and-questions).
+
+## Comments and questions
+
+Comments under articles and questions on products (the product page's **Questions** tab, with the count next to the
+reviews) work the same way:
+
+- A signed-in customer posts under their account name. A guest gives a name and an email; the email is never shown,
+  it gets the reply notice.
+- Anyone can reply to a comment or answer a question; replies go one level deep.
+- With **Settings → Store → Moderate Comments Before Publishing** on (the default), a post waits in
+  **Sales & Marketing → Comments** and the admin **Notifications** count it. Off: it's published at once.
+- In **Comments**, open a comment to see its replies and answer **as the store**: the reply is published at once,
+  shown highlighted as the store's, and publishes the comment it answers if it was still waiting.
+- When a reply is published, the author of the comment or question gets one email with it (not for their own
+  reply). Deleting a comment deletes its replies.
 
 ## Info pages
 
@@ -30,27 +46,39 @@ has a type (**page**, **privacy**, **terms** or **offer**), content, position, a
 
 The builder also offers a **sidebar** location, but no template displays it yet.
 
+Menu links must be a path, an anchor or an `http(s)`, `mailto` or `tel` address; anything else is printed as an empty
+link. The same applies to social links and slide links. An item of the **Landing page** type takes its address from the
+landing page you pick (see [Landing pages](/divine-ecommerce/catalog#landing-pages)) and is hidden while that landing is
+switched off.
+
 ## Contact details
 
 **Settings → Contacts** holds the main phone and email, additional phones, working hours (weekdays and weekend),
 address, city, country, social links and a map embed. They appear in the header and footer, and messages sent
 through the `/contacts` form are emailed to the main email.
 
-The `/contacts` page is a static template — edit `src/App/Frontend/views/page/contacts.twig` to put your own
-stores and details on it.
+The `/contacts` page lists your active stores from **Main -> Stores**, grouped by city in the order of
+**Settings -> Cities**: name, phone, address, hours, email and a map for each store with coordinates.
 
 ## Home slider
 
-**Main → Slides** — each slide has a title, subtitle, image, link and button text, an overlay position and
-style, a sort position and optional **start/end dates**, so you can schedule seasonal slides ahead of time.
+**Main → Slides** — each slide has a title, subtitle, image, link, button text, a sort position and optional
+**start/end dates**, so you can schedule seasonal slides ahead of time. Active slides inside their date window form
+the home page slider, shown on screens 960 px and wider. With none, the home page has no slider. The demo data adds
+three slides; a new production install starts without any.
+
+| Setting | Options |
+| --- | --- |
+| **Text position** | Center left (default), center, center right, top left, top, bottom left, bottom, bottom right. |
+| **Text style** | Light text on the image (default), dark text on the image, light text on a dark panel, dark text on a light panel. |
 
 ## Newsletter
 
 ### Subscribers
 
-Shoppers subscribe from the storefront form or their account. Subscription is **double opt-in**: they get a
-confirmation email, and only after confirming do they get a welcome email and campaigns. Every campaign email
-carries a personal unsubscribe link.
+Shoppers subscribe from the storefront form or their account. Both are **double opt-in**: they get a confirmation
+email, and only after confirming do they get a welcome email and campaigns. Every campaign email carries a
+personal unsubscribe link, which works with that subscriber's token only.
 
 **Sales & Marketing → Newsletters** lists subscribers (you can delete them) and campaigns.
 
@@ -72,11 +100,8 @@ carries a personal unsubscribe link.
     </Step>
 </Steps>
 
-<Warning>
-    Scheduled times are compared against the database clock, which runs in **UTC** — convert your local time when
-    scheduling.
-</Warning>
+Scheduled times are in the store's time zone (`APP_TIMEZONE`).
 
-Emails go out one by one while the request runs. For large lists, prefer **scheduling** over **Send now**: a long
-send started from the browser can hit the 30-second PHP time limit and stop part-way, and resending may then
-duplicate emails for the subscribers who already received it.
+Every recipient is logged per campaign, so a send that stops part-way resumes with the remaining subscribers and
+nobody gets a campaign twice. **Send now** sends for up to about 20 seconds and leaves the rest to the background
+worker: the campaign shows **sending** and continues within a minute. A campaign that is being sent can't be edited.

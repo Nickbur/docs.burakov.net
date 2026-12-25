@@ -37,7 +37,8 @@ plugins/my-plugin/
 `id`, `name`, `version` and `class` are required; `description`, `author`, `requires` and `autoload` are optional.
 
 `requires` lists what the plugin depends on, with version constraints — for example
-`{ "divine/core": "^1.0" }`. A plugin whose requirements aren't met isn't activated.
+`{ "divine/core": "^1.0" }`, or another plugin by its id. A plugin whose requirements aren't met can't be installed or
+activated, and an active one that stops meeting them isn't loaded.
 
 ## Install and manage
 
@@ -119,7 +120,7 @@ return $this->output('@example_hello/hello.twig', $data);
 ## Migrations
 
 Plugin migrations are ordinary Phinx migrations in the folder `migrations()` returns. They run
-when the plugin is installed and are rolled back when it's uninstalled. Write to the database through the
+when the plugin is installed and are rolled back when it's uninstalled. Each plugin keeps its own migration log table. Write to the database through the
 `BaseRepository` helpers, like the core does (see [Base classes](#base-classes)).
 
 ## Events
@@ -166,8 +167,8 @@ responses, the signed-in user). Database code should extend `Divine\Core\Bluepri
 
 ## Example plugin
 
-The bundled `plugins/example-hello` is a complete example: routes, a controller, templates, a migration, front-end
-assets and the install/uninstall lifecycle. Install and activate it on the **Plugins** screen and open `/hello`.
+The bundled `plugins/example-hello` is a complete example: routes, a controller, templates, a migration with its
+database table, a home-page hook, front-end assets and the install/uninstall lifecycle. Install and activate it on the **Plugins** screen and open `/hello`.
 
 <Note>
     Plugins aren't loaded by `bin/console`.
