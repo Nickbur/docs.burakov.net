@@ -428,8 +428,8 @@ forward; a repeated one means its first occurrence. No date library is needed fo
 ### CSV files
 
 `helpers/csv.ts`: `decodeCsv(bytes)` reads UTF-8, else windows-1251; `parseCsv(text, { trim })` detects the
-separator (`,`, `;`, tab or a `sep=` line) and returns rows with their line numbers; `mapHeaders(header,
-{ email: ['email', 'e-mail'] })` names the columns; `writeCsv(rows, { bom: true })` quotes, ends rows with CRLF
+separator (`,`, `;`, tab or a `sep=` line) and returns rows with their line numbers;
+`mapHeaders(header, { email: ['email', 'e-mail'] })` names the columns; `writeCsv(rows, { bom: true })` quotes, ends rows with CRLF
 and guards against spreadsheet formulas. Files over the byte, length or row limit throw `CsvError`; say so on
 screen. What a column means stays in your feature.
 
@@ -468,8 +468,8 @@ iOS, because Google ships it for CocoaPods only.
 
 To remove the scanner, delete the component, the composable, their tests and the `qrScanner` keys in
 `i18n/locales/*/components.json`; the dependencies `@capacitor-mlkit/barcode-scanning` and `jsqr`;
-the `CAMERA` permission and both camera `uses-feature` lines in `AndroidManifest.xml`; `permissions:
-{ camera: 'self' }` in `src/build/appSecurity.ts`; and the camera tests in `platformConfig.test.ts` and
+the `CAMERA` permission and both camera `uses-feature` lines in `AndroidManifest.xml`;
+`permissions: { camera: 'self' }` in `src/build/appSecurity.ts`; and the camera tests in `platformConfig.test.ts` and
 `securityHeaders.test.ts`. Then run `npx cap sync`. Keep `NSCameraUsageDescription` (profile photos use the
 camera) and take the codes out of its wording.
 
